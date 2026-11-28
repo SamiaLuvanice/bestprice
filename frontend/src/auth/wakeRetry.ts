@@ -51,6 +51,8 @@ type Engine = {
   window: 'none' | 'open' | 'closed'
   /** Depois de `markAwake`, só um sucesso da requisição em voo muda o estado. */
   awake: boolean
+  /** Spec 0064: muda a cada janela, decisão ou desmontagem; o despertar de outra época é ignorado. */
+  wakeToken: number
   /** Falha mais recente, mostrada quando a janela esgota (revisão R1, S2). */
   lastError: unknown
   slowTimer?: ReturnType<typeof setTimeout>
@@ -75,12 +77,16 @@ export function useWakeRetry<T>(
   fetcher: () => Promise<T>,
   { active, onWindowOpen }: {
     active: boolean
-    /** Spec 0062: chamado uma vez por janela, quando ela abre (não nas novas tentativas). */
-    onWindowOpen?: () => void
+    /**
+     * Spec 0062: chamado uma vez por janela, quando ela abre (não nas novas tentativas). Se devolver
+     * uma promessa que resolve `true` (a API acordou), a consulta sem decisão ganha uma nova janela
+     * contada a partir daí, sem nova chamada (spec 0064).
+     */
+    onWindowOpen?: () => Promise<boolean> | void
   },
 ): WakeRetry<T> {
   const [snapshot, setSnapshot] = useState<Snapshot<T>>({ phase: 'loading', value: undefined, error: undefined })
-  const engine = useRef<Engine>({ epoch: 0, inFlight: false, retries: 0, window: 'none', awake: false, lastError: undefined })
+  const engine = useRef<Engine>({ epoch: 0, inFlight: false, retries: 0, window: 'none', awake: false, wakeToken: 0, lastError: undefined })
   const activeRef = useRef(active)
   const fetcherRef = useRef(fetcher)
   const onWindowOpenRef = useRef(onWindowOpen)
@@ -90,6 +96,9 @@ export function useWakeRetry<T>(
     phaseRef.current = next.phase
     setSnapshot(next)
   }, [])
+
+  // `run` é declarado depois e depende de `markUnavailable`; a janela de despertar o chama por ref.
+  const runRef = useRef<() => void>(() => {})
 
   const exhaust = useCallback(() => {
     const state = engine.current
@@ -108,7 +117,20 @@ export function useWakeRetry<T>(
     if (state.window === 'none' && activeRef.current) {
       state.window = 'open'
       state.windowTimer = setTimeout(exhaust, WINDOW_MS)
-      onWindowOpenRef.current?.()
+      const token = ++state.wakeToken
+      onWindowOpenRef.current?.()?.then((answered) => {
+        // Spec 0064: a API respondeu ao despertar; sem decisão, nova janela de 60 s desde já (AC01).
+        // Outra janela, decisão, desmontagem ou tela fora do escopo descartam o resultado (AC05).
+        if (!answered || token !== state.wakeToken || !activeRef.current || phaseRef.current === 'settled') return
+        clearTimeout(state.retryTimer)
+        clearTimeout(state.windowTimer)
+        state.retries = 0
+        state.window = 'open'
+        state.windowTimer = setTimeout(exhaust, WINDOW_MS)
+        update({ phase: 'waking', value: undefined, error: state.lastError })
+        // Com uma requisição em voo, a resposta dela agenda as tentativas da nova janela (AC03).
+        if (!state.inFlight) runRef.current()
+      })
     }
     update({ phase: 'waking', value: undefined, error: state.lastError })
   }, [exhaust, update])
@@ -155,6 +177,7 @@ export function useWakeRetry<T>(
     clearTimers(state)
     state.retries = 0
     state.window = 'none'
+    state.wakeToken += 1
     state.awake = false
     state.lastError = undefined
     update({ phase: 'loading', value: undefined, error: undefined })
@@ -165,6 +188,7 @@ export function useWakeRetry<T>(
   const settle = useCallback((value: T) => {
     const state = engine.current
     state.epoch += 1
+    state.wakeToken += 1
     clearTimers(state)
     state.inFlight = false
     state.window = 'none'
@@ -182,6 +206,7 @@ export function useWakeRetry<T>(
 
   useEffect(() => { fetcherRef.current = fetcher }, [fetcher])
   useEffect(() => { onWindowOpenRef.current = onWindowOpen }, [onWindowOpen])
+  useEffect(() => { runRef.current = run }, [run])
 
   // Declarado antes do efeito de montagem para `activeRef` já valer na primeira tentativa.
   useEffect(() => {
@@ -189,6 +214,7 @@ export function useWakeRetry<T>(
     activeRef.current = active
     if (was === active) return
     const state = engine.current
+    state.wakeToken += 1
     if (!active) { clearTimers(state); return }
     if (phaseRef.current === 'settled') return
     // AC13: de volta a uma tela do escopo sem decisão, começa uma nova janela; sem paralelo.
@@ -204,6 +230,7 @@ export function useWakeRetry<T>(
     run()
     return () => {
       state.epoch += 1
+      state.wakeToken += 1
       state.inFlight = false
       clearTimers(state)
     }

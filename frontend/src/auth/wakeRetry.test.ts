@@ -295,3 +295,110 @@ describe('useWakeRetry: onWindowOpen (spec 0062)', () => {
     expect(onWindowOpen).not.toHaveBeenCalled()
   })
 })
+
+describe('useWakeRetry: janela após o despertar (spec 0064)', () => {
+  it('AC01/AC02: despertar com a janela em curso tenta já e reinicia o relógio de 60 s', async () => {
+    const wake = deferred<boolean>()
+    const onWindowOpen = vi.fn(() => wake.promise)
+    const fetcher = vi.fn(() => Promise.reject(unavailable()))
+    const { result } = renderHook(() => useWakeRetry(fetcher, { active: true, onWindowOpen }))
+    await advance(32_000)
+    const callsBefore = fetcher.mock.calls.length
+    await act(async () => { wake.resolve(true) })
+    await advance()
+    // AC01: tentativa imediata, sem novo pedido direto.
+    expect(fetcher).toHaveBeenCalledTimes(callsBefore + 1)
+    expect(onWindowOpen).toHaveBeenCalledOnce()
+    // A janela original terminaria aos 60 s; a nova vai até 32 s + 60 s.
+    await advance(59_999)
+    expect(result.current.phase).toBe('waking')
+    expect(fetcher).toHaveBeenCalledTimes(callsBefore + 1 + MAX_RETRIES)
+    await advance(1)
+    expect(result.current.phase).toBe('exhausted')
+    // AC03: a nova janela não pede outro despertar nem abre outra janela.
+    expect(onWindowOpen).toHaveBeenCalledOnce()
+    await advance(WINDOW_MS)
+    expect(fetcher).toHaveBeenCalledTimes(callsBefore + 1 + MAX_RETRIES)
+  })
+
+  it('AC01/AC02: depois da janela esgotada, o despertar volta a waking e o aviso some com a resposta', async () => {
+    const wake = deferred<boolean>()
+    let awake = false
+    const fetcher = vi.fn(() => awake ? Promise.resolve('ok') : Promise.reject(unavailable()))
+    const { result } = renderHook(() => useWakeRetry(fetcher, { active: true, onWindowOpen: () => wake.promise }))
+    await advance(WINDOW_MS)
+    expect(result.current.phase).toBe('exhausted')
+    await act(async () => { wake.resolve(true) })
+    await advance()
+    expect(result.current.phase).toBe('waking')
+    awake = true
+    await advance(2_000)
+    expect(result.current.phase).toBe('settled')
+    expect(result.current.value).toBe('ok')
+  })
+
+  it('AC03: com uma requisição em voo, o despertar não abre outra em paralelo', async () => {
+    const wake = deferred<boolean>()
+    const pending = deferred<string>()
+    const fetcher = vi.fn(() => pending.promise)
+    const { result } = renderHook(() => useWakeRetry(fetcher, { active: true, onWindowOpen: () => wake.promise }))
+    await advance(5_000)
+    await act(async () => { wake.resolve(true) })
+    await advance(WINDOW_MS - 1)
+    expect(fetcher).toHaveBeenCalledOnce()
+    expect(result.current.phase).toBe('waking')
+    await act(async () => { pending.resolve('ok') })
+    expect(result.current.phase).toBe('settled')
+  })
+
+  it('AC04: despertar sem resposta não abre nova janela', async () => {
+    const wake = deferred<boolean>()
+    const fetcher = vi.fn(() => Promise.reject(unavailable()))
+    const { result } = renderHook(() => useWakeRetry(fetcher, { active: true, onWindowOpen: () => wake.promise }))
+    await advance(30_000)
+    await act(async () => { wake.resolve(false) })
+    await advance(30_000)
+    expect(result.current.phase).toBe('exhausted')
+    expect(fetcher).toHaveBeenCalledTimes(1 + MAX_RETRIES)
+  })
+
+  it('AC05: consulta decidida por fora ignora o despertar', async () => {
+    const wake = deferred<boolean>()
+    const fetcher = vi.fn(() => Promise.reject(unavailable()))
+    const { result } = renderHook(() => useWakeRetry<string>(fetcher, { active: true, onWindowOpen: () => wake.promise }))
+    await advance(10_000)
+    act(() => result.current.settle('login'))
+    const calls = fetcher.mock.calls.length
+    await act(async () => { wake.resolve(true) })
+    await advance(WINDOW_MS)
+    expect(result.current.phase).toBe('settled')
+    expect(fetcher).toHaveBeenCalledTimes(calls)
+  })
+
+  it('AC05: fora do escopo (inativo), o despertar não tenta de novo', async () => {
+    const wake = deferred<boolean>()
+    const fetcher = vi.fn(() => Promise.reject(unavailable()))
+    const { rerender } = renderHook(({ active }) => useWakeRetry(fetcher, { active, onWindowOpen: () => wake.promise }),
+      { initialProps: { active: true } })
+    await advance()
+    rerender({ active: false })
+    await act(async () => { wake.resolve(true) })
+    await advance(WINDOW_MS)
+    expect(fetcher).toHaveBeenCalledOnce()
+  })
+
+  it('o despertar de uma janela anterior a retry() não reinicia a janela nova', async () => {
+    const oldWake = deferred<boolean>()
+    const newWake = deferred<boolean>()
+    const onWindowOpen = vi.fn().mockReturnValueOnce(oldWake.promise).mockReturnValue(newWake.promise)
+    const fetcher = vi.fn(() => Promise.reject(unavailable()))
+    const { result } = renderHook(() => useWakeRetry(fetcher, { active: true, onWindowOpen }))
+    await advance(WINDOW_MS)
+    act(() => result.current.retry())
+    await advance()
+    const calls = fetcher.mock.calls.length
+    await act(async () => { oldWake.resolve(true) })
+    await advance()
+    expect(fetcher).toHaveBeenCalledTimes(calls)
+  })
+})
