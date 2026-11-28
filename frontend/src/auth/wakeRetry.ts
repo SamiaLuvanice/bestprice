@@ -51,7 +51,11 @@ type Engine = {
   window: 'none' | 'open' | 'closed'
   /** Depois de `markAwake`, só um sucesso da requisição em voo muda o estado. */
   awake: boolean
-  /** Spec 0064: muda a cada janela, decisão ou desmontagem; o despertar de outra época é ignorado. */
+  /**
+   * Spec 0064: muda a cada abertura de janela, `retry()`, decisão externa (`settle`, `markAwake`),
+   * mudança de escopo e desmontagem; o despertar de outra época é ignorado. Decisões vindas da
+   * própria consulta deixam a fase em `settled`, o que também descarta o despertar.
+   */
   wakeToken: number
   /** Falha mais recente, mostrada quando a janela esgota (revisão R1, S2). */
   lastError: unknown
@@ -130,7 +134,7 @@ export function useWakeRetry<T>(
         update({ phase: 'waking', value: undefined, error: state.lastError })
         // Com uma requisição em voo, a resposta dela agenda as tentativas da nova janela (AC03).
         if (!state.inFlight) runRef.current()
-      })
+      }, () => {})
     }
     update({ phase: 'waking', value: undefined, error: state.lastError })
   }, [exhaust, update])
@@ -200,6 +204,7 @@ export function useWakeRetry<T>(
     const state = engine.current
     clearTimers(state)
     state.window = 'none'
+    state.wakeToken += 1
     state.awake = true
     update({ phase: 'settled', value: fallback, error: undefined })
   }, [update])

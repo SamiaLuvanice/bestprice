@@ -59,3 +59,21 @@ it('0064/AC01-AC02: cenário da Issue #348 — proxy instável depois do despert
   expect(screen.getByRole('link', { name: /criar conta/i })).toBeInTheDocument()
   expect(wakeApiOrigin).toHaveBeenCalledTimes(2)
 })
+
+it('0064/AC01-AC02: em /cadastro, o despertar abre nova janela e o formulário aparece sozinho', async () => {
+  let resolveWake!: (answered: boolean) => void
+  vi.mocked(wakeApiOrigin).mockReturnValue(new Promise<boolean>((resolve) => { resolveWake = resolve }))
+  let proxyStable = false
+  fakeApi((url) => !proxyStable ? reply(429, 'Too Many Requests')
+    : url === '/api/auth/me' ? reply(401, apiError('unauthenticated', 'Entre para continuar.'))
+      : reply(200, { enabled: true }))
+  window.history.replaceState({}, '', '/cadastro')
+  render(<App />)
+  await act(async () => { await vi.advanceTimersByTimeAsync(32_000) })
+  await act(async () => { resolveWake(true); await vi.advanceTimersByTimeAsync(54_000) })
+  proxyStable = true
+  await act(async () => { await vi.advanceTimersByTimeAsync(6_000) })
+  expect(screen.getByRole('heading', { name: 'Criar sua conta', level: 1 })).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(window.location.pathname).toBe('/cadastro')
+})
