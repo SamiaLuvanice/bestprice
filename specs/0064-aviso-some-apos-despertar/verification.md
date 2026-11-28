@@ -29,7 +29,7 @@ build por tipo num teste novo (`useWakeRetry` inferido como `never`); corrigido 
 | AC04 | `wakeRetry.test.ts` › "despertar sem resposta não abre nova janela"; `apiWaker.test.ts` › resolve `false` em falha, exceção e aborto aos 60 s |
 | AC05 | "consulta decidida por fora ignora o despertar", "fora do escopo (inativo)…", "o despertar de uma janela anterior a retry() não reinicia a janela nova" |
 | AC06 | `apiWaker.test.ts` › "sem origem válida devolve undefined" + testes AC05 da 0062 (nenhum pedido); o hook só reabre com promessa |
-| AC07 | **Pendente:** verificação em Stage após a promoção para `stage` |
+| AC07 | Passou em Stage em 28/11/2026 — ver seção "AC07 em Stage" |
 
 ## Revisão
 
@@ -60,3 +60,27 @@ pendentes.
 
 `node .agents/scripts/gates.mjs --scope frontend`: install ✔, lint ✔, test ✔ (951/951), build ✔.
 `docs-impact` repetido: só `docs/apps/frontend.md`, já sincronizado; as correções não mudam o comportamento documentado.
+
+## AC07 em Stage (28/11/2026)
+
+Promoção `develop` → `stage` pela PR #358 (`ef00469`, CI verde); sincronização reversa #359. O
+Pages publicou o bundle `assets/index-C9hoYsgm.js` (antes `index-D8hZPUHX.js`), que contém a
+origem da API; health pelo Pages 200 logo após o deploy.
+
+Depois de 20 min sem uso, às 20:44:47 UTC o health pelo proxy respondeu `429` com
+`x-render-routing: hibernate-rate-limited`. `/login` foi aberto às 20:44:53 UTC num navegador
+(Chrome), só pelo site. Linha do tempo pela Resource Timing da página (segundos desde a abertura):
+
+| t (s) | Observado |
+|---|---|
+| 0,6 | `/api/auth/me` e `/api/auth/signup` pelo proxy: `429`; aviso na tela |
+| 0,7 → 36,2 | `GET` direto a `bestprice-stage-api.onrender.com/api/health` (resposta opaca, 35,5 s) |
+| 2,7 · 6,7 · 14,8 · 26,8 | tentativas da janela original (atrasos 2/4/8/12 s): `429` |
+| 36,1 | resposta do pedido direto → tentativa imediata da nova janela: `429` (a original seria aos 41,8 s) |
+| 38,2 · 42,2 · 50,3 | tentativas da nova janela (atrasos 2/4/8 s): `429` |
+| ~60,6 | fim da janela original (60 s desde a primeira falha) — sem a 0064, o erro apareceria aqui |
+| 62,3 | `/api/auth/me` `401` e `/api/auth/signup` `200` pelo proxy |
+| 62,7 | aviso some sozinho; formulário sem erro, sem ação da pessoa |
+
+O proxy só estabilizou ~26 s depois do despertar, depois do fim da janela original: o caminho da
+0064 foi exercitado. Uma medição; nenhuma conta foi usada nem dado enviado.

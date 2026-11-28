@@ -3,7 +3,7 @@ numero: 0064
 titulo: Aviso some depois que o navegador acorda a API
 tipo: melhoria
 prioridade: P2
-status: rascunho
+status: implementada
 toca: [frontend]
 depende_de: [0061, 0062]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/348
@@ -46,23 +46,23 @@ estável: o aviso some sem ação da pessoa.
 
 ## Critérios de aceite
 
-- [ ] **AC01 — Nova janela após o despertar:** dada uma consulta (sessão ou cadastro) sem decisão
+- [x] **AC01 — Nova janela após o despertar:** dada uma consulta (sessão ou cadastro) sem decisão
   numa tela do escopo da 0061, quando o pedido direto recebe resposta, então a consulta é tentada
   de novo de imediato, sem ação da pessoa, e uma nova janela de 60 s com até 6 novas tentativas
   começa a contar desse momento — com a janela anterior ainda em curso ou já terminada. Se uma
   tentativa já estiver em voo, ela vale como a tentativa imediata e, se falhar, as seguintes
   seguem os atrasos da 0061 dentro da nova janela (revisão R1).
-- [ ] **AC02 — Aviso some:** se uma tentativa da nova janela for respondida pela API, o aviso some
+- [x] **AC02 — Aviso some:** se uma tentativa da nova janela for respondida pela API, o aviso some
   e a tela segue a decisão (formulário, sessão ou erro definitivo), como na 0061.
-- [ ] **AC03 — Limites explícitos:** a nova janela não faz novo pedido direto; ao terminar sem
+- [x] **AC03 — Limites explícitos:** a nova janela não faz novo pedido direto; ao terminar sem
   resposta, a tela mostra o mesmo erro com "Tentar novamente" da 0061. Nunca há duas requisições
   da mesma consulta em voo.
-- [ ] **AC04 — Só com resposta:** se o pedido direto falhar ou esgotar o tempo, nenhuma nova janela
+- [x] **AC04 — Só com resposta:** se o pedido direto falhar ou esgotar o tempo, nenhuma nova janela
   é aberta e o comportamento da 0061/0062 é mantido.
-- [ ] **AC05 — Consulta já decidida:** se a consulta já foi decidida (resposta, login, cadastro,
+- [x] **AC05 — Consulta já decidida:** se a consulta já foi decidida (resposta, login, cadastro,
   logout) ou a tela saiu do escopo quando o pedido direto termina, nada muda.
-- [ ] **AC06 — Sem configuração:** sem `VITE_API_ORIGIN`, nada muda em relação à 0061.
-- [ ] **AC07 — Em Stage:** com a API de Stage hibernando, abrir `/login` apenas pelo site faz o
+- [x] **AC06 — Sem configuração:** sem `VITE_API_ORIGIN`, nada muda em relação à 0061.
+- [x] **AC07 — Em Stage:** com a API de Stage hibernando, abrir `/login` apenas pelo site faz o
   aviso sumir sozinho. (Verificação em Stage após a promoção.)
 
 ## Fora de escopo
