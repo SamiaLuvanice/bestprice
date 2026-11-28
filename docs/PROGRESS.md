@@ -9,8 +9,8 @@ mudam. Quando o pedido direto da 0062 recebe resposta, a verificação de sessã
 cadastro ainda sem decisão ganham uma nova janela de 60 s (até 6 tentativas, a primeira
 imediata), sem novo pedido direto; falha do pedido, consulta decidida ou tela fora do
 escopo não mudam nada; sem `VITE_API_ORIGIN`, nada muda. Red → Green registrado;
-`gates.mjs --scope frontend` verde (946/946). Pendências: revisão independente e AC07 em
-Stage após a promoção.
+revisão independente aprovada com ressalvas, todas tratadas; QA: AC01–AC06 passaram;
+`gates.mjs --scope frontend` verde (951/951). Pendência: AC07 em Stage após a promoção.
 Ver [verificação](../specs/0064-aviso-some-apos-despertar/verification.md).
 
 ## 0063 — Monitoramento em página única

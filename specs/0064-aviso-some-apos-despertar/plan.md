@@ -17,6 +17,10 @@ Só frontend. Contrato REST, backend e banco não mudam.
   `none → open` — portanto sem novo pedido direto (AC03) — e tenta de imediato se não houver
   requisição em voo; se houver, a resposta dela agenda as tentativas normalmente.
 - Falha (`false`) não faz nada (AC04).
+- **Revisão R1:** `markAwake` também troca o `wakeToken`; a promessa de `onWindowOpen` rejeitada é
+  ignorada. Com o despertador real, `retry()` durante o pedido direto recebe a mesma promessa e a
+  janela nova é reiniciada por ela quando a API responder — aceitável, pois a consulta continua sem
+  decisão e cada janela aceita no máximo um despertar.
 
 ## Testes (TDD)
 

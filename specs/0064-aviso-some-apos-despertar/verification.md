@@ -37,4 +37,26 @@ Revisão documentada do diff (`apiWaker.ts`, `wakeRetry.ts`) com as regras de fr
 contador `wakeToken` invalida o despertar a cada nova janela, `retry()`, decisão,
 mudança de escopo e desmontagem; a janela de despertar nunca passa pela transição
 `none → open` (sem cascata); `run` é chamado por ref atribuído em efeito. Sem achados
-pendentes. Revisão independente: pendente na PR.
+pendentes.
+
+## Revisão independente e QA (R1)
+
+- **`arch-reviewer`:** aprovado com ressalvas, sem bloqueantes. Tratadas na mesma branch:
+  1. AC01 com requisição em voo: a spec passa a dizer que ela vale como tentativa imediata;
+  2. teste novo "requisição em voo que falha depois do despertar agenda as tentativas da janela
+     nova" (fim aos 90 s, não aos 60 s). A primeira versão do teste esperava 6 tentativas; o
+     código fez 4, o correto pelos atrasos (52, 56, 64, 76 s) — a expectativa foi corrigida;
+  3. nome e comentário do teste de `retry()` explicam a promessa compartilhada do despertador real;
+     decisão registrada no plano;
+  4. testes de `markAwake` e desmontagem com despertar pendente; `markAwake` troca o `wakeToken`;
+  5. comentário do `wakeToken` alinhado; 6. rejeição de `onWindowOpen` ignorada (teste novo).
+- **QA:** AC01–AC06 passaram (84/84 nas suítes do despertar; 946/946 na suíte completa; teste
+  exploratório 4/4 descartado). Sugestão atendida: cenário da Issue em `/cadastro` pela `App`
+  versionado em `App.apiWaker.test.tsx`. Playwright não se aplica (suíte visual com fixtures).
+- Depois das correções: `npx vitest run src/auth/wakeRetry.test.ts src/App.apiWaker.test.tsx`
+  43/43; portões na seção abaixo.
+
+## Portões após R1
+
+`node .agents/scripts/gates.mjs --scope frontend`: install ✔, lint ✔, test ✔ (951/951), build ✔.
+`docs-impact` repetido: só `docs/apps/frontend.md`, já sincronizado; as correções não mudam o comportamento documentado.
