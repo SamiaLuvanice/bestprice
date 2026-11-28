@@ -315,8 +315,11 @@ e direto a `/api/health` na origem da API, sem passar pelo proxy
 
 Nenhuma variável nova no Render, nenhuma migration e nenhum contrato REST alterado.
 
-**Pendente:** criar `VITE_API_ORIGIN` no Pages (não foi confirmado que exista) e verificar
-o AC07 em Stage depois da promoção.
+**Estado em Stage (28/11/2026, promoção #358):** o bundle publicado contém a origem da API,
+logo `VITE_API_ORIGIN` está configurada. Com a API hibernando, `/login` aberto só pelo site fez o
+pedido direto (35,5 s), a API acordou e o aviso sumiu sozinho aos 62,7 s, já com a nova janela da
+spec 0064 (o proxy só estabilizou depois do fim da janela original). Detalhes em
+`specs/0064-aviso-some-apos-despertar/verification.md`.
 
 **Riscos:**
 

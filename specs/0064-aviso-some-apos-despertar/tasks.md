@@ -20,5 +20,5 @@ Cada tarefa só fecha com evidência registrada em `verification.md`.
 - [x] E2 — PR #357 para `develop` com CI verde.
 - [x] E3 — Revisão independente (`arch-reviewer`): aprovado com ressalvas, todas tratadas (R1).
 - [x] E4 — QA independente: AC01–AC06 passaram; teste de `/cadastro` versionado.
-- [ ] E5 — Merge em `develop`, spec `implementada`, limpeza.
-- [ ] E6 — AC07 em Stage após a promoção.
+- [x] E5 — PR #357 integrada em `develop` (`8332da1`); worktree e branches removidas; spec `implementada` (Issue #360).
+- [x] E6 — Promoção #358 (`ef00469`), sincronização reversa #359; AC07 verificado em Stage em 28/11/2026.
