@@ -101,3 +101,31 @@ describe('createApiWaker (spec 0062)', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('createApiWaker: resultado do pedido (spec 0064)', () => {
+  it('resolve true quando o pedido recebe resposta', async () => {
+    const wake = createApiWaker(ORIGIN, vi.fn(() => Promise.resolve(new Response(null))))
+    await expect(wake()).resolves.toBe(true)
+  })
+
+  it('AC04: resolve false em falha, exceção síncrona ou aborto aos 60 s, sem rejeitar', async () => {
+    await expect(createApiWaker(ORIGIN, vi.fn(() => Promise.reject(new TypeError('x'))))()).resolves.toBe(false)
+    await expect(createApiWaker(ORIGIN, vi.fn(() => { throw new TypeError('x') }))()).resolves.toBe(false)
+    const hanging = createApiWaker(ORIGIN, (_url, init) => new Promise((_resolve, reject) => {
+      init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
+    }))()
+    await vi.advanceTimersByTimeAsync(WAKE_TIMEOUT_MS)
+    await expect(hanging).resolves.toBe(false)
+  })
+
+  it('chamada com pedido em voo recebe a mesma promessa', () => {
+    const wake = createApiWaker(ORIGIN, vi.fn(() => new Promise<Response>(() => {})))
+    const first = wake()
+    expect(first).toBeInstanceOf(Promise)
+    expect(wake()).toBe(first)
+  })
+
+  it('AC06: sem origem válida devolve undefined', () => {
+    expect(createApiWaker(undefined, vi.fn())()).toBeUndefined()
+  })
+})

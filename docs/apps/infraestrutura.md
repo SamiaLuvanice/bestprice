@@ -324,7 +324,12 @@ o AC07 em Stage depois da promoção.
 - o navegador passa a expor o IP e o User-Agent da pessoa diretamente à origem
   `*.onrender.com` (antes, só via Cloudflare);
 - se o despertar passar de 60 s, o pedido pode ser abortado antes de terminar. É premissa a
-  confirmar no AC07; o "Tentar novamente" da 0061 abre nova janela e, com ela, novo pedido.
+  confirmar no AC07; o "Tentar novamente" da 0061 abre nova janela e, com ela, novo pedido;
+- depois que a API acorda, o proxy pode seguir respondendo `429`/`502` por algum tempo (cerca
+  de 50 s numa medição em 26/11/2026) e a janela da 0061 terminar antes. A
+  [spec 0064](frontend.md#sessão-com-a-api-acordando--spec-0061) abre uma nova janela de 60 s
+  a partir da resposta do pedido direto, sem novo pedido; instabilidade acima disso ainda cai
+  no erro com "Tentar novamente".
 
 ## Sonda oficial do Mercado Livre no GitHub Actions
 

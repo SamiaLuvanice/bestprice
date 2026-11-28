@@ -21,33 +21,37 @@ function healthUrl(origin: string | undefined): string | null {
 }
 
 /**
- * Devolve a função que acorda a API, ou um no-op sem origem válida (Compose, testes). Enquanto um
- * pedido está em voo, novas chamadas são ignoradas: sessão e cadastro abrem janelas quase juntas.
+ * Devolve a função que acorda a API, ou um no-op sem origem válida (Compose, testes). A promessa
+ * resolve `true` quando o pedido recebe resposta (a API acordou; spec 0064) e `false` em falha,
+ * aborto ou exceção; nunca rejeita. Enquanto um pedido está em voo, novas chamadas recebem a mesma
+ * promessa sem novo pedido: sessão e cadastro abrem janelas quase juntas e ambas querem o resultado.
  */
-export function createApiWaker(origin: string | undefined, fetchImpl: FetchImpl): () => void {
+export function createApiWaker(origin: string | undefined, fetchImpl: FetchImpl): () => Promise<boolean> | undefined {
   const url = healthUrl(origin)
-  if (!url) return () => {}
-  let inFlight = false
+  if (!url) return () => undefined
+  let inFlight: Promise<boolean> | undefined
 
   return function wake() {
-    if (inFlight) return
-    inFlight = true
+    if (inFlight) return inFlight
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), WAKE_TIMEOUT_MS)
-    const done = () => { clearTimeout(timeout); inFlight = false }
+    const done = (answered: boolean) => () => { clearTimeout(timeout); inFlight = undefined; return answered }
+    let request: Promise<unknown>
     try {
       // `no-cors`: resposta opaca, sem exigir CORS da API; `omit`: nenhum cookie da pessoa.
-      fetchImpl(url, {
+      request = fetchImpl(url, {
         method: 'GET',
         mode: 'no-cors',
         credentials: 'omit',
         cache: 'no-store',
         referrerPolicy: 'no-referrer',
         signal: controller.signal,
-      }).then(done, done)
+      })
     } catch {
-      done()
+      return Promise.resolve(done(false)())
     }
+    inFlight = request.then(done(true), done(false))
+    return inFlight
   }
 }
 
