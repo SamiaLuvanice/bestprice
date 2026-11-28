@@ -1,5 +1,18 @@
 # Progresso das specs
 
+## 0064 — Aviso some depois que o navegador acorda a API
+
+**28/11/2026 — implementação entregue; aguarda revisão.**
+[Issue #348](https://github.com/SamiaLuvanice/bestprice/issues/348), branch
+`feature/0064-issue-348-aviso-some-apos-despertar`. Só frontend; contrato e backend não
+mudam. Quando o pedido direto da 0062 recebe resposta, a verificação de sessão e a do
+cadastro ainda sem decisão ganham uma nova janela de 60 s (até 6 tentativas, a primeira
+imediata), sem novo pedido direto; falha do pedido, consulta decidida ou tela fora do
+escopo não mudam nada; sem `VITE_API_ORIGIN`, nada muda. Red → Green registrado;
+`gates.mjs --scope frontend` verde (946/946). Pendências: revisão independente e AC07 em
+Stage após a promoção.
+Ver [verificação](../specs/0064-aviso-some-apos-despertar/verification.md).
+
 ## 0063 — Monitoramento em página única
 
 **27/11/2026 — spec `implementada`: PR [#351](https://github.com/SamiaLuvanice/bestprice/pull/351) integrada em `develop` (`7fcd235`) com CI verde; Issue #349 fechada.**
