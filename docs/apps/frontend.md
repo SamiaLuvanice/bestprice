@@ -317,12 +317,23 @@ REST não mudou.
   `onWindowOpen` uma vez por janela. Sessão e cadastro passam `wakeApiOrigin`
   (`src/auth/apiWaker.ts`), que faz um `GET` cego a `${VITE_API_ORIGIN}/api/health` com
   `mode: 'no-cors'`, `credentials: 'omit'`, `cache: 'no-store'` e
-  `referrerPolicy: 'no-referrer'`, aborta em 60 s (`WAKE_TIMEOUT_MS`), ignora chamadas
-  enquanto um pedido está em voo e engole falhas. A resposta nunca decide a interface:
-  quem decide continua sendo a consulta pelo proxy. Sem `VITE_API_ORIGIN` válida (HTTPS,
-  sem caminho, consulta, fragmento ou credenciais, as mesmas regras do proxy) é no-op:
-  Compose, Vitest e Playwright não fazem o pedido. Configuração em
+  `referrerPolicy: 'no-referrer'` e aborta em 60 s (`WAKE_TIMEOUT_MS`). Devolve uma
+  promessa que resolve `true` quando o pedido recebe resposta e `false` em falha, aborto
+  ou exceção (nunca rejeita); chamadas enquanto um pedido está em voo recebem a mesma
+  promessa, sem novo pedido. A resposta nunca decide a interface: quem decide continua
+  sendo a consulta pelo proxy. Sem `VITE_API_ORIGIN` válida (HTTPS, sem caminho,
+  consulta, fragmento ou credenciais, as mesmas regras do proxy) é no-op e devolve
+  `undefined`: Compose, Vitest e Playwright não fazem o pedido. Configuração em
   [infraestrutura](infraestrutura.md#api-acordada-pelo-navegador-em-stage--spec-0062).
+- **Nova janela após o despertar (spec 0064):** o proxy pode seguir respondendo
+  `429`/`502` por algum tempo depois que a API acorda, e a janela original pode terminar
+  antes. Se a promessa de `onWindowOpen` resolver `true` e a consulta ainda estiver sem
+  decisão (em `waking` ou já esgotada) numa tela do escopo, `useWakeRetry` abre uma nova
+  janela de 60 s com até 6 novas tentativas, contada a partir da resposta, com tentativa
+  imediata (ou, se houver requisição em voo, a resposta dela agenda as próximas); a
+  janela em curso é substituída. Não há novo pedido direto (sem cascata). Falha ou aborto
+  do pedido direto não abre janela; consulta decidida, desmontagem, outra janela ou tela
+  fora do escopo descartam o resultado (`wakeToken`). Sem `VITE_API_ORIGIN`, nada muda.
 
 Testes com timers falsos (`vi.useFakeTimers`) cobrem a demora, os atrasos, o limite e a
 janela: `src/auth/wakeRetry.test.ts`, `src/App.wake.test.tsx`,
@@ -815,7 +826,7 @@ Em Alertas, `ConfiguredAlerts` percorre páginas de monitoramentos para alcança
 |---|---|
 | `frontend/src/App.tsx` | `BrowserRouter`, rotas, escopo das novas tentativas (0061), estados de sessão por tela, login, retorno seguro e títulos; recebe o relógio injetável (`clock`) |
 | `frontend/src/auth/wakeRetry.ts`, `useSessionCheck.ts`, `ServerWakingNotice.tsx` | Novas tentativas enquanto a API acorda, verificação de sessão com revalidação por `pageshow` e aviso neutro (0061) |
-| `frontend/src/auth/apiWaker.ts` | Pedido cego e direto à origem da API (`VITE_API_ORIGIN`) quando a janela de espera abre (0062) |
+| `frontend/src/auth/apiWaker.ts` | Pedido cego e direto à origem da API (`VITE_API_ORIGIN`) quando a janela de espera abre (0062); a promessa indica se a API respondeu, o que abre nova janela em `wakeRetry.ts` (0064) |
 | `frontend/src/landing/` | Landing pública da 0050: seções, robô, gráfico em degraus, menu móvel (Sheet), mini-robô, barra fixa, destinos e movimento |
 | `frontend/src/navigation/pendingTrackLink.ts` | Link do hero guardado na aba até o primeiro uso no monitoramento (0050) |
 | `frontend/src/assets/redesign/` | Arte do login (`login-left.webp`); as artes da landing antiga foram removidas na 0050 |
