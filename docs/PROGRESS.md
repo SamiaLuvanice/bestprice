@@ -2,7 +2,7 @@
 
 ## 0065 — Dashboard com consultas limitadas
 
-**30/11/2026 — implementação entregue; aguarda revisão da PR.**
+**30/11/2026 — spec `implementada`: PR [#362](https://github.com/SamiaLuvanice/bestprice/pull/362) integrada em `develop` (`13858df`) com CI verde; Issue #129 fechada.**
 [Issue #129](https://github.com/SamiaLuvanice/bestprice/issues/129), branch
 `feature/0065-issue-129-dashboard-consultas-limitadas`. Só backend; contrato REST e esquema não
 mudam. `GET /api/dashboard` passa de 13/101 consultas (3/25 monitoramentos) para 8 constantes:

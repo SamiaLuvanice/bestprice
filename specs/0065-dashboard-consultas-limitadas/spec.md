@@ -3,7 +3,7 @@ numero: 0065
 titulo: Dashboard com consultas limitadas
 tipo: melhoria
 prioridade: P1
-status: pronta
+status: implementada
 toca: [backend]
 depende_de: [0013]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/129
