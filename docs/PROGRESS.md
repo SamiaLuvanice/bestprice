@@ -1,5 +1,19 @@
 # Progresso das specs
 
+## 0065 — Dashboard com consultas limitadas
+
+**30/11/2026 — implementação entregue; aguarda revisão da PR.**
+[Issue #129](https://github.com/SamiaLuvanice/bestprice/issues/129), branch
+`feature/0065-issue-129-dashboard-consultas-limitadas`. Só backend; contrato REST e esquema não
+mudam. `GET /api/dashboard` passa de 13/101 consultas (3/25 monitoramentos) para 8 constantes:
+página com `LIMIT 21`, indicadores e oportunidades filtrados, contados e ordenados no banco,
+atualizações recentes numa só consulta e anterior/mínimo/máximo agregados no banco, sem carregar
+o histórico na aplicação (também em `GET /api/tracked-products` e nos cartões individuais).
+Red → Green registrado; testes em SQLite e PostgreSQL 18; revisão independente aprovada com
+ressalvas (ordenação no SQLite corrigida; volume lido no banco aceito como limite);
+`gates.mjs --scope backend` verde (608 passed, 2 skipped).
+Ver [verificação](../specs/0065-dashboard-consultas-limitadas/verification.md).
+
 ## 0064 — Aviso some depois que o navegador acorda a API
 
 **28/11/2026 — spec `implementada`: PR [#357](https://github.com/SamiaLuvanice/bestprice/pull/357) integrada em `develop` (`8332da1`) com CI verde, promovida para `stage` pela PR #358 (`ef00469`); AC07 verificado em Stage; Issue #348 fechada.**
