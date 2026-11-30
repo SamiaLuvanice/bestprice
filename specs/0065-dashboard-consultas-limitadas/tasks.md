@@ -19,5 +19,5 @@ Cada tarefa só fecha com evidência registrada em `verification.md`.
 
 - [x] E1 — Revisão independente (`arch-reviewer`): aprovado com ressalvas; achados 1, 2 e 4 tratados, 3 aceito como limite.
 - [x] E2 — Documentação sincronizada (`doc-sync-onboarding`; `c4d0857`): `docs/apps/backend.md` e `docs/architecture.md`.
-- [ ] E3 — PR para `develop` com CI verde.
-- [ ] E4 — PR integrada; spec `implementada`; limpeza da worktree.
+- [x] E3 — PR #362 para `develop` com CI verde.
+- [x] E4 — PR #362 integrada em `develop` (`13858df`); worktree e branches removidas; spec `implementada` (Issue #363).
