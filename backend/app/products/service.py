@@ -1,11 +1,13 @@
+from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from math import ceil
 from random import uniform
+from typing import NamedTuple
 from uuid import UUID
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import ColumnElement, ScalarSelect, func, select
+from sqlalchemy.orm import Session, aliased
 
 from app.errors import ApiError
 from app.marketplace.client import IntegrationError, ListingData
@@ -301,17 +303,74 @@ def refresh_tracking(
         return tracked_response(session, tracked, product, now)
 
 
+class PriceSummary(NamedTuple):
+    previous: Decimal | None
+    minimum: Decimal | None
+    maximum: Decimal | None
+
+
+NO_HISTORY = PriceSummary(None, None, None)
+
+
+def previous_price_of(product_id: ColumnElement[UUID]) -> ScalarSelect[Decimal]:
+    """Second most recent history record of the product (correlated; served by the history index)."""
+    earlier = aliased(PriceHistory)
+    return (
+        select(earlier.price).where(earlier.product_id == product_id)
+        .order_by(earlier.captured_at.desc(), earlier.id.desc())
+        .limit(1).offset(1).scalar_subquery()
+    )
+
+
+def price_summaries(session: Session, product_ids: Iterable[UUID]) -> dict[UUID, PriceSummary]:
+    """Previous, minimum and maximum price per product, aggregated in the database."""
+    ids = list(set(product_ids))
+    if not ids:
+        return {}
+    rows = session.execute(
+        select(
+            PriceHistory.product_id, previous_price_of(PriceHistory.product_id),
+            func.min(PriceHistory.price), func.max(PriceHistory.price),
+        ).where(PriceHistory.product_id.in_(ids)).group_by(PriceHistory.product_id)
+    ).all()
+    return {product_id: PriceSummary(previous, minimum, maximum) for product_id, previous, minimum, maximum in rows}
+
+
 def tracked_response(session: Session, tracked: TrackedProduct, product: Product, now: datetime) -> TrackedProductResponse:
-    history = session.scalars(select(PriceHistory).where(PriceHistory.product_id == product.id).order_by(PriceHistory.captured_at, PriceHistory.id)).all()
-    prices = [row.price for row in history]
-    previous = prices[-2] if len(prices) >= 2 else None
+    alert = session.scalar(select(PriceAlert).where(PriceAlert.tracked_product_id == tracked.id))
+    summary = price_summaries(session, [product.id]).get(product.id, NO_HISTORY)
+    return build_card(tracked, product, alert, summary, now)
+
+
+def tracked_responses(session: Session, rows: Sequence[TrackedProduct], now: datetime) -> list[TrackedProductResponse]:
+    """Cards for several trackings with a fixed number of queries (products, alerts, prices)."""
+    if not rows:
+        return []
+    products = {
+        product.id: product
+        for product in session.scalars(select(Product).where(Product.id.in_({row.product_id for row in rows})))
+    }
+    alerts = {
+        alert.tracked_product_id: alert
+        for alert in session.scalars(select(PriceAlert).where(PriceAlert.tracked_product_id.in_([row.id for row in rows])))
+    }
+    summaries = price_summaries(session, products)
+    return [
+        build_card(row, products[row.product_id], alerts.get(row.id), summaries.get(row.product_id, NO_HISTORY), now)
+        for row in rows
+    ]
+
+
+def build_card(
+    tracked: TrackedProduct, product: Product, alert: PriceAlert | None, summary: PriceSummary, now: datetime,
+) -> TrackedProductResponse:
+    previous = summary.previous
     current = product.current_price
     difference = current - previous if current is not None and previous is not None else None
     percentage = (difference / previous * 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if difference is not None and previous and previous > 0 else None
     observed = product.last_price_observed_at
     if observed is not None and observed.tzinfo is None:
         observed = observed.replace(tzinfo=UTC)
-    alert = session.scalar(select(PriceAlert).where(PriceAlert.tracked_product_id == tracked.id))
     return TrackedProductResponse(
         id=tracked.id, active=tracked.active, active_since=tracked.active_since,
         alert=alert_response(alert, tracked, product, now) if alert is not None else None,
@@ -320,8 +379,7 @@ def tracked_response(session: Session, tracked: TrackedProduct, product: Product
             image_url=product.image_url, canonical_url=product.canonical_url,
             currency=product.currency, price_context=product.price_context,
             current_price=current, previous_price=previous,
-            min_price=min(prices) if prices else None,
-            max_price=max(prices) if prices else None,
+            min_price=summary.minimum, max_price=summary.maximum,
             absolute_change=difference, percentage_change=percentage,
             lookup_status=product.lookup_status, availability=product.availability,
             last_confirmed_availability=product.last_confirmed_availability,
