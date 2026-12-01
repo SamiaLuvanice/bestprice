@@ -7,7 +7,7 @@ alwaysApply: true
 
 Uma tarefa de spec só está pronta com:
 1. Cada critério de aceite demonstrado em /verify.
-2. Portões do escopo tocado verdes em `node .agents/scripts/gates.mjs` (filtre com `--scope`/`--only`), com contagem de testes positiva onde houver testes; checagens extras do perfil (ex.: complexidade do backend) conforme a skill quality-gates.
+2. Portões do escopo tocado verdes em `node .agents/scripts/gates.mjs` (filtre com `--scope`/`--only`), com contagem de testes positiva onde houver testes; checagens extras do perfil que ainda não são portões conforme a skill quality-gates.
 3. Testes de comportamento cobrem sucesso e erro principal.
 4. Revisão independente ou revisão documentada do diff com as regras do perfil.
 5. Fluxo local ponta a ponta conferido quando a mudança atravessa mais de uma camada.
