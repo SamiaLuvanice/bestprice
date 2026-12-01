@@ -1,6 +1,8 @@
 """Testes do baseline de complexity_report.py (rode: python -m unittest discover -s <este diretório>)."""
 
 import argparse
+import contextlib
+import io
 import json
 import sys
 import tempfile
@@ -59,6 +61,34 @@ class BaselineKeysTest(unittest.TestCase):
     def test_new_rank_d_block_is_a_violation(self) -> None:
         found = self.violations([block("backend/app/y.py", 21)], {"backend/app/x.py::legacy": 25})
         self.assertEqual([b["file"] for b in found], ["backend/app/y.py"])
+
+
+class DuplicateBaselineKeysTest(unittest.TestCase):
+    def load(self, raw_json: str) -> tuple[dict, str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "baseline.json"
+            path.write_text(raw_json)
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                loaded = complexity_report.load_baseline(str(path))
+        return loaded, stderr.getvalue()
+
+    def test_collision_keeps_lowest_value_and_warns(self) -> None:
+        for raw in (
+            '{"blocks": {"backend/app/x.py::f": 25, "backend\\\\app\\\\x.py::f": 30}}',
+            '{"blocks": {"backend\\\\app\\\\x.py::f": 25, "backend/app/x.py::f": 30}}',
+        ):
+            with self.subTest(raw=raw):
+                loaded, warning = self.load(raw)
+                self.assertEqual(loaded, {"backend/app/x.py::f": 25})
+                self.assertIn("backend/app/x.py::f", warning)
+                self.assertIn("25", warning)
+                self.assertIn("30", warning)
+
+    def test_without_collision_there_is_no_warning(self) -> None:
+        loaded, warning = self.load('{"blocks": {"backend\\\\app\\\\x.py::f": 25, "backend/app/y.py::g": 3}}')
+        self.assertEqual(loaded, {"backend/app/x.py::f": 25, "backend/app/y.py::g": 3})
+        self.assertEqual(warning, "")
 
 
 if __name__ == "__main__":
