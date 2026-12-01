@@ -77,6 +77,8 @@ class DuplicateBaselineKeysTest(unittest.TestCase):
         for raw in (
             '{"blocks": {"backend/app/x.py::f": 25, "backend\\\\app\\\\x.py::f": 30}}',
             '{"blocks": {"backend\\\\app\\\\x.py::f": 25, "backend/app/x.py::f": 30}}',
+            '{"blocks": {"backend/app/x.py::f": 30, "backend\\\\app\\\\x.py::f": 25}}',
+            '{"blocks": {"backend\\\\app\\\\x.py::f": 30, "backend/app/x.py::f": 25}}',
         ):
             with self.subTest(raw=raw):
                 loaded, warning = self.load(raw)
