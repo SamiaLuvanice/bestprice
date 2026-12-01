@@ -26,6 +26,8 @@ quality:
   backend_install_command: uv sync --locked --extra dev
   backend_lint_command: uv run ruff check .
   backend_test_command: uv run pytest -q
+  # Roda na raiz: as chaves do baseline são relativas a ela (backend/app/...).
+  backend_complexity_command: cd .. && uv run --project backend python -B -m unittest discover -s .agents/skills/cyclomatic-complexity/scripts && uv run --project backend python -B .agents/skills/cyclomatic-complexity/scripts/complexity_report.py --baseline .complexity-baseline.json
   frontend_install_command: npm ci
   frontend_lint_command: npm run lint
   frontend_test_command: npm test -- --run
