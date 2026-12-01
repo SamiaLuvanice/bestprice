@@ -118,6 +118,11 @@ python .agents/skills/cyclomatic-complexity/scripts/complexity_report.py `
 Commite o `.complexity-baseline.json`. Ao refatorar e reduzir a complexidade,
 rode `--update-baseline` de novo para travar a melhoria.
 
+As chaves do baseline sao `caminho::bloco` com `/` em qualquer sistema operacional,
+entao um baseline gerado no Windows vale no Linux e vice-versa; chaves antigas com `\`
+continuam reconhecidas. Testes do script:
+`python -m unittest discover -s .agents/skills/cyclomatic-complexity/scripts`.
+
 ## Comandos radon crus
 
 Quando precisar de algo que o wrapper nao cobre:
