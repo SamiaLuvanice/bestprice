@@ -194,8 +194,19 @@ def key_of(block: dict) -> str:
 
 
 def load_baseline(path: str) -> dict:
-    blocks = json.loads(Path(path).read_text()).get("blocks", {})
-    return {portable_key(key): value for key, value in blocks.items()}
+    """Load baseline keys as portable keys; on a collision keep the lowest (strictest) value."""
+    baseline: dict = {}
+    for raw_key, value in json.loads(Path(path).read_text()).get("blocks", {}).items():
+        key = portable_key(raw_key)
+        if key in baseline:
+            print(
+                f"aviso: chave duplicada no baseline após normalizar '\\' para '/': {key} "
+                f"({baseline[key]} e {value}); usando {min(baseline[key], value)}",
+                file=sys.stderr,
+            )
+            value = min(baseline[key], value)
+        baseline[key] = value
+    return baseline
 
 
 def build_report(blocks, mi_data, args, errors) -> tuple[str, list[dict]]:
