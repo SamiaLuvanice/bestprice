@@ -45,6 +45,10 @@ jobs:
       - name: Testes
         working-directory: backend
         run: uv run pytest -q
+      - name: Complexidade ciclomática
+        run: |
+          uv run --project backend python -B -m unittest discover -s .agents/skills/cyclomatic-complexity/scripts
+          uv run --project backend python -B .agents/skills/cyclomatic-complexity/scripts/complexity_report.py --baseline .complexity-baseline.json
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
