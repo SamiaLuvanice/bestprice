@@ -24,7 +24,7 @@ A direção de operação em LOCAL, DEV, STAGE e PROD, com configurações indep
 | `frontend/scripts/not-found-page.mjs` | Plugin do Vite que copia `dist/index.html` para `dist/404.html` no fim do build (spec 0051) |
 | `scripts/compose-worktree.ps1` | Isola nome Compose, volume e portas por worktree no Windows |
 | `.github/workflows/ci.yml` | Agrega qualidade, política de PR, política de commits (range do PR) e varredura de segredos (gitleaks nos commits do evento) sob check obrigatório `CI` (spec 0058) |
-| `.github/workflows/quality.yml` | Ruff/pytest/PostgreSQL, lint/test React e `npm run build:check` (build com checagens de catálogo e fontes, spec 0049), testes Node gerais, testes do núcleo do harness, `sync.mjs --check`, `diagnose.mjs` e actionlint |
+| `.github/workflows/quality.yml` | Ruff/pytest/PostgreSQL e complexidade ciclomática do backend contra `.complexity-baseline.json`, lint/test React e `npm run build:check` (build com checagens de catálogo e fontes, spec 0049), testes Node gerais, testes do núcleo do harness, `sync.mjs --check`, `diagnose.mjs` e actionlint |
 | `.github/workflows/project.yml` | Sincronização opcional com GitHub Project; job `resolve` define a chave de concorrência por Issue |
 | `.github/workflows/release.yml` | Em tag `vMAJOR.MINOR.PATCH` validada contra stage, publica imagens e cria release com digests |
 | `.github/workflows/validate-mercadolivre-stage.yml` | Execução manual em `develop` para consultar anúncios e validar OAuth no banco Stage; a renovação pode atualizar credenciais |
@@ -394,7 +394,7 @@ graph LR
   Images --> Release[Release GitHub com digests]
 ```
 
-Quality usa Python 3.13 e PostgreSQL 17 para testes do backend; Node 22 para lint, testes e `npm run build:check` do frontend (build seguido de `scripts/check-no-catalog.mjs` e `scripts/check-fonts.mjs`, spec 0049); testes `node --test .github/scripts/*.test.cjs`; e actionlint. O workflow `CI` é o check agregado exigido e falha se algum gate necessário falhar ou for cancelado.
+Quality usa Python 3.13 e PostgreSQL 17 para testes do backend; no mesmo job, o passo "Complexidade ciclomática" roda, a partir da raiz, os testes do script da skill `cyclomatic-complexity` e `complexity_report.py --baseline .complexity-baseline.json`, que falha em bloco rank D ou pior novo ou que piorou (o mesmo portão `backend:complexity` de `gates.mjs`); Node 22 para lint, testes e `npm run build:check` do frontend (build seguido de `scripts/check-no-catalog.mjs` e `scripts/check-fonts.mjs`, spec 0049); testes `node --test .github/scripts/*.test.cjs`; e actionlint. O workflow `CI` é o check agregado exigido e falha se algum gate necessário falhar ou for cancelado.
 
 Em tags `vMAJOR.MINOR.PATCH`, `release.yml` exige que a tag existente aponte para o SHA da ponta atual de `stage`, valida health da API Render e do Pages, executa Quality e publica as duas imagens no GHCR com tags da versão e SHA. Tags `build-*` não disparam releases. Gera SBOM/proveniência e cria release contendo os digests das imagens. Imagens Linux são montadas para o ambiente padrão do workflow. Uma falha parcial pode deixar uma imagem publicada sem release completa.
 
