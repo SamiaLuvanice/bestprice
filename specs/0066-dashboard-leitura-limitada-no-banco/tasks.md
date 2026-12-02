@@ -1,0 +1,25 @@
+# Tarefas — 0066
+
+Cada tarefa só fecha com evidência registrada em `verification.md`.
+
+## Preparação
+
+- [x] P1 — Issue #365, branch `feature/0066-issue-365-dashboard-leitura-limitada` a partir de `origin/develop` (`f9ce874`).
+- [x] P2 — Spec, linha de base (AC01) e plano; contrato REST inalterado.
+
+## Backend
+
+- [ ] B1 — Testes Red na integração PostgreSQL: linhas lidas do feed e do resumo de preços.
+- [ ] B2 — Testes de extremos após novas capturas (SQLite e PostgreSQL).
+- [ ] B3 — Índice `(product_id, price)` no modelo e migração; teste de migração.
+- [ ] B4 — `price_summaries` por subconsultas correlacionadas a partir de `products`.
+- [ ] B5 — Feed com `LATERAL … LIMIT 20` no PostgreSQL.
+- [ ] B6 — Medição de depois (AC02, AC03, AC05) no mesmo volume da linha de base.
+- [ ] B7 — `gates.mjs --scope backend` verde com `TEST_DATABASE_URL`; complexidade sem rank >= D.
+
+## Revisão e entrega
+
+- [ ] E1 — Revisão independente (`arch-reviewer`).
+- [ ] E2 — Documentação sincronizada (`docs-impact.mjs`).
+- [ ] E3 — PR para `develop` com CI verde.
+- [ ] E4 — Integração, spec `implementada` e limpeza.

@@ -3,7 +3,7 @@ numero: 0066
 titulo: Dashboard com leitura limitada no banco
 tipo: melhoria
 prioridade: P2
-status: rascunho
+status: pronta
 toca: [backend]
 depende_de: [0013, 0065]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/365
