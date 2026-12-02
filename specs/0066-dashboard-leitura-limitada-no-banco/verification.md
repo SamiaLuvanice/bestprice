@@ -74,6 +74,30 @@ produtos: resultados iguais. Achados:
 5. **Baixa, aceita:** `CREATE INDEX` sem `CONCURRENTLY` bloqueia escrita em `price_history`
    durante a criação. Com o volume atual isso é aceitável, e a decisão está no plano.
 
+## Falha no CI da PR #374 e correção
+
+O primeiro CI (`quality / Backend`, PostgreSQL 17) falhou em
+`test_feed_reads_at_most_twenty_events_per_tracking[postgresql]` com `assert 6000 <= 630`. O
+resultado do feed estava correto; o que falhou foi a garantia de leitura limitada.
+
+Reprodução local: banco novo e suíte inteira antes do teste (`uv run pytest -q`), 1 failed,
+622 passed. O plano mostrou a causa. Depois da suíte, o banco compartilhado tem centenas de
+produtos com 1 ou 2 eventos, e o PostgreSQL estima cerca de 3 eventos por produto
+(`Bitmap Heap Scan … rows=3`, real 200). Por isso escolhe ler todos e ordenar (`top-N heapsort`)
+em vez de parar no 21º pelo índice. Um índice `(product_id, observed_at, id)`, testado à parte,
+não mudou essa escolha e foi descartado.
+
+Correção (só no teste): os dois testes de plano rodam num banco PostgreSQL descartável, criado
+por teste, migrado até o head e removido ao final. Ele contém só o volume do cenário, com as
+estatísticas que o cenário representa.
+
+| Comando | Resultado |
+|---|---|
+| `TEST_DATABASE_URL=… uv run pytest -q` (banco novo, suíte inteira) | 623 passed, 4 skipped |
+| `uv run pytest -q tests/test_dashboard_queries.py`, repetido 2× após a suíte | 30 passed, 2 skipped (cada) |
+| mesmos testes com `dashboard.py`/`service.py` de `develop` | falham: 6.000 e 4.080 linhas lidas |
+| bancos `bestprice_volume_*` restantes | nenhum |
+
 ## Critérios de aceite
 
 | AC | Evidência |
@@ -93,6 +117,10 @@ produtos: resultados iguais. Achados:
   única de antes (5.209 contra 127, todos em cache), no mesmo tempo. O ganho aparece quando o
   histórico cresce, que é o caso que a spec trata.
 - O SQLite (só testes) mantém a consulta global do feed; o resultado é o mesmo, o plano não.
-- O limite do AC02 depende das estatísticas do PostgreSQL. Não é garantia estrutural: o `LIMIT`
-  por vínculo garante o resultado, e o índice só é usado quando compensa.
+- O limite do AC02 depende das estatísticas do PostgreSQL, não é garantia estrutural. O `LIMIT`
+  por vínculo garante o resultado, e o índice só é usado quando o planejador estima que compensa.
+  Em produção, se a média de eventos por produto for baixa e uma pessoa tiver produtos com
+  histórico muito maior que a média, o planejador pode ler todos os eventos desses produtos,
+  como aconteceu no CI. Mesmo assim, só lê eventos dos produtos da pessoa, nunca a tabela
+  inteira como antes.
 - Medição feita em cluster local com dados sintéticos, não em Stage.
