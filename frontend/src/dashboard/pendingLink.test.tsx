@@ -99,7 +99,10 @@ describe('link trazido da landing no monitoramento', () => {
     window.history.replaceState(null, '', '/app/monitoring/alerts')
     fakeApi((url) => url === '/api/auth/logout' ? reply(204, null) : undefined, dashboardWith([trackedFixture()]))
     render(<App clock={clock} />)
-    await screen.findByRole('heading', { level: 1, name: 'Alertas' })
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Alertas' })
+    // A página move o foco para o título num quadro de animação; abrir o menu antes disso o
+    // fecharia pelo onBlur assim que o foco chegasse ao título.
+    await waitFor(() => expect(heading).toHaveFocus())
     savePendingTrackLink(link)
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: /Conta:/ }))
