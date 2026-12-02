@@ -13,12 +13,12 @@ from app.errors import ApiError
 from app.marketplace.client import IntegrationError, ListingData, MercadoLivreClient
 from app.marketplace.oauth import OperatorTokenManager
 from app.products.alerts import alert_response, evaluate_alerts, parse_target_price
+from app.products.dashboard import build_dashboard
 from app.products.models import (
     Notification,
     PriceAlert,
     PriceHistory,
     Product,
-    ProductEvent,
     TrackedProduct,
 )
 from app.products.pagination import decode_cursor, encode_cursor
@@ -26,13 +26,10 @@ from app.products.schemas import (
     AlertCreateRequest,
     AlertUpdateRequest,
     DashboardResponse,
-    DashboardSummary,
     NotificationReadRequest,
     NotificationResponse,
     PriceAlertResponse,
     PriceHistoryEntry,
-    ProductEventResponse,
-    TrackedProductPage,
     TrackedProductResponse,
     TrackRequest,
 )
@@ -41,6 +38,7 @@ from app.products.service import (
     provider_error,
     refresh_tracking,
     tracked_response,
+    tracked_responses,
 )
 
 router = APIRouter(prefix="/api/tracked-products", tags=["tracked-products"])
@@ -110,7 +108,7 @@ def list_tracking(
     rows = session.scalars(statement.order_by(TrackedProduct.active_since.desc(), TrackedProduct.id.desc()).limit(limit + 1)).all()
     tracked = rows[:limit]
     now = datetime.now(UTC)
-    items = [tracked_response(session, item, session.get(Product, item.product_id), now) for item in tracked]
+    items = tracked_responses(session, tracked, now)
     next_cursor = encode_cursor(tracked[-1].active_since, tracked[-1].id) if len(rows) > limit else None
     return {"items": items, "next_cursor": next_cursor}
 
@@ -317,62 +315,4 @@ def mark_notification_read(
 
 @dashboard_router.get("/dashboard", response_model=DashboardResponse)
 def get_dashboard(user: CurrentUser, session: SessionDep) -> DashboardResponse:
-    now = datetime.now(UTC)
-    tracked_rows = session.scalars(select(TrackedProduct).where(
-        TrackedProduct.user_id == user.id, TrackedProduct.active.is_(True),
-    ).order_by(TrackedProduct.active_since.desc(), TrackedProduct.id.desc())).all()
-    products = {row.product_id: session.get(Product, row.product_id) for row in tracked_rows}
-    cards = [tracked_response(session, row, products[row.product_id], now) for row in tracked_rows]
-    events: list[ProductEventResponse] = []
-    opportunities: list[tuple[TrackedProductResponse, datetime]] = []
-    for tracked, card in zip(tracked_rows, cards, strict=True):
-        product = products[tracked.product_id]
-        event_rows = session.scalars(select(ProductEvent).where(
-            ProductEvent.product_id == product.id,
-            ProductEvent.observed_at >= tracked.active_since,
-        ).order_by(ProductEvent.observed_at.desc(), ProductEvent.id.desc()).limit(20)).all()
-        for event in event_rows:
-            events.append(ProductEventResponse(
-                id=event.id, tracked_product_id=tracked.id,
-                type=event.type, previous_value=event.previous_value,
-                current_value=event.current_value,
-                currency="BRL" if event.type == "price_changed" else None,
-                observed_at=event.observed_at,
-            ))
-        changed_at = product.price_changed_at
-        if changed_at is not None and changed_at.tzinfo is None:
-            changed_at = changed_at.replace(tzinfo=UTC)
-        if (
-            card.product.percentage_change is not None
-            and card.product.percentage_change < 0
-            and not card.product.stale
-            and product.lookup_status == "located"
-            and product.availability == "available"
-            and product.last_attempt_status == "ok"
-            and changed_at is not None
-            and changed_at >= (tracked.active_since if tracked.active_since.tzinfo is not None else tracked.active_since.replace(tzinfo=UTC))
-            and changed_at >= now - timedelta(hours=24)
-        ):
-            opportunities.append((card, changed_at))
-    events.sort(key=lambda event: (event.observed_at, str(event.id)), reverse=True)
-    opportunities.sort(key=lambda entry: (
-        entry[0].product.percentage_change,
-        -entry[1].timestamp(),
-        str(entry[0].product.id),
-    ))
-    return DashboardResponse(
-        summary=DashboardSummary(
-            tracked_count=len(tracked_rows),
-            price_drop_count=len(opportunities),
-            active_alert_count=sum(card.alert is not None and card.alert.enabled for card in cards),
-            target_reached_count=sum(
-                card.alert is not None and card.alert.condition == "target_reached" for card in cards
-            ),
-        ),
-        opportunities=[card for card, _changed_at in opportunities[:5]],
-        tracked_products=TrackedProductPage(
-            items=cards[:20],
-            next_cursor=encode_cursor(tracked_rows[19].active_since, tracked_rows[19].id) if len(cards) > 20 else None,
-        ),
-        recent_updates=events[:20],
-    )
+    return build_dashboard(session, user.id, datetime.now(UTC))

@@ -99,7 +99,18 @@ downgrade remove a coluna, e as sessões continuam válidas até o `expires_at`.
 a migration em PostgreSQL 17 descartável; a revisão não foi aplicada em Stage. Ver
 [backend](apps/backend.md) e a [verificação 0060](../specs/0060-sessao-renovada-e-limpa/verification.md).
 
-Valores monetários persistem como `NUMERIC(18,2)`; o cliente Mercado Livre já entrega o preço arredondado a centavos (`ROUND_HALF_UP`), então o valor comparado é o mesmo persistido. Instantes usam colunas com fuso; `backend/app/db.py` executa `SET TIME ZONE 'UTC'` em cada nova conexão SQLAlchemy (em autocommit, para sobreviver a rollbacks), e a API serializa os instantes com `Z` independentemente do fuso padrão do servidor. Há índices para próxima consulta, vínculos ativos por usuário, histórico e eventos por publicação e notificações por usuário. Os detalhes de colunas e constraints estão nos modelos e na migration. Histórico e publicação são compartilhados; vínculo, alerta, sessão e notificação têm escopo individual.
+A migration `20261202_price_extremes_index.py` (revisão `20261202pricextremes`, após
+`20261122sessionabs`) cria o índice `ix_price_history_product_price` em `price_history`
+`(product_id, price)`; o head do código passa a `20261202pricextremes`. Com ele, o mínimo e
+o máximo de cada cartão do dashboard são lidos numa ponta do índice, sem varrer o histórico,
+e nenhum dado novo é persistido nem precisa ser preenchido. O índice é criado sem
+`CONCURRENTLY`, o que bloqueia escrita em `price_history` durante a criação; com o volume
+atual isso foi aceito no plano da spec. O downgrade remove o índice. A migration foi testada
+(upgrade, downgrade e novo upgrade) em PostgreSQL 18 descartável; a revisão não foi aplicada
+em Stage. Ver [backend](apps/backend.md) e a
+[verificação 0066](../specs/0066-dashboard-leitura-limitada-no-banco/verification.md).
+
+Valores monetários persistem como `NUMERIC(18,2)`; o cliente Mercado Livre já entrega o preço arredondado a centavos (`ROUND_HALF_UP`), então o valor comparado é o mesmo persistido. Instantes usam colunas com fuso; `backend/app/db.py` executa `SET TIME ZONE 'UTC'` em cada nova conexão SQLAlchemy (em autocommit, para sobreviver a rollbacks), e a API serializa os instantes com `Z` independentemente do fuso padrão do servidor. Há índices para próxima consulta, vínculos ativos por usuário, histórico por publicação e instante, histórico por publicação e preço (`ix_price_history_product_price`, spec 0066), eventos por publicação e notificações por usuário. Os detalhes de colunas e constraints estão nos modelos e na migration. Histórico e publicação são compartilhados; vínculo, alerta, sessão e notificação têm escopo individual.
 
 Cadastro e atualização de uma mesma publicação são serializados por `pg_try_advisory_lock` (chave derivada do `external_id`), de nível de sessão e mantido em conexão dedicada em AUTOCOMMIT; a sessão de domínio confirma a leitura antes da chamada HTTP externa, para que nenhuma transação fique aberta durante a consulta. A API espera até 5 segundos pela trava e o worker não espera. A avaliação e a edição de um alerta usam trava de linha em `price_alerts` no PostgreSQL; a avaliação compartilhada trava os alertas da publicação em ordem de chave primária e as rotas travam apenas o alerta envolvido, o que evita deadlock entre alertas de usuários distintos. Depois de esperar outra transação, a sessão recarrega o estado do alerta antes de decidir a notificação ou a próxima revisão. Criação, edição e exclusão de alerta e interrupção do monitoramento também travam e recarregam `tracked_products` antes de decidir pelo estado `active`. A restrição única de `notifications` permanece como proteção adicional. Testes com duas sessões confirmaram uma notificação por episódio, revisões sequenciais, alerta desabilitado nas duas ordens de edição/interrupção e um alerta com uma notificação no cadastro simultâneo; a segunda tentativa retorna `alert_already_exists`.
 

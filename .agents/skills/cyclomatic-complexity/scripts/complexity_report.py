@@ -184,8 +184,29 @@ def changed_files(ref: str) -> list[str]:
     return [f for f in proc.stdout.split() if Path(f).is_file()]
 
 
+def portable_key(key: str) -> str:
+    """Use '/' in baseline keys so a baseline works on any OS (radon returns '\\' on Windows)."""
+    return key.replace("\\", "/")
+
+
 def key_of(block: dict) -> str:
-    return f"{block['file']}::{block['name']}"
+    return portable_key(f"{block['file']}::{block['name']}")
+
+
+def load_baseline(path: str) -> dict:
+    """Load baseline keys as portable keys; on a collision keep the lowest (strictest) value."""
+    baseline: dict = {}
+    for raw_key, value in json.loads(Path(path).read_text()).get("blocks", {}).items():
+        key = portable_key(raw_key)
+        if key in baseline:
+            print(
+                f"aviso: chave duplicada no baseline após normalizar '\\' para '/': {key} "
+                f"({baseline[key]} e {value}); usando {min(baseline[key], value)}",
+                file=sys.stderr,
+            )
+            value = min(baseline[key], value)
+        baseline[key] = value
+    return baseline
 
 
 def build_report(blocks, mi_data, args, errors) -> tuple[str, list[dict]]:
@@ -194,7 +215,7 @@ def build_report(blocks, mi_data, args, errors) -> tuple[str, list[dict]]:
 
     baseline = {}
     if args.baseline and Path(args.baseline).is_file():
-        baseline = json.loads(Path(args.baseline).read_text()).get("blocks", {})
+        baseline = load_baseline(args.baseline)
 
     listed = sorted(
         (b for b in blocks if RANK_ORDER.index(b["rank"]) >= show_idx),

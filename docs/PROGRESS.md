@@ -1,8 +1,39 @@
 # Progresso das specs
 
+## 0066 — Dashboard com leitura limitada no banco
+
+**02/12/2026 — spec `implementada`: PR [#374](https://github.com/SamiaLuvanice/bestprice/pull/374) integrada em `develop` (`5d31a7c`) com CI verde; Issue #365 fechada.**
+[Issue #365](https://github.com/SamiaLuvanice/bestprice/issues/365), branch
+`feature/0066-issue-365-dashboard-leitura-limitada`. Só backend; contrato REST e número de
+consultas (8) não mudam. No PostgreSQL, as atualizações recentes leem no máximo 20 eventos por
+vínculo ativo (`JOIN LATERAL` pelo índice `(product_id, observed_at)`); mínimo e máximo dos
+cartões usam subconsultas `MIN`/`MAX` servidas pelo novo índice `ix_price_history_product_price`
+(migration `20261202pricextremes`), sem varrer o histórico e sem dado novo. Medição local com
+100 vínculos e 500 registros por produto: feed de 42,9 ms (`Seq Scan` em 100 mil eventos) para
+cerca de 4 ms; mínimo/máximo de 6,9 ms para 1,2 ms. Red → Green registrado; revisão independente
+aprovada com ressalvas (dois testes acrescentados; `CREATE INDEX` sem `CONCURRENTLY` aceito);
+suíte com PostgreSQL 18: 623 passed, 4 skipped; `gates.mjs --scope backend` verde. O primeiro CI
+falhou no teste de plano do feed (estatísticas do banco compartilhado); o teste passou a medir em
+banco descartável e o CI ficou verde (625 passed, 2 skipped). Pendência: aplicar a migration em Stage.
+Ver [verificação](../specs/0066-dashboard-leitura-limitada-no-banco/verification.md).
+
+## 0065 — Dashboard com consultas limitadas
+
+**30/11/2026 — spec `implementada`: PR [#362](https://github.com/SamiaLuvanice/bestprice/pull/362) integrada em `develop` (`13858df`) com CI verde; Issue #129 fechada.**
+[Issue #129](https://github.com/SamiaLuvanice/bestprice/issues/129), branch
+`feature/0065-issue-129-dashboard-consultas-limitadas`. Só backend; contrato REST e esquema não
+mudam. `GET /api/dashboard` passa de 13/101 consultas (3/25 monitoramentos) para 8 constantes:
+página com `LIMIT 21`, indicadores e oportunidades filtrados, contados e ordenados no banco,
+atualizações recentes numa só consulta e anterior/mínimo/máximo agregados no banco, sem carregar
+o histórico na aplicação (também em `GET /api/tracked-products` e nos cartões individuais).
+Red → Green registrado; testes em SQLite e PostgreSQL 18; revisão independente aprovada com
+ressalvas (ordenação no SQLite corrigida; volume lido no banco aceito como limite);
+`gates.mjs --scope backend` verde (608 passed, 2 skipped).
+Ver [verificação](../specs/0065-dashboard-consultas-limitadas/verification.md).
+
 ## 0064 — Aviso some depois que o navegador acorda a API
 
-**28/11/2026 — implementação entregue; aguarda revisão.**
+**28/11/2026 — spec `implementada`: PR [#357](https://github.com/SamiaLuvanice/bestprice/pull/357) integrada em `develop` (`8332da1`) com CI verde, promovida para `stage` pela PR #358 (`ef00469`); AC07 verificado em Stage; Issue #348 fechada.**
 [Issue #348](https://github.com/SamiaLuvanice/bestprice/issues/348), branch
 `feature/0064-issue-348-aviso-some-apos-despertar`. Só frontend; contrato e backend não
 mudam. Quando o pedido direto da 0062 recebe resposta, a verificação de sessão e a do
@@ -10,7 +41,9 @@ cadastro ainda sem decisão ganham uma nova janela de 60 s (até 6 tentativas, a
 imediata), sem novo pedido direto; falha do pedido, consulta decidida ou tela fora do
 escopo não mudam nada; sem `VITE_API_ORIGIN`, nada muda. Red → Green registrado;
 revisão independente aprovada com ressalvas, todas tratadas; QA: AC01–AC06 passaram;
-`gates.mjs --scope frontend` verde (951/951). Pendência: AC07 em Stage após a promoção.
+`gates.mjs --scope frontend` verde (951/951). Em Stage (28/11/2026), com a API hibernando,
+o pedido direto levou 35,5 s, a nova janela começou aos 36,1 s e o aviso sumiu sozinho aos
+62,7 s, depois do fim da janela original. Sem pendências.
 Ver [verificação](../specs/0064-aviso-some-apos-despertar/verification.md).
 
 ## 0063 — Monitoramento em página única
