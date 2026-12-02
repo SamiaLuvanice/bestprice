@@ -3,7 +3,7 @@ numero: 0066
 titulo: Dashboard com leitura limitada no banco
 tipo: melhoria
 prioridade: P2
-status: pronta
+status: implementada
 toca: [backend]
 depende_de: [0013, 0065]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/365
@@ -61,28 +61,28 @@ Todas as regras das specs 0013 e 0065 continuam valendo, em especial:
 
 ## Critérios de aceite
 
-- [ ] **AC01 — Linha de base medida:** com volume representativo no PostgreSQL (ao menos 100
+- [x] **AC01 — Linha de base medida:** com volume representativo no PostgreSQL (ao menos 100
   vínculos ativos de uma pessoa, milhares de eventos e milhares de registros de histórico), os
   planos `EXPLAIN (ANALYZE, BUFFERS)` das consultas de `recent_updates` e de mínimo/máximo estão
   registrados em `verification.md`, com linhas lidas, buffers e tempo, antes de qualquer mudança;
   o registro conclui se o custo é relevante e, portanto, se a spec segue.
-- [ ] **AC02 — Feed limitado:** com o mesmo volume, a leitura de `recent_updates` no banco não
+- [x] **AC02 — Feed limitado:** com o mesmo volume, a leitura de `recent_updates` no banco não
   percorre mais que 20 eventos por vínculo ativo (evidência em `EXPLAIN (ANALYZE, BUFFERS)` depois
   da mudança), e o resultado é idêntico ao atual: mesma ordem, limite global de 20, eventos
   anteriores ao `active_since`, de vínculos inativos e de outra pessoa continuam fora.
-- [ ] **AC03 — Extremos sem varrer o histórico:** com o mesmo volume, mínimo e máximo dos cartões
+- [x] **AC03 — Extremos sem varrer o histórico:** com o mesmo volume, mínimo e máximo dos cartões
   são obtidos sem agregar o histórico de preços dos produtos (evidência em `EXPLAIN (ANALYZE,
   BUFFERS)` depois da mudança), com os mesmos valores de hoje, incluindo o caso AC-020.
-- [ ] **AC04 — Extremos sempre corretos:** depois de novas capturas de preço (alta acima do máximo,
+- [x] **AC04 — Extremos sempre corretos:** depois de novas capturas de preço (alta acima do máximo,
   queda abaixo do mínimo, preço repetido, primeira captura de um produto novo), mínimo e máximo
   continuam iguais aos calculados sobre todo o histórico; produtos que já tinham histórico antes da
   mudança exibem os mesmos extremos de antes.
-- [ ] **AC05 — Comparativo registrado:** `verification.md` traz a medição de AC01 e a de depois
+- [x] **AC05 — Comparativo registrado:** `verification.md` traz a medição de AC01 e a de depois
   lado a lado, mostrando redução das linhas lidas/buffers nas duas leituras.
-- [ ] **AC06 — Contrato e consultas estáveis:** o JSON de `GET /api/dashboard` e dos demais
+- [x] **AC06 — Contrato e consultas estáveis:** o JSON de `GET /api/dashboard` e dos demais
   endpoints que devolvem cartões não muda; o número de consultas do dashboard continua o mesmo para
   3 e 25 monitoramentos; sem sessão a resposta continua `401`.
-- [ ] **AC07 — Testes nos dois bancos:** a suíte do backend fica verde em SQLite e PostgreSQL; se
+- [x] **AC07 — Testes nos dois bancos:** a suíte do backend fica verde em SQLite e PostgreSQL; se
   alguma solução depender de recurso só do PostgreSQL, o teste que a cobre roda na integração com
   PostgreSQL.
 
