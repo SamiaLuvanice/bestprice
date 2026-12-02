@@ -9,17 +9,17 @@ Cada tarefa só fecha com evidência registrada em `verification.md`.
 
 ## Backend
 
-- [ ] B1 — Testes Red na integração PostgreSQL: linhas lidas do feed e do resumo de preços.
-- [ ] B2 — Testes de extremos após novas capturas (SQLite e PostgreSQL).
-- [ ] B3 — Índice `(product_id, price)` no modelo e migração; teste de migração.
-- [ ] B4 — `price_summaries` por subconsultas correlacionadas a partir de `products`.
-- [ ] B5 — Feed com `LATERAL … LIMIT 20` no PostgreSQL.
-- [ ] B6 — Medição de depois (AC02, AC03, AC05) no mesmo volume da linha de base.
-- [ ] B7 — `gates.mjs --scope backend` verde com `TEST_DATABASE_URL`; complexidade sem rank >= D.
+- [x] B1 — Testes Red na integração PostgreSQL: linhas lidas do feed e do resumo de preços.
+- [x] B2 — Testes de extremos após novas capturas (SQLite e PostgreSQL).
+- [x] B3 — Índice `(product_id, price)` no modelo e migração; teste de migração.
+- [x] B4 — `price_summaries` por subconsultas correlacionadas a partir de `products`.
+- [x] B5 — Feed com `LATERAL … LIMIT 20` no PostgreSQL.
+- [x] B6 — Medição de depois (AC02, AC03, AC05) no mesmo volume da linha de base.
+- [x] B7 — `gates.mjs --scope backend` verde com `TEST_DATABASE_URL`; complexidade sem rank >= D.
 
 ## Revisão e entrega
 
-- [ ] E1 — Revisão independente (`arch-reviewer`).
+- [x] E1 — Revisão independente (`arch-reviewer`): aprovado com ressalvas; achados 1–4 tratados, 5 aceito.
 - [ ] E2 — Documentação sincronizada (`docs-impact.mjs`).
 - [ ] E3 — PR para `develop` com CI verde.
 - [ ] E4 — Integração, spec `implementada` e limpeza.

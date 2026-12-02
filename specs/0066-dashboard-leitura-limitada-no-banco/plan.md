@@ -43,11 +43,14 @@ cartões mantêm entrada, saída, status e erros.
 ## Testes (TDD)
 
 - Integração PostgreSQL (`test_dashboard_queries.py`, parâmetro `postgresql`), com volume que
-  torna o plano significativo (30 vínculos × 60 eventos e registros) e `ANALYZE`:
+  torna o plano significativo (30 vínculos × 200 eventos e registros; com 60 o planejador ainda
+  lia o produto inteiro), `ANALYZE` e limpeza dos dados ao final:
   - `EXPLAIN (ANALYZE, FORMAT JSON)` da consulta do feed capturada de `build_dashboard`: linhas
-    lidas de `product_events` ≤ 20 por vínculo ativo (Red: hoje lê todas);
-  - idem para a consulta de resumo de preços: linhas lidas de `price_history` ≤ 3 por produto
-    (anterior lê 2, mínimo 1, máximo 1; Red: hoje lê o histórico inteiro).
+    lidas de `product_events` ≤ 21 por vínculo ativo (20 + 1 da ordenação incremental; Red: lê todas);
+  - idem para a consulta de resumo de preços: linhas lidas de `price_history` ≤ 5 por cartão
+    (anterior 3, mínimo 1, máximo 1; Red: lê o histórico inteiro).
+- SQLite e PostgreSQL: feed com um vínculo dominante (mais de 20 eventos recentes, empate no corte
+  e entre produtos) igual à ordenação esperada; produto sem histórico sem extremos.
 - SQLite e PostgreSQL: extremos iguais ao agregado sobre todo o histórico após alta acima do
   máximo, queda abaixo do mínimo, preço repetido e primeiro preço; caso AC-020; feed idêntico ao
   da consulta global (regressão dos testes de 0065).
