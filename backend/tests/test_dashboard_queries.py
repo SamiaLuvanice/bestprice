@@ -356,16 +356,40 @@ def rows_read(engine: Engine, statement: str, params: object, table: str) -> int
     return round(walk(plan))
 
 
-@contextmanager
-def volume_dashboard(engine: Engine) -> Iterator[list[tuple[str, object]]]:
-    """Pessoa com 30 vínculos, cada produto com 200 preços e 200 eventos; devolve o SQL do dashboard.
+@pytest.fixture
+def volume_engine(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
+    """Banco PostgreSQL descartável só com o volume do teste de plano.
 
-    Os dados são removidos na saída para não acumular no banco compartilhado. O limite medido
-    depende das estatísticas do PostgreSQL (`ANALYZE` abaixo): com histórico pequeno o planejador
-    pode preferir ler o produto inteiro (ver verification.md da spec 0066).
+    O plano depende das estatísticas da tabela. No banco compartilhado, centenas de produtos de
+    outros testes com 1 ou 2 eventos fazem o PostgreSQL estimar cerca de 3 eventos por produto, e
+    ele escolhe ler tudo e ordenar. Isso aconteceu no CI. Um banco isolado tem a distribuição do
+    cenário medido, e o plano reflete o volume real do vínculo.
     """
+    if engine.dialect.name != "postgresql":
+        pytest.skip("plano de execução medido só no PostgreSQL")
+    name = f"bestprice_volume_{uuid4().hex[:12]}"
+    admin = create_engine(engine.url, isolation_level="AUTOCOMMIT")
+    with admin.connect() as conn:
+        conn.exec_driver_sql(f'CREATE DATABASE "{name}"')
+    url = engine.url.set(database=name)
+    monkeypatch.setenv(
+        "DATABASE_URL", url.set(drivername="postgresql").render_as_string(hide_password=False),
+    )
+    command.upgrade(Config("alembic.ini"), "head")
+    volume = create_engine(url)
+    try:
+        yield volume
+    finally:
+        volume.dispose()
+        with admin.connect() as conn:
+            conn.exec_driver_sql(f'DROP DATABASE "{name}" WITH (FORCE)')
+        admin.dispose()
+
+
+def volume_dashboard(engine: Engine) -> list[tuple[str, object]]:
+    """Pessoa com 30 vínculos, cada produto com 200 preços e 200 eventos; devolve o SQL do dashboard."""
     with Session(engine) as session:
-        user = new_user(session, f"volume-{uuid4().hex[:8]}@example.com")
+        user = new_user(session, "volume@example.com")
         for number in range(1, VOLUME_TRACKINGS + 1):
             tracked = track(session, user, number, active_minutes_ago=10_000)
             for step in range(VOLUME_PER_PRODUCT):
@@ -376,52 +400,29 @@ def volume_dashboard(engine: Engine) -> Iterator[list[tuple[str, object]]]:
                 add_event(session, tracked, 5_000 + step, "90.00")
         session.commit()
         user_id = user.id
-    try:
-        with engine.connect() as conn:
-            conn.exec_driver_sql("ANALYZE product_events")
-            conn.exec_driver_sql("ANALYZE price_history")
-            conn.commit()
-        with Session(engine) as session, capture_statements(engine) as captured:
-            routes.get_dashboard(session.get(User, user_id), session)
-        yield captured
-    finally:
-        remove_user_data(engine, user_id)
+    with engine.connect() as conn:
+        conn.exec_driver_sql("ANALYZE")
+        conn.commit()
+    with Session(engine) as session, capture_statements(engine) as captured:
+        routes.get_dashboard(session.get(User, user_id), session)
+    return captured
 
 
-def remove_user_data(engine: Engine, user_id: UUID) -> None:
-    with Session(engine) as session:
-        products = select(TrackedProduct.product_id).where(TrackedProduct.user_id == user_id)
-        session.execute(delete(ProductEvent).where(ProductEvent.product_id.in_(products)))
-        session.execute(delete(PriceHistory).where(PriceHistory.product_id.in_(products)))
-        product_ids = session.scalars(products).all()
-        session.execute(delete(TrackedProduct).where(TrackedProduct.user_id == user_id))
-        session.execute(delete(Product).where(Product.id.in_(product_ids)))
-        session.execute(delete(User).where(User.id == user_id))
-        session.commit()
+def test_feed_reads_at_most_twenty_events_per_tracking(volume_engine: Engine) -> None:
+    captured = volume_dashboard(volume_engine)
+    [(statement, params)] = [item for item in captured if "product_events" in item[0]]
+    # 20 por vínculo + 1 que a ordenação incremental lê para fechar o grupo; antes: todos (6000).
+    assert rows_read(volume_engine, statement, params, "product_events") <= 21 * VOLUME_TRACKINGS
 
 
-def require_postgresql(engine: Engine) -> None:
-    if engine.dialect.name != "postgresql":
-        pytest.skip("plano de execução medido só no PostgreSQL")
-
-
-def test_feed_reads_at_most_twenty_events_per_tracking(engine: Engine) -> None:
-    require_postgresql(engine)
-    with volume_dashboard(engine) as captured:
-        [(statement, params)] = [item for item in captured if "product_events" in item[0]]
-        # 20 por vínculo + 1 que a ordenação incremental lê para fechar o grupo; antes: todos (6000).
-        assert rows_read(engine, statement, params, "product_events") <= 21 * VOLUME_TRACKINGS
-
-
-def test_price_extremes_do_not_scan_the_history(engine: Engine) -> None:
-    require_postgresql(engine)
-    with volume_dashboard(engine) as captured:
-        summaries = [item for item in captured if "price_history" in item[0] and "min(" in item[0].lower()]
-        assert len(summaries) == 1
-        statement, params = summaries[0]
-        # Por cartão (página de 20): anterior lê 3 (2 + 1 para fechar o grupo da ordenação), mínimo e
-        # máximo 1 cada, independentemente do tamanho do histórico; antes: todo o histórico.
-        assert rows_read(engine, statement, params, "price_history") <= 5 * 20
+def test_price_extremes_do_not_scan_the_history(volume_engine: Engine) -> None:
+    captured = volume_dashboard(volume_engine)
+    summaries = [item for item in captured if "price_history" in item[0] and "min(" in item[0].lower()]
+    assert len(summaries) == 1
+    statement, params = summaries[0]
+    # Por cartão (página de 20): anterior lê 3 (2 + 1 para fechar o grupo da ordenação), mínimo e
+    # máximo 1 cada, independentemente do tamanho do histórico; antes: todo o histórico.
+    assert rows_read(volume_engine, statement, params, "price_history") <= 5 * 20
 
 
 @pytest.mark.parametrize(
