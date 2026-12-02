@@ -20,6 +20,6 @@ Cada tarefa só fecha com evidência registrada em `verification.md`.
 ## Revisão e entrega
 
 - [x] E1 — Revisão independente (`arch-reviewer`): aprovado com ressalvas; achados 1–4 tratados, 5 aceito.
-- [ ] E2 — Documentação sincronizada (`docs-impact.mjs`).
+- [x] E2 — Documentação sincronizada (`doc-sync-onboarding`; `07c2d16`): `docs/apps/backend.md`, `docs/architecture.md`, `docs/database.md` e `docs/PROGRESS.md`.
 - [ ] E3 — PR para `develop` com CI verde.
 - [ ] E4 — Integração, spec `implementada` e limpeza.
