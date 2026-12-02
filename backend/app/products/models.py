@@ -108,6 +108,8 @@ class PriceHistory(Base):
     __table_args__ = (
         CheckConstraint("price >= 0", name="ck_price_history_nonnegative"),
         Index("ix_price_history_product_captured", "product_id", "captured_at"),
+        # Serves MIN/MAX per product by reading one end of the index (spec 0066).
+        Index("ix_price_history_product_price", "product_id", "price"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)

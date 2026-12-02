@@ -9,8 +9,8 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Numeric, and_, func, literal, select
-from sqlalchemy.orm import Session
+from sqlalchemy import ColumnElement, Numeric, Select, and_, func, literal, select, true
+from sqlalchemy.orm import Session, aliased
 
 from app.monitoring.settings import load_monitoring_settings
 from app.products.models import PriceAlert, Product, ProductEvent, TrackedProduct
@@ -125,12 +125,9 @@ def _opportunities(
 
 def _recent_updates(session: Session, owned_active: tuple[ColumnElement[bool], ...]) -> list[ProductEventResponse]:
     """Latest events of the active trackings, since each one's active_since, in one query."""
+    event, query = _events_of_trackings(session.get_bind().dialect.name)
     rows = session.execute(
-        select(ProductEvent, TrackedProduct.id)
-        .join(TrackedProduct, TrackedProduct.product_id == ProductEvent.product_id)
-        .where(*owned_active, ProductEvent.observed_at >= TrackedProduct.active_since)
-        .order_by(ProductEvent.observed_at.desc(), ProductEvent.id.desc())
-        .limit(UPDATE_LIMIT)
+        query.where(*owned_active).order_by(event.observed_at.desc(), event.id.desc()).limit(UPDATE_LIMIT)
     ).all()
     return [
         ProductEventResponse(
@@ -142,3 +139,31 @@ def _recent_updates(session: Session, owned_active: tuple[ColumnElement[bool], .
         )
         for event, tracked_id in rows
     ]
+
+
+def _events_of_trackings(dialect: str) -> tuple[type[ProductEvent], Select[tuple[ProductEvent, UUID]]]:
+    """(event, tracking ID) pairs since active_since; the caller filters, orders and limits.
+
+    In PostgreSQL each tracking contributes at most its own latest UPDATE_LIMIT events, read through
+    the (product_id, observed_at) index, so the work is bounded by what is displayed (spec 0066).
+    The global top UPDATE_LIMIT is always inside that union. SQLite (tests only) has no LATERAL and
+    returns the same rows from a single global ordering.
+    """
+    if dialect == "postgresql":
+        latest = (
+            select(ProductEvent)
+            .where(
+                ProductEvent.product_id == TrackedProduct.product_id,
+                ProductEvent.observed_at >= TrackedProduct.active_since,
+            )
+            .order_by(ProductEvent.observed_at.desc(), ProductEvent.id.desc())
+            .limit(UPDATE_LIMIT)
+            .lateral("latest_events")
+        )
+        event = aliased(ProductEvent, latest)
+        return event, select(event, TrackedProduct.id).select_from(TrackedProduct).join(latest, true())
+    return ProductEvent, (
+        select(ProductEvent, TrackedProduct.id)
+        .join(TrackedProduct, TrackedProduct.product_id == ProductEvent.product_id)
+        .where(ProductEvent.observed_at >= TrackedProduct.active_since)
+    )
