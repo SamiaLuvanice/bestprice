@@ -323,17 +323,23 @@ def previous_price_of(product_id: ColumnElement[UUID]) -> ScalarSelect[Decimal]:
 
 
 def price_summaries(session: Session, product_ids: Iterable[UUID]) -> dict[UUID, PriceSummary]:
-    """Previous, minimum and maximum price per product, aggregated in the database."""
+    """Previous, minimum and maximum price per product; index lookups, never a history scan."""
     ids = list(set(product_ids))
     if not ids:
         return {}
+    # MIN/MAX of the whole history per product, each read from one end of the (product_id, price) index.
+    of_product = PriceHistory.product_id == Product.id
+    min_price = select(func.min(PriceHistory.price)).where(of_product).scalar_subquery()
+    max_price = select(func.max(PriceHistory.price)).where(of_product).scalar_subquery()
     rows = session.execute(
-        select(
-            PriceHistory.product_id, previous_price_of(PriceHistory.product_id),
-            func.min(PriceHistory.price), func.max(PriceHistory.price),
-        ).where(PriceHistory.product_id.in_(ids)).group_by(PriceHistory.product_id)
+        select(Product.id, previous_price_of(Product.id), min_price, max_price).where(Product.id.in_(ids))
     ).all()
-    return {product_id: PriceSummary(previous, minimum, maximum) for product_id, previous, minimum, maximum in rows}
+    # A product without history has no extremes: it keeps NO_HISTORY, as before.
+    return {
+        product_id: PriceSummary(previous, minimum, maximum)
+        for product_id, previous, minimum, maximum in rows
+        if minimum is not None
+    }
 
 
 def tracked_response(session: Session, tracked: TrackedProduct, product: Product, now: datetime) -> TrackedProductResponse:

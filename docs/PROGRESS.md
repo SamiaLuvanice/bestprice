@@ -1,5 +1,21 @@
 # Progresso das specs
 
+## 0066 — Dashboard com leitura limitada no banco
+
+**02/12/2026 — implementação entregue; aguarda revisão e PR para `develop`.**
+[Issue #365](https://github.com/SamiaLuvanice/bestprice/issues/365), branch
+`feature/0066-issue-365-dashboard-leitura-limitada`. Só backend; contrato REST e número de
+consultas (8) não mudam. No PostgreSQL, as atualizações recentes leem no máximo 20 eventos por
+vínculo ativo (`JOIN LATERAL` pelo índice `(product_id, observed_at)`); mínimo e máximo dos
+cartões usam subconsultas `MIN`/`MAX` servidas pelo novo índice `ix_price_history_product_price`
+(migration `20261202pricextremes`), sem varrer o histórico e sem dado novo. Medição local com
+100 vínculos e 500 registros por produto: feed de 42,9 ms (`Seq Scan` em 100 mil eventos) para
+cerca de 4 ms; mínimo/máximo de 6,9 ms para 1,2 ms. Red → Green registrado; revisão independente
+aprovada com ressalvas (dois testes acrescentados; `CREATE INDEX` sem `CONCURRENTLY` aceito);
+suíte com PostgreSQL 18: 623 passed, 4 skipped; `gates.mjs --scope backend` verde. Pendências:
+PR, CI e aplicação da migration em Stage.
+Ver [verificação](../specs/0066-dashboard-leitura-limitada-no-banco/verification.md).
+
 ## 0065 — Dashboard com consultas limitadas
 
 **30/11/2026 — spec `implementada`: PR [#362](https://github.com/SamiaLuvanice/bestprice/pull/362) integrada em `develop` (`13858df`) com CI verde; Issue #129 fechada.**

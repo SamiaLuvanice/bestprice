@@ -10,7 +10,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic.config import Config
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, delete, event, select
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
@@ -316,3 +316,166 @@ def test_opportunity_ties_use_rounded_percentage_then_latest_change(engine: Engi
             Decimal("-33.33"), Decimal("-33.33"), Decimal("-1.01"), Decimal("-1.01"),
         ]
         assert [card.id for card in dashboard.opportunities] == [a.id, b.id, c.id, d.id]
+
+
+# Spec 0066: leitura no banco limitada pelo que é exibido, não pelo tamanho do histórico.
+VOLUME_TRACKINGS = 30
+# Com poucas linhas por produto o planejador prefere ler tudo e ordenar; o limite importa (e é
+# exercido) quando o histórico cresce.
+VOLUME_PER_PRODUCT = 200
+
+
+@contextmanager
+def capture_statements(engine: Engine) -> Iterator[list[tuple[str, object]]]:
+    captured: list[tuple[str, object]] = []
+
+    def record(_conn, _cursor, statement, params, _context, _many) -> None:
+        captured.append((statement, params))
+
+    event.listen(engine, "before_cursor_execute", record)
+    try:
+        yield captured
+    finally:
+        event.remove(engine, "before_cursor_execute", record)
+
+
+def rows_read(engine: Engine, statement: str, params: object, table: str) -> int:
+    """Linhas efetivamente lidas de `table` segundo EXPLAIN ANALYZE (soma rows × loops dos nós)."""
+    raw = engine.raw_connection()
+    try:
+        cursor = raw.cursor()
+        cursor.execute("EXPLAIN (ANALYZE, FORMAT JSON) " + statement, params)
+        plan = cursor.fetchone()[0][0]["Plan"]
+    finally:
+        raw.close()
+
+    def walk(node: dict) -> int:
+        own = node["Actual Rows"] * node["Actual Loops"] if node.get("Relation Name") == table else 0
+        return own + sum(walk(child) for child in node.get("Plans", []))
+
+    return round(walk(plan))
+
+
+@pytest.fixture
+def volume_engine(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
+    """Banco PostgreSQL descartável só com o volume do teste de plano.
+
+    O plano depende das estatísticas da tabela. No banco compartilhado, centenas de produtos de
+    outros testes com 1 ou 2 eventos fazem o PostgreSQL estimar cerca de 3 eventos por produto, e
+    ele escolhe ler tudo e ordenar. Isso aconteceu no CI. Um banco isolado tem a distribuição do
+    cenário medido, e o plano reflete o volume real do vínculo.
+    """
+    if engine.dialect.name != "postgresql":
+        pytest.skip("plano de execução medido só no PostgreSQL")
+    name = f"bestprice_volume_{uuid4().hex[:12]}"
+    admin = create_engine(engine.url, isolation_level="AUTOCOMMIT")
+    with admin.connect() as conn:
+        conn.exec_driver_sql(f'CREATE DATABASE "{name}"')
+    url = engine.url.set(database=name)
+    monkeypatch.setenv(
+        "DATABASE_URL", url.set(drivername="postgresql").render_as_string(hide_password=False),
+    )
+    command.upgrade(Config("alembic.ini"), "head")
+    volume = create_engine(url)
+    try:
+        yield volume
+    finally:
+        volume.dispose()
+        with admin.connect() as conn:
+            conn.exec_driver_sql(f'DROP DATABASE "{name}" WITH (FORCE)')
+        admin.dispose()
+
+
+def volume_dashboard(engine: Engine) -> list[tuple[str, object]]:
+    """Pessoa com 30 vínculos, cada produto com 200 preços e 200 eventos; devolve o SQL do dashboard."""
+    with Session(engine) as session:
+        user = new_user(session, "volume@example.com")
+        for number in range(1, VOLUME_TRACKINGS + 1):
+            tracked = track(session, user, number, active_minutes_ago=10_000)
+            for step in range(VOLUME_PER_PRODUCT):
+                session.add(PriceHistory(
+                    product_id=tracked.product_id, price=Decimal(50 + (number * 7 + step * 13) % 97),
+                    currency="BRL", captured_at=NOW - timedelta(minutes=5_000 + step),
+                ))
+                add_event(session, tracked, 5_000 + step, "90.00")
+        session.commit()
+        user_id = user.id
+    with engine.connect() as conn:
+        conn.exec_driver_sql("ANALYZE")
+        conn.commit()
+    with Session(engine) as session, capture_statements(engine) as captured:
+        routes.get_dashboard(session.get(User, user_id), session)
+    return captured
+
+
+def test_feed_reads_at_most_twenty_events_per_tracking(volume_engine: Engine) -> None:
+    captured = volume_dashboard(volume_engine)
+    [(statement, params)] = [item for item in captured if "product_events" in item[0]]
+    # 20 por vínculo + 1 que a ordenação incremental lê para fechar o grupo; antes: todos (6000).
+    assert rows_read(volume_engine, statement, params, "product_events") <= 21 * VOLUME_TRACKINGS
+
+
+def test_price_extremes_do_not_scan_the_history(volume_engine: Engine) -> None:
+    captured = volume_dashboard(volume_engine)
+    summaries = [item for item in captured if "price_history" in item[0] and "min(" in item[0].lower()]
+    assert len(summaries) == 1
+    statement, params = summaries[0]
+    # Por cartão (página de 20): anterior lê 3 (2 + 1 para fechar o grupo da ordenação), mínimo e
+    # máximo 1 cada, independentemente do tamanho do histórico; antes: todo o histórico.
+    assert rows_read(volume_engine, statement, params, "price_history") <= 5 * 20
+
+
+@pytest.mark.parametrize(
+    ("prices", "minimum", "maximum"),
+    [
+        (("100.00",), "100.00", "100.00"),  # primeira captura
+        (("100.00", "80.00", "90.00", "120.00"), "80.00", "120.00"),  # alta acima do máximo
+        (("100.00", "80.00", "90.00", "70.00"), "70.00", "100.00"),  # queda abaixo do mínimo
+        (("100.00", "80.00", "80.00", "90.00"), "80.00", "100.00"),  # preço repetido
+    ],
+)
+def test_extremes_follow_every_capture(engine: Engine, prices: tuple[str, ...], minimum: str, maximum: str) -> None:
+    with Session(engine) as session:
+        user = new_user(session, f"extremos-{uuid4().hex[:8]}@example.com")
+        tracked = track(session, user, 1, prices=prices, changed_minutes_ago=30)
+        session.commit()
+        card = tracked_response(session, tracked, session.get(Product, tracked.product_id), NOW).product
+        assert (card.min_price, card.max_price) == (Decimal(minimum), Decimal(maximum))
+
+
+def test_product_without_history_has_no_extremes(engine: Engine) -> None:
+    with Session(engine) as session:
+        user = new_user(session, f"sem-historico-{uuid4().hex[:8]}@example.com")
+        tracked = track(session, user, 1)
+        session.execute(delete(PriceHistory).where(PriceHistory.product_id == tracked.product_id))
+        session.commit()
+        card = tracked_response(session, tracked, session.get(Product, tracked.product_id), NOW).product
+        assert (card.current_price, card.previous_price, card.min_price, card.max_price) == (
+            Decimal("100.00"), None, None, None,
+        )
+
+
+def test_feed_cuts_a_dominant_tracking_and_breaks_ties_by_id(engine: Engine) -> None:
+    """Um vínculo com 22 eventos recentes domina o feed; empates no corte e entre produtos, por ID."""
+    with Session(engine) as session:
+        user = new_user(session, f"dominante-{uuid4().hex[:8]}@example.com")
+        busy = track(session, user, 1, active_minutes_ago=600)
+        quiet = track(session, user, 2, active_minutes_ago=600)
+        # 17 eventos distintos e 5 empatados no minuto 17: o corte de 20 do vínculo cai no empate.
+        for minutes in (*range(17), 17, 17, 17, 17, 17):
+            add_event(session, busy, minutes, "90.00")
+        for minutes in (0, 1, 30):  # mesmos horários que eventos do vínculo dominante
+            add_event(session, quiet, minutes, "80.00")
+        session.commit()
+        events = session.execute(
+            select(ProductEvent.id, ProductEvent.observed_at, ProductEvent.product_id)
+            .where(ProductEvent.product_id.in_([busy.product_id, quiet.product_id]))
+        ).all()
+        tracking_of = {busy.product_id: busy.id, quiet.product_id: quiet.id}
+        expected = sorted(events, key=lambda row: (row.observed_at.replace(tzinfo=UTC), row.id), reverse=True)[:20]
+
+        updates = routes.get_dashboard(user, session).recent_updates
+        assert [(update.id, update.tracked_product_id) for update in updates] == [
+            (row.id, tracking_of[row.product_id]) for row in expected
+        ]
+        assert {update.tracked_product_id for update in updates} == {busy.id, quiet.id}
