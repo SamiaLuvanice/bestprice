@@ -22,7 +22,7 @@ from app.products.models import User
 from app.research import models  # noqa: F401
 from app.research.models import AIRequest, AIUsage, Conversation, Message
 from app.research.provider import Delta, Generation, Reset, get_provider
-from app.research.routes import producer_sessions, research_user
+from app.research.routes import producer_sessions, research_user, stream_user
 from app.research.service import fingerprint, get_clock
 
 SEARCHED = {
@@ -74,6 +74,7 @@ def install(engine, owner_id, clock, provider):
     app.dependency_overrides[get_session] = sessions
     app.dependency_overrides[producer_sessions] = lambda: lambda: Session(engine)
     app.dependency_overrides[research_user] = lambda: User(id=owner_id, email="stream@example.com", password_hash="unused")
+    app.dependency_overrides[stream_user] = app.dependency_overrides[research_user]
     app.dependency_overrides[get_clock] = lambda: lambda: clock[0]
     app.dependency_overrides[get_provider] = lambda: provider
 
@@ -243,9 +244,11 @@ def test_errors_before_the_stream_use_current_http_contract(stream_env, provider
     assert (missing.status_code, missing.json()["error"]["code"]) == (404, "research_not_found")
     _, first = post_stream(client, chat_payload())
     app.dependency_overrides[research_user] = lambda: User(id=uuid4(), email="other@example.com", password_hash="unused")
+    app.dependency_overrides[stream_user] = app.dependency_overrides[research_user]
     other = client.post("/api/ai/chat/stream", json=chat_payload(first[-1][1]["conversation_id"]))
     assert (other.status_code, other.json()["error"]["code"]) == (404, "research_not_found")
     app.dependency_overrides.pop(research_user)
+    app.dependency_overrides.pop(stream_user)
     unauthenticated = client.post("/api/ai/chat/stream", json=chat_payload())
     assert unauthenticated.status_code == 401
     for response in (invalid, missing, other, unauthenticated):
@@ -819,3 +822,46 @@ def test_unexpected_opening_failure_is_logged_by_class_only(stream_env, provider
     messages = [record.getMessage() for record in caplog.records if record.name == "app.research.routes"]
     assert any("RuntimeError" in message for message in messages)
     assert all("conteúdo privado" not in message for message in messages)
+
+
+# --- Fourth review: no pooled connection held while the stream waits for the model -----------
+
+
+def test_open_stream_holds_no_database_connection_and_still_renews_the_cookie(live_server, provider) -> None:
+    import hashlib
+
+    from app.auth.sessions import SESSION_COOKIE
+    from app.products.models import UserSession
+
+    base_url, (_, owner_id, engine) = live_server
+    # Real cookie authentication (no user override), with a session due for renewal.
+    app.dependency_overrides.pop(research_user, None)
+    app.dependency_overrides.pop(stream_user, None)
+    token = "token-de-teste-0068"
+    now = datetime.now(UTC)
+    with Session(engine) as session:
+        session.add(UserSession(
+            user_id=owner_id, token_hash=hashlib.sha256(token.encode()).hexdigest(),
+            expires_at=now + timedelta(hours=2), absolute_expires_at=now + timedelta(days=7),
+        ))
+        session.commit()
+    release = threading.Event()
+    provider.events = [Delta("Início. "), lambda: release.wait(10), Generation("Início. Fim.", None)]
+    try:
+        with (
+            httpx.Client(base_url=base_url, timeout=10, cookies={SESSION_COOKIE: token}) as client,
+            client.stream("POST", "/api/ai/chat/stream", json=chat_payload()) as response,
+        ):
+            assert response.status_code == 200
+            chunks = response.iter_text()
+            assert "Início." in next(chunks)
+            # Waiting for the model: neither the auth session nor the reservation keeps a connection.
+            assert engine.pool.checkedout() == 0
+            release.set()
+            assert "event: done" in "".join(chunks)
+            assert SESSION_COOKIE in response.headers.get("set-cookie", "")
+        with Session(engine) as session:
+            renewed = session.scalar(select(UserSession).where(UserSession.user_id == owner_id))
+            assert renewed.expires_at.replace(tzinfo=UTC) > now + timedelta(hours=20)
+    finally:
+        release.set()

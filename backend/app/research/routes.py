@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.routes import ClockDep as SessionClockDep
 from app.auth.routes import SessionDep, current_user
-from app.db import create_database_engine
+from app.db import create_database_engine, get_session
 from app.errors import ApiError
 from app.products.models import User
 from app.research import repository as repo
@@ -55,6 +55,21 @@ def research_user(request: Request, session: SessionDep, clock: SessionClockDep)
         return current_user(request, session, clock)
     except SQLAlchemyError as error:
         raise ApiError(503, "research_unavailable", "Não foi possível acessar suas pesquisas. Tente novamente.") from error
+
+
+def stream_user(
+    request: Request, session: Annotated[Session, Depends(get_session, scope="function")], clock: SessionClockDep,
+) -> User:
+    """research_user for the SSE route, which must not hold a pooled connection while streaming.
+
+    Request-scoped yield dependencies are only torn down after the last streamed byte, so this
+    session is function-scoped and also closed right after authentication. A cookie renewal is
+    committed inside current_user, before the close; the middleware then resends the cookie.
+    """
+    try:
+        return research_user(request, session, clock)
+    finally:
+        session.close()
 
 
 def producer_sessions() -> Callable[[], Session]:
@@ -161,7 +176,7 @@ def report_unexpected(task: asyncio.Future) -> None:
 
 @router.post("/ai/chat/stream", response_model=None, responses={200: {"content": {"text/event-stream": {}}}})
 async def chat_stream(
-    payload: ChatInput, user: ResearchUser, provider: ProviderDep, clock: ClockDep, sessions: ProducerSessionsDep,
+    payload: ChatInput, user: Annotated[User, Depends(stream_user)], provider: ProviderDep, clock: ClockDep, sessions: ProducerSessionsDep,
 ) -> StreamingResponse:
     """Same body as /ai/chat; errors before the stream keep the JSON contract (spec 0068)."""
     # Shielded: once reserved (attempt processing, quota spent) the producer must start even if
