@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { fakeApi, reply } from '../../test/fakeApi'
+import { ApiFailure } from '../../api'
+import { apiError, fakeApi, reply } from '../../test/fakeApi'
 import { researchApi } from './api'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -68,4 +69,77 @@ it('lê web_search das capabilities e assume falso quando ausente', async () => 
   expect((await researchApi.capabilities()).web_search).toBe(false)
   fakeApi(() => reply(200, { ...base, web_search: 'sim' }))
   await expect(researchApi.capabilities()).rejects.toMatchObject({ code: 'invalid_response' })
+})
+
+// 0068 — POST /api/ai/chat/stream
+const chatDone = {
+  conversation_id: 'c1', request_id: 'r1', expires_at: '2027-02-02T12:00:00Z',
+  user_message: { id: 'u1', role: 'user', content: 'Quanto custa?', created_at: at, grounding: null },
+  assistant_message: { id: 'a1', role: 'assistant', content: 'Cerca de R$ 100,00.', created_at: at, grounding: unavailable },
+}
+function sse(raw: string, init: { status?: number; contentType?: string } = {}) {
+  return new Response(raw, { status: init.status ?? 200, headers: { 'Content-Type': init.contentType ?? 'text/event-stream; charset=utf-8' } })
+}
+const block = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
+function handlers() {
+  const seen: string[] = []
+  return { seen, onDelta: (text: string) => seen.push(`delta:${text}`), onReset: () => seen.push('reset') }
+}
+
+it('envia o mesmo corpo do chat à rota de stream, repassa trechos e devolve o done validado', async () => {
+  const fetch = fakeApi((url) => url === '/api/ai/chat/stream' ? sse(block('delta', { text: 'Cerca ' }) + block('reset', {}) + block('delta', { text: 'Cerca de ' }) + block('done', chatDone)) : undefined)
+  const events = handlers()
+  const result = await researchApi.chatStream('c1', 'r1', 'Quanto custa?', events)
+  expect(result).toEqual(chatDone)
+  expect(events.seen).toEqual(['delta:Cerca ', 'reset', 'delta:Cerca de '])
+  const [url, init] = fetch.mock.calls[0]
+  expect(url).toBe('/api/ai/chat/stream')
+  expect(init).toMatchObject({ method: 'POST', credentials: 'same-origin' })
+  expect(JSON.parse(String(init?.body))).toEqual({ conversation_id: 'c1', request_id: 'r1', message: 'Quanto custa?' })
+})
+
+it('trata erro HTTP antes do stream como os erros atuais da API', async () => {
+  fakeApi((url) => url === '/api/ai/chat/stream' ? reply(429, apiError('ai_rate_limited', 'Limite diário atingido.', { retry_after_seconds: 60 })) : undefined)
+  await expect(researchApi.chatStream(null, 'r1', 'Oi', handlers())).rejects.toMatchObject({ status: 429, code: 'ai_rate_limited', message: 'Limite diário atingido.', retryAfterSeconds: 60 })
+})
+
+it('recusa 200 que não é text/event-stream', async () => {
+  fakeApi((url) => url === '/api/ai/chat/stream' ? sse(JSON.stringify(chatDone), { contentType: 'application/json' }) : undefined)
+  await expect(researchApi.chatStream(null, 'r1', 'Oi', handlers())).rejects.toMatchObject({ code: 'invalid_response' })
+})
+
+it('recusa done fora do contrato do chat', async () => {
+  fakeApi((url) => url === '/api/ai/chat/stream' ? sse(block('done', { ...chatDone, assistant_message: { ...chatDone.assistant_message, role: 'user' } })) : undefined)
+  await expect(researchApi.chatStream(null, 'r1', 'Oi', handlers())).rejects.toMatchObject({ code: 'invalid_response' })
+})
+
+it('converte o evento error em falha com status, código, mensagem e espera', async () => {
+  fakeApi((url) => url === '/api/ai/chat/stream' ? sse(block('delta', { text: 'Parcial' }) + block('error', { error: { status: 504, code: 'ai_timeout', message: 'A IA demorou para responder.', retry_after_seconds: null } })) : undefined)
+  const failure = await researchApi.chatStream(null, 'r1', 'Oi', handlers()).catch((error: unknown) => error)
+  expect(failure).toBeInstanceOf(ApiFailure)
+  expect(failure).toMatchObject({ status: 504, code: 'ai_timeout', message: 'A IA demorou para responder.', retryAfterSeconds: null })
+})
+
+it('trata corpo encerrado sem evento final como falha de conexão', async () => {
+  fakeApi((url) => url === '/api/ai/chat/stream' ? sse(block('delta', { text: 'Parcial' })) : undefined)
+  await expect(researchApi.chatStream(null, 'r1', 'Oi', handlers())).rejects.toMatchObject({ status: 0, code: 'network_error', message: 'Não foi possível conectar ao BestPrice. Tente novamente.' })
+})
+
+it('trata conexão interrompida no meio do stream como falha de conexão', async () => {
+  const encoder = new TextEncoder()
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) { controller.enqueue(encoder.encode(block('delta', { text: 'Parcial' }))); controller.error(new TypeError('network error')) },
+  })
+  fakeApi((url) => url === '/api/ai/chat/stream' ? new Response(body, { headers: { 'Content-Type': 'text/event-stream' } }) : undefined)
+  await expect(researchApi.chatStream(null, 'r1', 'Oi', handlers())).rejects.toMatchObject({ status: 0, code: 'network_error' })
+})
+
+it('falha de rede antes da resposta segue a mensagem atual', async () => {
+  vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
+  await expect(researchApi.chatStream(null, 'r1', 'Oi', handlers())).rejects.toMatchObject({ status: 0, code: 'network_error' })
+})
+
+it('recusa trecho com dados fora do contrato', async () => {
+  fakeApi((url) => url === '/api/ai/chat/stream' ? sse(block('delta', { text: 1 }) + block('done', chatDone)) : undefined)
+  await expect(researchApi.chatStream(null, 'r1', 'Oi', handlers())).rejects.toMatchObject({ code: 'invalid_response' })
 })

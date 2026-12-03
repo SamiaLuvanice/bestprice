@@ -151,11 +151,21 @@ function failureFrom(status: number, body: unknown): ApiFailure {
   )
 }
 
+/** Falha de conexão (status 0): o cliente mantém o envio para repetir com o mesmo `request_id`. */
+export function networkFailure(): ApiFailure {
+  return new ApiFailure(0, 'network_error', 'Não foi possível conectar ao BestPrice. Tente novamente.')
+}
+
+/** Resposta 2xx fora do contrato: nunca exibida como sucesso. */
+export function invalidResponse(status: number): ApiFailure {
+  return new ApiFailure(status, 'invalid_response', invalidResponseMessage)
+}
+
 async function send(path: string, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(`/api${path}`, { credentials: 'same-origin', ...init })
   } catch {
-    throw new ApiFailure(0, 'network_error', 'Não foi possível conectar ao BestPrice. Tente novamente.')
+    throw networkFailure()
   }
 }
 
@@ -190,6 +200,25 @@ async function signup(email: string, password: string): Promise<User> {
   const { status, body } = await requestWithStatus('/auth/signup', user, json('POST', { email, password }))
   if (status !== 201) throw new ApiFailure(status, 'invalid_response', invalidResponseMessage)
   return body
+}
+
+/**
+ * 0068: abre uma resposta `text/event-stream`. Status diferente de 200 segue o mesmo caminho de
+ * erro das rotas JSON; 200 sem o tipo SSE é resposta inválida. Quem chama lê o corpo.
+ */
+export async function requestStream(path: string, init: RequestInit): Promise<ReadableStream<Uint8Array>> {
+  const response = await send(path, init)
+  if (!response.ok) throw failureFrom(response.status, await readJson(response))
+  const type = response.headers.get('content-type') ?? ''
+  if (response.status !== 200 || !/^text\/event-stream\s*(;|$)/i.test(type) || !response.body) throw invalidResponse(response.status)
+  return response.body
+}
+
+/** Evento `error` de um stream: mesmo envelope dos erros JSON, com o `status` HTTP equivalente. */
+export function streamFailure(data: unknown): ApiFailure {
+  const status = record(data) && record(data.error) ? data.error.status : undefined
+  if (typeof status !== 'number' || !Number.isInteger(status) || status < 400 || status > 599) return invalidResponse(200)
+  return failureFrom(status, data)
 }
 
 export async function requestVoid(path: string, init: RequestInit): Promise<void> {

@@ -1,5 +1,6 @@
-import { json, request, requestVoid } from '../../api'
+import { ApiFailure, invalidResponse, json, networkFailure, request, requestStream, requestVoid, streamFailure } from '../../api'
 import { safeHttpsUrl } from '../../lib/url'
+import { readEvents } from './sse'
 
 export type Summary = { id: string; title: string; created_at: string; updated_at: string; expires_at: string }
 export type GroundingSource = { title: string; url: string }
@@ -73,9 +74,45 @@ function capabilities(value: unknown): value is Capabilities {
     value.retention_days === 90 && value.max_message_chars === 2000 && value.user_daily_limit === 20
 }
 
+export type ChatStreamHandlers = { onDelta: (text: string) => void; onReset: () => void }
+
+function parse(data: string): unknown {
+  try { return JSON.parse(data) } catch { throw invalidResponse(200) }
+}
+
+/**
+ * Envio com a resposta em stream (spec 0068). Repassa `delta` e `reset` aos handlers e resolve com
+ * o `done`, validado como o JSON de `POST /api/ai/chat`. `error` vira `ApiFailure` com o status
+ * equivalente; corpo encerrado ou conexão perdida antes do evento final é falha de conexão
+ * (status 0), para a pessoa repetir com o mesmo `request_id`. Com o `signal` abortado, nenhum
+ * handler é chamado.
+ */
+async function chatStream(conversation_id: string | null, request_id: string, input: string, handlers: ChatStreamHandlers, signal?: AbortSignal): Promise<ChatResult> {
+  const body = await requestStream('/ai/chat/stream', { ...json('POST', { conversation_id, request_id, message: input }), signal })
+  try {
+    for await (const { event, data } of readEvents(body, signal)) {
+      if (event === 'delta') {
+        const value = parse(data)
+        if (!record(value) || !text(value.text)) throw invalidResponse(200)
+        handlers.onDelta(value.text)
+      } else if (event === 'reset') handlers.onReset()
+      else if (event === 'done') {
+        const value = parse(data)
+        if (!chatResult(value)) throw invalidResponse(200)
+        return value
+      } else if (event === 'error') throw streamFailure(parse(data))
+    }
+  } catch (failure) {
+    if (failure instanceof ApiFailure) throw failure
+    throw networkFailure()
+  }
+  throw networkFailure()
+}
+
 export const researchApi = {
   capabilities: () => request('/ai/capabilities', capabilities),
   chat: (conversation_id: string | null, request_id: string, input: string) => request('/ai/chat', chatResult, json('POST', { conversation_id, request_id, message: input })),
+  chatStream,
   conversation: (id: string) => request(`/ai/conversations/${encodeURIComponent(id)}`, conversation),
   deleteConversation: (id: string) => requestVoid(`/ai/conversations/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   comparison: (id: string) => request(`/comparisons/${encodeURIComponent(id)}`, comparison),
