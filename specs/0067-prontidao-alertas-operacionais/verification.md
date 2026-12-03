@@ -22,6 +22,11 @@ banco `bestprice_test`) para `TEST_DATABASE_URL` e para a demonstração.
 | `node .agents/scripts/gates.mjs --scope backend` (com `TEST_DATABASE_URL`) | install, lint, test e complexity ✔; **666 passed, 4 skipped** (após a revisão; 660 antes) (scripts POSIX de stage no Windows); nenhum bloco rank ≥ D |
 | `node .agents/scripts/gates.mjs --scope automation` | test e harness ✔; `node --test .github/scripts/*.test.cjs`: **59 pass, 0 fail** (após a revisão) |
 
+CI da PR #381: a primeira execução falhou em `quality / Automation` porque o actionlint/shellcheck
+apontou SC2034 (variável de laço `attempt` sem uso em `stage-operational-alerts.yml`). Corrigida em
+`a493fbe`. Na execução 47127411310 todos os checks passaram (Automation, Backend, Frontend,
+Commit/PR policy, Secrets e CI).
+
 ## Demonstração controlada (AC14)
 
 Script fora do repositório: roda a CLI real `python -m app.operations.readiness` e o worker real
