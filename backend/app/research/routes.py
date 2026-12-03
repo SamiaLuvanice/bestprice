@@ -1,12 +1,19 @@
+import asyncio
+import threading
+from collections.abc import AsyncIterator, Callable
 from functools import wraps
 from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import StreamingResponse
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.auth.routes import ClockDep as SessionClockDep
 from app.auth.routes import SessionDep, current_user
+from app.db import create_database_engine
 from app.errors import ApiError
 from app.products.models import User
 from app.research import repository as repo
@@ -25,6 +32,7 @@ from app.research.schemas import (
 )
 from app.research.serialization import comparison_output, conversation_output
 from app.research.settings import MODEL, ai_settings
+from app.research.streaming import PING, Delta, Reset, sse_event
 
 router = APIRouter(prefix="/api", tags=["research"])
 
@@ -46,6 +54,11 @@ def research_user(request: Request, session: SessionDep, clock: SessionClockDep)
         raise ApiError(503, "research_unavailable", "Não foi possível acessar suas pesquisas. Tente novamente.") from error
 
 
+def producer_sessions() -> Callable[[], Session]:
+    """Sessions for the stream producer thread: independent of the request's session."""
+    return lambda: Session(create_database_engine())
+
+
 ResearchUser = Annotated[User, Depends(research_user)]
 ProviderDep = Annotated[GeminiProvider, Depends(get_provider)]
 ClockDep = Annotated[service.Clock, Depends(service.get_clock)]
@@ -64,6 +77,76 @@ def capabilities(_user: ResearchUser) -> dict:
 @database_guard
 def chat(payload: ChatInput, user: ResearchUser, session: SessionDep, provider: ProviderDep, clock: ClockDep):
     return service.send_chat(session, user.id, payload, provider, clock)
+
+
+PING_SECONDS = 15.0
+STREAM_HEADERS = {"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"}
+ProducerSessionsDep = Annotated[Callable[[], Session], Depends(producer_sessions)]
+
+
+@database_guard
+def reserve_stream(session: Session, owner_id: UUID, payload: ChatInput, provider: GeminiProvider, clock: service.Clock):
+    try:
+        attempt, replay, history = service.start_chat(session, owner_id, payload, provider, clock)
+        return (attempt.id if replay is None else None), replay, history
+    finally:
+        # The producer has its own session: give this connection back before the stream starts.
+        session.close()
+
+
+@router.post("/ai/chat/stream", response_model=None, responses={200: {"content": {"text/event-stream": {}}}})
+async def chat_stream(
+    payload: ChatInput, user: ResearchUser, session: SessionDep, provider: ProviderDep, clock: ClockDep,
+    sessions: ProducerSessionsDep,
+) -> StreamingResponse:
+    """Same body as /ai/chat; errors before the stream keep the JSON contract (spec 0068)."""
+    attempt_id, replay, history = await run_in_threadpool(reserve_stream, session, user.id, payload, provider, clock)
+    if replay is not None:
+        return event_response(iter([sse_event("done", replay)]))
+    loop = asyncio.get_running_loop()
+    queue: asyncio.Queue = asyncio.Queue()
+
+    def publish(event) -> None:
+        try:
+            loop.call_soon_threadsafe(queue.put_nowait, event)
+        except RuntimeError:
+            pass  # The request's loop is gone: keep generating and saving anyway.
+
+    threading.Thread(
+        target=service.run_chat_stream, args=(sessions, attempt_id, payload, history, provider, clock, publish),
+        name="ai-chat-stream", daemon=True,
+    ).start()
+    return event_response(drain(queue))
+
+
+def event_response(body) -> StreamingResponse:
+    return StreamingResponse(body, media_type="text/event-stream", headers=STREAM_HEADERS)
+
+
+async def drain(queue: asyncio.Queue) -> AsyncIterator[bytes]:
+    """Relay producer events; a dropped client cancels only this reader, never the producer."""
+    while True:
+        try:
+            event = await asyncio.wait_for(queue.get(), PING_SECONDS)
+        except TimeoutError:
+            yield PING
+            continue
+        yield encode(event)
+        if isinstance(event, dict | ApiError):
+            return
+
+
+def encode(event) -> bytes:
+    if isinstance(event, Delta):
+        return sse_event("delta", {"text": event.text})
+    if isinstance(event, Reset):
+        return sse_event("reset", {})
+    if isinstance(event, ApiError):
+        return sse_event("error", {"error": {
+            "status": event.status_code, "code": event.code, "message": event.message,
+            "retry_after_seconds": event.retry_after_seconds,
+        }})
+    return sse_event("done", event)
 
 
 @router.get("/ai/conversations/{resource_id}", response_model=ConversationOutput)
