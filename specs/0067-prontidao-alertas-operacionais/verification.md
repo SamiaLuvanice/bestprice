@@ -78,6 +78,28 @@ Sem bloqueantes. Achados e tratamento:
 Red dos achados 2–5: 6 testes falharam pelo motivo esperado (o de conta ausente já passava; cobre
 o comportamento decidido) antes das correções.
 
+## Execução em stage (AC11, AC12, AC14)
+
+Depois da promoção (PR #382, merge `7749923` em `stage`), o CI de `stage` passou e o Render fez o
+deploy. A API e o Pages responderam `GET /api/health` 200 com `{"status":"ok","database":"ok"}`.
+Os workflows foram disparados por `workflow_dispatch` em `develop`. A falha controlada usou a
+variável de repositório `STAGE_OPS_WORKER_MAX_AGE_SECONDS=60`, removida em seguida. As variáveis do
+repositório voltaram a ser só `PROJECT_NUMBER` e `PROJECT_OWNER`.
+
+| Hora (UTC) | Execução | Situação | Resultado observado |
+|---|---|---|---|
+| 14:56 | Stage monitoring worker [47132459459](https://github.com/SamiaLuvanice/bestprice/actions/runs/47132459459) | Código novo em stage; flag `false` | Guarda não pulou; log `Monitoramento aguardando integração autorizada`; `--once` com sucesso (heartbeat `waiting_integration`) |
+| 14:57 | Stage operational alerts [47132641658](https://github.com/SamiaLuvanice/bestprice/actions/runs/47132641658) | Saudável | Health público 200; `migrations` `applied`=`expected`=`20261203workerheartbeat`; `worker` ok (`waiting_integration`, 62 s); `check_delay` 0 atrasados; `integration` 0 com falhas; ação `none`, nenhuma Issue |
+| 14:58 | [47132844233](https://github.com/SamiaLuvanice/bestprice/actions/runs/47132844233) | Falha controlada (limite 60 s; idade 135 s) | `Sinais com falha: worker; ação: open`; Issue [#383](https://github.com/SamiaLuvanice/bestprice/issues/383) aberta com rótulo `ops-alert`, detalhe do sinal, link do runbook e da execução, sem segredos |
+| 14:59 | [47133073838](https://github.com/SamiaLuvanice/bestprice/actions/runs/47133073838) | Mesma falha persistente | Ação `none`; Issue continua aberta com 0 comentários |
+| 15:00 | [47133264041](https://github.com/SamiaLuvanice/bestprice/actions/runs/47133264041) | Variável removida (limite padrão 5400 s) | `Sinais com falha: nenhum; ação: close`; comentário "Recuperado: todos os sinais saudáveis" e Issue #383 fechada como `completed` |
+
+A migração `20261203workerheartbeat` na head comprova que o Render aplicou a cadeia de migrations
+no deploy, inclusive a `20261202pricextremes` da spec 0066.
+
+A transição "sinais mudaram → comentar" não foi provocada em stage; ela está coberta pelos testes
+de `ops-alert.test.cjs` e pela demonstração local.
+
 ## Critérios de aceite
 
 | AC | Evidência |
@@ -92,19 +114,17 @@ o comportamento decidido) antes das correções.
 | AC08 | `test_consecutive_failures_at_threshold_fail_integration_and_success_recovers`; demonstração |
 | AC09 | `test_settings_defaults_and_overrides`, `test_invalid_threshold_is_rejected_with_clear_message`, `test_cli_rejects_invalid_configuration_with_exit_code_2` |
 | AC10 | `test_once_flag_runs_a_single_cycle_and_maps_exit_code`; `--once` real saiu 0 na demonstração |
-| AC11 | `tests/test_stage_operations_workflows.py` (cron, `ref: stage`, `concurrency`, flag padrão `false`, pausa). Execução real: pendente (ver abaixo) |
-| AC12 | `ops-alert.test.cjs` (abrir com rótulo, manter, comentar, fechar); estrutura do workflow testada. Execução real: pendente |
+| AC11 | `tests/test_stage_operations_workflows.py` (cron, `ref: stage`, `concurrency`, flag padrão `false`, pausa). Execução real em stage: ciclo `waiting_integration` (run 47132459459) |
+| AC12 | `ops-alert.test.cjs` (abrir com rótulo, manter, comentar, fechar); estrutura do workflow testada. Em stage: abrir, manter e fechar (#383) |
 | AC13 | Runbook em `docs/apps/infraestrutura.md`, seção "Prontidão e alertas operacionais — spec 0067" |
-| AC14 | Tabela acima (local). Stage: pendente |
+| AC14 | Demonstração local e execução em stage acima |
 
 ## Pendências explícitas
 
-- **Execução em stage (AC11, AC12, AC14):** os workflows só podem ser disparados depois de
-  integrados em `develop` (o `schedule` e o `workflow_dispatch` usam a branch padrão), e a checagem
-  e o `--once` só existem no banco/código de stage depois da promoção `develop` → `stage` (o
-  Render aplica a migration ao iniciar). Até a promoção, as execuções agendadas fazem checkout de
-  `stage` sem `--once` nem `app.operations`: os dois workflows detectam o código antigo e terminam sem falhar e sem Issue até a promoção.
-- Validar em stage: um ciclo `waiting_integration`, uma rodada saudável do alerta, uma falha
-  controlada (pausar o worker via variável por mais de 90 min, ou rodar o alerta com
-  `STAGE_OPS_WORKER_MAX_AGE_SECONDS=60`) e a recuperação com fechamento da Issue.
+- **Execução agendada (cron):** entre 14:38 UTC (workflows registrados) e 16:08 UTC de
+  03/12/2026, nenhuma execução com evento `schedule` foi criada para `stage-monitoring-worker.yml`
+  (`5,35 * * * *`) nem para `stage-operational-alerts.yml` (`20,50 * * * *`); só os disparos
+  manuais acima rodaram. A causa não está comprovada. A Issue #389 move o cron para `17,47` e
+  `2,32`; a execução agendada ainda precisa ser observada.
+
 - O ciclo real do worker com a API oficial continua pendente desde a spec 0013 (flag desligado).

@@ -1,8 +1,29 @@
 # Progresso das specs
 
-## 0067 — Prontidão e alertas operacionais da API e do worker
+## 0068 — Respostas do assistente em stream
 
-**03/12/2026 — implementação entregue; aguarda PR e integração em `develop`. Execução em stage pendente até a promoção.**
+**03/12/2026 — implementação entregue; aguarda PR e revisão. Spec continua `pronta`.**
+[Issue #350](https://github.com/SamiaLuvanice/bestprice/issues/350), branch
+`feature/0068-issue-350-assistente-respostas-stream`. Backend, frontend e Nginx local;
+`POST /api/ai/chat` inalterado. A rota nova `POST /api/ai/chat/stream` responde em
+Server-Sent Events (`delta`, `reset`, `done`, `error`) a partir do
+`streamGenerateContent` do Gemini; erros antes do stream mantêm o contrato JSON e a
+repetição de tentativa concluída devolve um único `done`. Tetos: 25 s por chamada medidos
+durante toda a leitura, 50 s com busca (recomeço exige 5 s), 90 s no `drain`; até 8 streams
+simultâneos. Uma thread produtora com sessão própria gera e salva mesmo com a conexão
+perdida; a autenticação da rota usa sessão de escopo `function`. Com a busca ligada, a
+resposta com busca sai num único `delta` (desvio pelos termos do Google). Nginx ganhou
+`location` sem buffering e sem gzip. No frontend, `chatStream`, parser SSE próprio e
+parcial fora do `aria-live`. Red → Green registrado; ponta a ponta local com Gemini
+simulado, PostgreSQL 17 e Nginx 1.27; `arch-reviewer` em quatro rodadas, sem achados
+abertos. `gates.mjs --scope backend` com PostgreSQL: 728 passed, 4 skipped;
+`--scope frontend`: 976 testes. Pendências: AC13b em stage (Cloudflare Pages, Render e
+busca do Gemini real em stream) e teste com leitor de tela real.
+Ver [verificação](../specs/0068-assistente-respostas-em-stream/verification.md).
+
+ e alertas operacionais da API e do worker
+
+**03/12/2026 — spec `implementada`: PR [#381](https://github.com/SamiaLuvanice/bestprice/pull/381) integrada em `develop` (`733ebf7`), promovida a `stage` pela PR [#382](https://github.com/SamiaLuvanice/bestprice/pull/382) (`7749923`) e validada em stage; Issue #130 fechada.**
 [Issue #130](https://github.com/SamiaLuvanice/bestprice/issues/130), branch
 `feature/0067-issue-130-prontidao-alertas-operacionais`. Backend e infraestrutura; contrato de
 `GET /api/health` inalterado. O worker grava um heartbeat por ciclo em `worker_heartbeats`
@@ -10,15 +31,16 @@
 e ganhou o ciclo único `python -m app.monitoring.worker --once`. A checagem
 `python -m app.operations.readiness` imprime JSON sem segredos com os sinais `database`,
 `migrations`, `worker`, `check_delay` (`paused` enquanto aguarda a integração) e `integration`,
-com limiares `OPS_*` validados (saída 0/1/2). Em stage, `stage-monitoring-worker.yml` (`:05`/`:35`)
-roda o ciclo único e `stage-operational-alerts.yml` (`:20`/`:50`) sonda o health público, roda a
+com limiares `OPS_*` validados (saída 0/1/2). Em stage, `stage-monitoring-worker.yml` (`:17`/`:47`; antes `:05`/`:35`)
+roda o ciclo único e `stage-operational-alerts.yml` (`:02`/`:32`; antes `:20`/`:50`) sonda o health público, roda a
 checagem e abre, comenta ou fecha a Issue `ops-alert`; runbook em
 [infraestrutura](apps/infraestrutura.md#prontidão-e-alertas-operacionais--spec-0067). Red → Green
 registrado; demonstração controlada em PostgreSQL 17 local (saudável, falhas e recuperação de
 cada sinal, com a decisão de alerta). Revisão `arch-reviewer` sem bloqueantes; achados 1–5
 corrigidos, 6–7 aceitos e documentados. `gates.mjs --scope backend` com PostgreSQL: 666 passed,
-4 skipped; `--scope automation`: 59 pass. Pendências: execução real dos workflows em stage
-(AC11, AC12, AC14) após integração e promoção; ciclo real com a API oficial (flag desligado).
+4 skipped; `--scope automation`: 59 pass. Em stage: ciclo `waiting_integration`, rodada
+saudável (migration na head), falha controlada abrindo a Issue #383, falha persistente sem
+comentário e recuperação fechando a Issue. Pendência: ciclo real com a API oficial (flag desligado).
 Ver [verificação](../specs/0067-prontidao-alertas-operacionais/verification.md).
 
 ## 0066 — Dashboard com leitura limitada no banco

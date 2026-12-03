@@ -105,6 +105,7 @@ Recurso alheio, excluído ou expirado retorna 404 `research_not_found`.
 |---|---|
 | `GET /api/ai/capabilities` | Disponibilidade, provider/modelo, limites públicos e `web_search` (spec 0047); sem chave |
 | `POST /api/ai/chat` | `{conversation_id,request_id,message}`; devolve o par user/assistant, cada mensagem com `grounding`, e cria conversa somente no primeiro sucesso |
+| `POST /api/ai/chat/stream` | Mesmo corpo e mesmas regras de `/api/ai/chat`, com a resposta em Server-Sent Events (spec 0068, seção abaixo) |
 | `GET/DELETE /api/ai/conversations/{id}` | Recuperar conversa própria ou excluir com mensagens e conteúdo dos snapshots |
 | `POST /api/comparisons` | Salvar título, uso e 2–3 produtos manuais; 201, sem depender da IA |
 | `GET/PUT/DELETE /api/comparisons/{id}` | Ler, editar com `version` ou excluir; edição incrementa versão e limpa análise |
@@ -134,7 +135,7 @@ pendentes, incluindo AC10/AC15/AC19 da spec.
 | Contexto recente / resposta | 16.000 caracteres / 1.024 tokens e 8.000 caracteres |
 | Por pessoa | 20 tentativas por dia UTC e 3 por minuto |
 | Por aplicação | 60 tentativas por dia UTC e 5 por minuto |
-| Timeout HTTP Google | 25 segundos por fase do httpx; chat com busca: orçamento de 50 s para a chamada e o fallback |
+| Timeout HTTP Google | 25 s por chamada, conferidos pelo relógio durante toda a leitura desde a spec 0068 (antes, por fase do httpx); chat com busca: orçamento de 50 s para a chamada e o fallback |
 | Idempotência / tentativa pendente | Replay por até 24 horas / prazo de 90 segundos |
 
 Contadores são persistidos e independentes da pesquisa. Tentativas reservadas
@@ -210,6 +211,64 @@ das URIs de redirecionamento do Google ao longo dos 90 dias e a cota com groundi
 conta operadora seguem pendentes. Ver
 [verificação 0047](../../specs/0047-chat-pesquisa-precos-web-gemini/verification.md)
 e [revisão](../../specs/0047-chat-pesquisa-precos-web-gemini/review.md).
+
+### Resposta do chat em stream — spec 0068
+
+`POST /api/ai/chat/stream` recebe o mesmo `ChatInput` de `/api/ai/chat`, que continua
+intacto. Erros anteriores ao stream mantêm status e envelope JSON atuais: 401, 422,
+404 `research_not_found`, 503 `ai_unavailable`, 429 `ai_rate_limited` com
+`Retry-After`, 409 `request_in_progress`, 504 `ai_timeout` (tentativa pendente há 90 s
+ou mais), 409 `research_conflict`, o status salvo de uma tentativa que falhou e 503
+`research_unavailable`. Com sucesso, a resposta é `200 text/event-stream` com
+`Cache-Control: no-cache, no-transform` e `X-Accel-Buffering: no`, sem
+`Content-Encoding` (a API não comprime). Cada evento tem `event:` e um `data:` com JSON
+numa linha:
+
+| Evento | `data` |
+|---|---|
+| `delta` | `{"text": "trecho novo"}` |
+| `reset` | `{}`: descarta o texto parcial (recomeço sem busca) |
+| `done` | `ChatOutput`, idêntico ao JSON de `/api/ai/chat` |
+| `error` | `{"error": {status, code, message, retry_after_seconds}}` |
+
+A ordem é `delta* (reset delta*)? (done | error)`, e a conexão fecha depois do evento
+final. Um comentário `: ping` sai a cada 15 s sem eventos. A repetição de uma tentativa
+concluída (mesmo `request_id`, em qualquer das duas rotas) responde `200` com um único
+`done`, sem gerar nem consumir cota; as demais repetições seguem a tabela acima.
+
+O Gemini é chamado em `:streamGenerateContent?alt=sse` (`stream_chat` em `provider.py`;
+`generate_chat` agrega o mesmo iterador, então a rota JSON usa o mesmo parsing).
+`app/research/streaming.py` lê as linhas SSE, ignora partes `thought`, acumula o
+`groundingMetadata` e aplica no fim as regras de `parse_response` (`STOP`, texto não
+vazio, até 8.000 caracteres e grounding válido). Passar desse tamanho, ou de 160 kB
+recebidos, gera `ai_invalid_response` na hora. Tempos:
+
+- cada chamada tem prazo monotônico de `min(25 s, restante)`, conferido a cada trecho e
+  a cada timeout de leitura; um provedor em silêncio ou gotejando também vira
+  `ai_timeout` (o vigia usa a extensão `trace` do httpcore, fixado no `uv.lock`);
+- com busca, chamada e recomeço dividem 50 s, e o recomeço exige ao menos 5 s restantes;
+- o leitor da fila (`drain`) encerra com `error` `ai_timeout` depois de 90 s sem evento
+  final, como rede de segurança.
+
+Qualquer falha da chamada com busca emite `reset` e recomeça sem busca. **Desvio pelos
+termos do Google:** com `AI_WEB_SEARCH_ENABLED=true`, o texto da chamada com busca é
+acumulado e sai num único `delta` antes do `done`; sem busca, e no recomeço sem busca,
+sai aos poucos.
+
+Depois da reserva, uma thread produtora abre a própria `Session`
+(`create_database_engine()`), chama o provedor, salva com `complete_chat` (ou
+`fail_attempt` em erro) e publica os eventos numa `asyncio.Queue` do loop da requisição.
+A queda da conexão cancela só o leitor; a geração e o salvamento continuam. A reserva
+também usa sessão própria, e a autenticação da rota (`stream_user`) usa
+`Depends(get_session, scope="function")`, fechada logo após autenticar, para nenhuma
+conexão do pool ficar presa durante o stream. No máximo 8 streams simultâneos por
+processo; acima disso, 503 `ai_unavailable` antes de reservar cota (repetições não
+ocupam vaga). Threads produtoras não são interrompidas no desligamento: a tentativa
+fica `processing` e vence em 90 s.
+
+Validação local com Gemini simulado na fronteira HTTP, PostgreSQL e Nginx reais; o
+Gemini real com busca em stream e o caminho Cloudflare/Render seguem pendentes (AC13b).
+Ver [verificação 0068](../../specs/0068-assistente-respostas-em-stream/verification.md).
 
 A UI informa antes do envio que Google processa o texto e pode usá-lo na modalidade
 gratuita, e orienta não incluir dados pessoais/confidenciais. O backend não adiciona

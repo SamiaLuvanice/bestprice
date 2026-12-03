@@ -1,10 +1,12 @@
 import hashlib
 import json
+import logging
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID
 
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError
@@ -16,7 +18,7 @@ from app.research.models import (
     Conversation,
     Message,
 )
-from app.research.provider import GeminiProvider, Generation
+from app.research.provider import GeminiProvider
 from app.research.schemas import (
     AnalysisInput,
     ChatInput,
@@ -31,6 +33,9 @@ from app.research.serialization import (
     message_output,
 )
 from app.research.settings import MAX_CONTEXT_CHARS, RETENTION_DAYS
+from app.research.streaming import Delta, Generation, Reset
+
+logger = logging.getLogger(__name__)
 
 Clock = Callable[[], datetime]
 
@@ -181,16 +186,9 @@ def generate[T](session: Session, attempt: AIRequest, call: Callable[[], T]) -> 
 
 
 def send_chat(session: Session, owner_id: UUID, payload: ChatInput, provider: GeminiProvider, clock: Clock) -> dict:
-    now = clock()
-    if payload.conversation_id is not None:
-        repo.owned(session, Conversation, payload.conversation_id, owner_id, now)
-    attempt, replay, history = reserve_attempt(
-        session, owner_id, payload.request_id, "conversation", payload.conversation_id,
-        payload.model_dump(mode="json", exclude={"request_id"}), now, provider,
-    )
+    attempt, replay, history = start_chat(session, owner_id, payload, provider, clock)
     if replay is not None:
         return replay
-    history.append({"role": "user", "content": payload.message})
     generation = generate(session, attempt, lambda: provider.generate_chat(history))
     try:
         return complete_chat(session, attempt, payload, generation, clock())
@@ -198,6 +196,108 @@ def send_chat(session: Session, owner_id: UUID, payload: ChatInput, provider: Ge
         session.rollback()
         fail_attempt(session, attempt, error)
         raise
+
+
+def start_chat(session: Session, owner_id: UUID, payload: ChatInput, provider: GeminiProvider, clock: Clock):
+    """Reserve the attempt (or replay it) for both chat routes; history ends with the new message."""
+    now = clock()
+    if payload.conversation_id is not None:
+        repo.owned(session, Conversation, payload.conversation_id, owner_id, now)
+    attempt, replay, history = reserve_attempt(
+        session, owner_id, payload.request_id, "conversation", payload.conversation_id,
+        payload.model_dump(mode="json", exclude={"request_id"}), now, provider,
+    )
+    if replay is None:
+        history.append({"role": "user", "content": payload.message})
+    return attempt, replay, history
+
+
+StreamOutput = Delta | Reset | dict | ApiError
+Publish = Callable[[StreamOutput], None]
+UNEXPECTED_ERROR = ("ai_unavailable", "Assistente indisponível no momento.")
+STORAGE_ERROR = ("research_unavailable", "Não foi possível acessar suas pesquisas. Tente novamente.")
+
+
+def run_chat_stream(
+    make_session: Callable[[], Session], attempt_id: UUID, payload: ChatInput, history: list[dict[str, str]],
+    provider: GeminiProvider, clock: Clock, publish: Publish,
+) -> None:
+    """Producer thread body: generate, save, and publish exactly one final event.
+
+    It owns its session, so a dropped client connection neither stops the generation nor the save.
+    The final event goes out whatever happens, even on BaseException (which is then re-raised).
+    """
+    initial = ApiError(503, *UNEXPECTED_ERROR)
+    final: StreamOutput = initial
+    try:
+        with make_session() as session:
+            final = produce_chat(session, attempt_id, payload, history, provider, clock, publish)
+    except BaseException as exc:
+        if final is initial:
+            # Nothing was recorded yet (session could not open, or BaseException mid-generation).
+            if isinstance(exc, SQLAlchemyError):
+                final = ApiError(503, *STORAGE_ERROR)
+            settle_failure(make_session, attempt_id, final)
+        if not isinstance(exc, Exception):
+            raise
+        logger.error("Falha inesperada na resposta em stream: motivo=%s", type(exc).__name__)
+    finally:
+        publish(final)
+
+
+def settle_failure(make_session: Callable[[], Session], attempt_id: UUID, error: ApiError) -> None:
+    """Best effort with a fresh session: a retry should replay the error, not 409 and then 504."""
+    try:
+        with make_session() as session:
+            record_failure(session, attempt_id, error)
+    except Exception as exc:  # noqa: BLE001 - best effort; the attempt still expires after 90 s
+        logger.warning("Falha ao registrar erro da resposta em stream: motivo=%s", type(exc).__name__)
+
+
+def produce_chat(
+    session: Session, attempt_id: UUID, payload: ChatInput, history: list[dict[str, str]],
+    provider: GeminiProvider, clock: Clock, publish: Publish,
+) -> StreamOutput:
+    """The saved result, or the error after marking the attempt as failed."""
+    try:
+        return stream_and_complete(session, attempt_id, payload, history, provider, clock, publish)
+    except ApiError as error:
+        final = error
+    except SQLAlchemyError:
+        final = ApiError(503, *STORAGE_ERROR)
+    except Exception as exc:  # noqa: BLE001 - a thread must never let an exception escape
+        # Class only: the provider output and the prompt never reach the logs.
+        logger.error("Falha inesperada na resposta em stream: motivo=%s", type(exc).__name__)
+        final = ApiError(503, *UNEXPECTED_ERROR)
+    record_failure(session, attempt_id, final)
+    return final
+
+
+def stream_and_complete(
+    session: Session, attempt_id: UUID, payload: ChatInput, history: list[dict[str, str]],
+    provider: GeminiProvider, clock: Clock, publish: Publish,
+) -> dict:
+    generation = None
+    for event in provider.stream_chat(history):
+        if isinstance(event, Generation):
+            generation = event
+        else:
+            publish(event)
+    attempt = session.get(AIRequest, attempt_id)
+    if generation is None or attempt is None:
+        raise ApiError(503, *UNEXPECTED_ERROR)
+    return complete_chat(session, attempt, payload, generation, clock())
+
+
+def record_failure(session: Session, attempt_id: UUID, error: ApiError) -> None:
+    """Mark the attempt as failed so a retry replays the error; storage trouble only gets logged."""
+    try:
+        session.rollback()
+        attempt = session.get(AIRequest, attempt_id)
+        if attempt is not None:
+            fail_attempt(session, attempt, error)
+    except SQLAlchemyError as exc:
+        logger.warning("Falha ao registrar erro da resposta em stream: motivo=%s", type(exc).__name__)
 
 
 def stamped_grounding(grounding: dict | None, now: datetime) -> dict | None:

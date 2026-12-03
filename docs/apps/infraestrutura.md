@@ -139,6 +139,16 @@ doc-sync): `nginx -t` em `nginx:1.27-alpine` válido; com um backend falso que d
 45 s, a configuração anterior devolveu 504 aos 35 s e a nova devolveu 200 aos 45 s.
 O proxy do Cloudflare Pages de stage não foi verificado.
 O restante de `/api/` mantém 5 s de leitura; conexão usa 2 s e envio 5 s em ambos.
+
+Desde a spec 0068, `location = /api/ai/chat/stream` (correspondência exata, que vence a
+regex de chat/analyze) repassa as respostas em Server-Sent Events com `proxy_buffering off`,
+`proxy_cache off`, `gzip off`, HTTP/1.1 sem `Connection` e `proxy_read_timeout 60s` como
+limite de silêncio (a API envia `: ping` a cada 15 s e termina dentro de 50 s). A QA local
+com `nginx:1.27` e o arquivo do commit mostrou, por `curl -N`, trechos a ~1,5 s e sem
+`Content-Encoding`. A Pages Function (`frontend/functions/api/[[path]].ts`), sem alteração,
+já repassa `upstream.body` sem buffering nem compressão no código; o comportamento da borda
+Cloudflare e do Render só é comprovável em stage e segue pendente (AC13b da
+[verificação 0068](../../specs/0068-assistente-respostas-em-stream/verification.md)).
 O proxy de desenvolvimento Vite aceita `API_PROXY_TARGET`, com padrão
 `http://localhost:8000`, para uma API isolada da worktree. Essa variável não
 configura a Pages Function nem representa verificação do proxy Stage.
@@ -393,8 +403,8 @@ Compose e o alerta:
 
 | Workflow | Agenda (UTC) | O que faz |
 |---|---|---|
-| `stage-monitoring-worker.yml` | `:05` e `:35` | `python -m app.monitoring.worker --once` contra o banco Stage; grava o heartbeat em `worker_heartbeats` |
-| `stage-operational-alerts.yml` | `:20` e `:50` | Sonda o health público (até 4 tentativas de 60 s, porque o Render pode estar acordando), roda a checagem de prontidão e abre, comenta ou fecha a Issue com rótulo `ops-alert` |
+| `stage-monitoring-worker.yml` | `:17` e `:47` | `python -m app.monitoring.worker --once` contra o banco Stage; grava o heartbeat em `worker_heartbeats` |
+| `stage-operational-alerts.yml` | `:02` e `:32` | Sonda o health público (até 4 tentativas de 60 s, porque o Render pode estar acordando), roda a checagem de prontidão e abre, comenta ou fecha a Issue com rótulo `ops-alert` |
 
 Até a promoção desta spec para `stage`, o código implantado não tem `--once` nem a checagem: os
 dois workflows detectam isso, deixam um aviso (`::notice`) e terminam sem falhar e sem abrir Issue.
@@ -436,6 +446,10 @@ IDs MLB consultados, tipos de exceção e códigos de erro, nunca tokens, URL do
 corpo da Issue traz só nomes de sinais, contagens e versões de migration. Se o banco cair no meio
 da checagem, o relatório pode mostrar `database: ok` e os demais sinais com
 `error: OperationalError`: trate como `database`.
+
+Os minutos ficam fora do início da hora porque o agendador concentra carga ali. Na primeira
+versão (`:05/:35` e `:20/:50`), nenhuma execução agendada foi criada em quase 1h30 depois da
+integração (Issue #389).
 
 Limitações conhecidas do agendador do GitHub: execuções `schedule` podem atrasar ou ser puladas
 em horários de pico (por isso o limite de 90 min para o worker), e workflows agendados são

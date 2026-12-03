@@ -3,7 +3,8 @@ name: Stage operational alerts
 # com rótulo ops-alert. Runbook: docs/apps/infraestrutura.md.
 on:
   schedule:
-    - cron: '20,50 * * * *'
+    # Fora do início da hora e 15 min depois de cada ciclo do worker (:17/:47).
+    - cron: '2,32 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
