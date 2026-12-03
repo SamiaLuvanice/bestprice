@@ -9,22 +9,22 @@ Cada tarefa só fecha com evidência registrada em `verification.md`.
 
 ## Backend
 
-- [ ] B1 — Red: heartbeat por ciclo e `--once` (SQLite).
-- [ ] B2 — Modelo e migration `worker_heartbeats` com RLS; `run_once` e `--once`.
-- [ ] B3 — Red: sinais de prontidão, limiares e relatório sem segredos.
-- [ ] B4 — `app/operations/readiness.py` e CLI.
-- [ ] B5 — Integração PostgreSQL: head real, migration atrás, banco indisponível, migration da tabela.
+- [x] B1 — Red: heartbeat por ciclo e `--once` (SQLite).
+- [x] B2 — Modelo e migration `worker_heartbeats` com RLS; `run_once` e `--once`.
+- [x] B3 — Red: sinais de prontidão, limiares e relatório sem segredos.
+- [x] B4 — `app/operations/readiness.py` e CLI.
+- [x] B5 — Integração PostgreSQL: head real, migration atrás, banco indisponível, migration da tabela.
 
 ## Automação
 
-- [ ] A1 — Red/Green: `.github/scripts/ops-alert.cjs` (decisão e chamadas REST).
-- [ ] A2 — Workflows `stage-monitoring-worker.yml` e `stage-operational-alerts.yml` com teste de estrutura.
+- [x] A1 — Red/Green: `.github/scripts/ops-alert.cjs` (decisão e chamadas REST).
+- [x] A2 — Workflows `stage-monitoring-worker.yml` e `stage-operational-alerts.yml` com teste de estrutura.
 
 ## Verificação e entrega
 
-- [ ] V1 — Demonstração controlada em PostgreSQL local (AC14).
-- [ ] V2 — `gates.mjs` (backend, automation) verde.
-- [ ] E1 — Revisão independente.
+- [x] V1 — Demonstração controlada em PostgreSQL local (AC14).
+- [x] V2 — `gates.mjs` (backend, automation) verde.
+- [x] E1 — Revisão independente (`arch-reviewer`): sem bloqueantes; achados 1–5 corrigidos, 6–7 aceitos e documentados.
 - [ ] E2 — Runbook e documentação sincronizada.
 - [ ] E3 — PR para `develop`.
 - [ ] E4 — Execução em stage após promoção (pendência até lá).

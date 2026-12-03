@@ -222,3 +222,16 @@ def test_cli_without_database_configuration_reports_alert(monkeypatch: pytest.Mo
 
 def test_expected_head_comes_from_the_code_migrations() -> None:
     assert readiness.code_migration_head() == HEAD
+
+
+def test_check_delay_is_paused_while_integration_awaits_authorization(engine) -> None:
+    _beat(engine, status="waiting_integration")
+    _product(engine, due_ago=timedelta(hours=5))
+
+    report = _evaluate(engine)
+
+    assert report["signals"]["check_delay"] == {"status": "paused", "overdue_products": 1, "max_delay_seconds": 18000}
+    assert report["status"] == "ok"
+
+    _beat(engine, status="ok")
+    assert _evaluate(engine)["signals"]["check_delay"]["status"] == "failed"

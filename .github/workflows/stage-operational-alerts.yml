@@ -29,8 +29,19 @@ jobs:
           ref: stage
           path: stage-code
           persist-credentials: false
+      # Antes da promoção da spec 0067, stage não tem a checagem: pula sem abrir alerta falso.
+      - name: Conferir se o código de stage já tem a checagem
+        id: support
+        run: |
+          if [ -f stage-code/backend/app/operations/readiness.py ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Stage ainda sem a checagem de prontidão (spec 0067); promova develop -> stage."
+          fi
       - name: Sondar o health público (o Render pode estar acordando)
         id: health
+        if: steps.support.outputs.ready == 'true'
         env:
           HEALTH_URL: ${{ vars.STAGE_API_HEALTH_URL || 'https://bestprice-stage-api.onrender.com/api/health' }}
         run: |
@@ -44,16 +55,20 @@ jobs:
           echo "status=$code" >> "$GITHUB_OUTPUT"
           echo "Health público: ${code:-sem resposta}"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: steps.support.outputs.ready == 'true'
         with:
           python-version: '3.13'
       - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        if: steps.support.outputs.ready == 'true'
         with:
           enable-cache: false
       - name: Instalar dependências fixadas
+        if: steps.support.outputs.ready == 'true'
         working-directory: stage-code/backend
         run: uv sync --locked --no-dev
       - name: Checar prontidão do banco Stage
         id: readiness
+        if: steps.support.outputs.ready == 'true'
         working-directory: stage-code/backend
         env:
           APP_ENV: stage
@@ -68,6 +83,7 @@ jobs:
           echo "exit_code=$?" >> "$GITHUB_OUTPUT"
           cat "$RUNNER_TEMP/readiness.json"
       - name: Abrir, atualizar ou fechar a Issue de alerta
+        if: steps.support.outputs.ready == 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           HEALTH_STATUS: ${{ steps.health.outputs.status }}

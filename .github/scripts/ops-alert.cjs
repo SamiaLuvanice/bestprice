@@ -1,6 +1,7 @@
 // Spec 0067: transforma os sinais de prontidão de stage em uma Issue de alerta.
 // Abre na primeira falha, comenta só quando o conjunto de sinais em falha muda e fecha na recuperação.
 const LABEL = 'ops-alert';
+const HEALTHY = new Set(['ok', 'paused']);
 const TITLE = 'Alerta operacional: stage';
 const MARKER = /<!-- ops-alert-signature: ([^>]*) -->/g;
 const RUNBOOK = 'docs/apps/infraestrutura.md#prontidão-e-alertas-operacionais--spec-0067';
@@ -14,7 +15,8 @@ function failingSignals({ health, readiness, exitCode }) {
     failing.readiness_check = { status: 'failed', exit_code: Number(exitCode) };
   } else {
     for (const [name, signal] of Object.entries(readiness.signals)) {
-      if (signal.status !== 'ok') failing[name] = signal;
+      // 'paused' é informativo (atraso enquanto a integração aguarda autorização).
+      if (!HEALTHY.has(signal.status)) failing[name] = signal;
     }
   }
   return failing;

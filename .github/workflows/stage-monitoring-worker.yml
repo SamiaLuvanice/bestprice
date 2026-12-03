@@ -26,15 +26,30 @@ jobs:
         with:
           ref: stage
           persist-credentials: false
+      # Antes da promoção da spec 0067, o worker de stage não tem --once e rodaria o laço
+      # infinito antigo até o timeout: pula sem falhar.
+      - name: Conferir se o código de stage já tem o ciclo único
+        id: support
+        run: |
+          if grep -q -- '--once' app/monitoring/worker.py; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Stage ainda sem o ciclo único (spec 0067); promova develop -> stage."
+          fi
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: steps.support.outputs.ready == 'true'
         with:
           python-version: '3.13'
       - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        if: steps.support.outputs.ready == 'true'
         with:
           enable-cache: false
       - name: Instalar dependências fixadas
+        if: steps.support.outputs.ready == 'true'
         run: uv sync --locked --no-dev
       - name: Executar um ciclo e registrar o heartbeat
+        if: steps.support.outputs.ready == 'true'
         env:
           APP_ENV: stage
           DATABASE_URL: ${{ secrets.STAGE_DATABASE_URL }}

@@ -101,7 +101,10 @@ def test_heartbeat_write_failure_does_not_raise(engine, monkeypatch: pytest.Monk
 def test_once_flag_runs_a_single_cycle_and_maps_exit_code(monkeypatch: pytest.MonkeyPatch, status: str, code: int) -> None:
     calls = []
     monkeypatch.setattr(worker, "create_database_engine", lambda: "engine")
-    monkeypatch.setattr(worker, "run_once", lambda bind: calls.append(bind) or status)
+    monkeypatch.setattr(
+        worker, "run_once_recorded",
+        lambda bind: calls.append(bind) or worker.CycleResult(status, heartbeat_recorded=True),
+    )
 
     assert worker.main(["--once"]) == code
     assert calls == ["engine"]
@@ -115,3 +118,46 @@ def test_unexpected_error_building_client_records_failed_heartbeat(engine, monke
 
     assert worker.run_once(engine, clock=_clock(NOW, NOW)) == "failed"
     assert _heartbeat(engine).status == "failed"
+
+
+def test_missing_operator_account_with_flag_on_is_a_failed_cycle(engine, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Flag ligado sem conta operadora exige ação (autorizar a conta): é falha, não espera.
+    def auth_required():
+        raise ApiError(503, "integration_auth_required", "Integração indisponível no momento.")
+
+    monkeypatch.setattr(worker, "build_marketplace_client", auth_required)
+
+    assert worker.run_once(engine, clock=_clock(NOW, NOW)) == "failed"
+    assert _heartbeat(engine).status == "failed"
+
+
+def test_once_fails_when_heartbeat_cannot_be_recorded(monkeypatch: pytest.MonkeyPatch) -> None:
+    broken = create_engine("postgresql+psycopg://user:s3cret@127.0.0.1:1/missing", connect_args={"connect_timeout": 1})
+    monkeypatch.setattr(worker, "create_database_engine", lambda: broken)
+
+    def not_configured():
+        raise ApiError(503, "integration_not_configured", "Integração indisponível no momento.")
+
+    monkeypatch.setattr(worker, "build_marketplace_client", not_configured)
+
+    assert worker.main(["--once"]) == 1
+
+
+def test_continuous_worker_survives_a_failed_cycle(monkeypatch: pytest.MonkeyPatch) -> None:
+    outcomes = iter(["failed", "ok", "stop"])
+    calls = []
+
+    def fake_run_once(_bind):
+        outcome = next(outcomes)
+        if outcome == "stop":
+            raise KeyboardInterrupt
+        calls.append(outcome)
+        return worker.CycleResult(outcome, heartbeat_recorded=True)
+
+    monkeypatch.setattr(worker, "create_database_engine", lambda: "engine")
+    monkeypatch.setattr(worker, "run_once_recorded", fake_run_once)
+    monkeypatch.setattr(worker.time, "sleep", lambda _seconds: None)
+
+    with pytest.raises(KeyboardInterrupt):
+        worker.main([])
+    assert calls == ["failed", "ok"]

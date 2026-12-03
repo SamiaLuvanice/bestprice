@@ -9,6 +9,11 @@ test('sinais saudáveis não geram falha', () => {
   assert.deepEqual(failingSignals({ health: '200', readiness: healthy, exitCode: 0 }), {});
 });
 
+test('atraso pausado é informativo, não falha', () => {
+  const paused = { status: 'ok', signals: { check_delay: { status: 'paused', overdue_products: 2 } } };
+  assert.deepEqual(failingSignals({ health: '200', readiness: paused, exitCode: 0 }), {});
+});
+
 test('API fora do ar e worker parado aparecem como falha', () => {
   const failing = failingSignals({ health: '503', readiness: workerDown, exitCode: 1 });
   assert.deepEqual(Object.keys(failing).sort(), ['api', 'worker']);

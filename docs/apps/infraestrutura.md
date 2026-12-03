@@ -379,6 +379,70 @@ a leitura negada. Essa informação curta ajuda a direcionar a revisão do
 DevCenter sem registrar o caminho com ID, resposta bruta, cabeçalhos ou dados do
 anúncio. Ela não indica, por si só, qual permissão ou política precisa mudar.
 
+## Prontidão e alertas operacionais — spec 0067
+
+`GET /api/health` continua sendo só o health check do Render (API + `SELECT 1`) e não depende do
+worker, para que um worker parado não faça o Render reiniciar a API. Os demais sinais vêm de
+`python -m app.operations.readiness` (em `backend/`), que lê o banco e imprime JSON sem URL,
+usuário, senha, token, e-mail nem payload da integração. Saída 0 = saudável, 1 = alerta,
+2 = limiar inválido.
+
+Em stage, o Render gratuito não tem processo de fundo, então dois workflows agendados, ambos a
+partir de `develop` e executando o código da branch `stage` (o implantado), substituem o worker do
+Compose e o alerta:
+
+| Workflow | Agenda (UTC) | O que faz |
+|---|---|---|
+| `stage-monitoring-worker.yml` | `:05` e `:35` | `python -m app.monitoring.worker --once` contra o banco Stage; grava o heartbeat em `worker_heartbeats` |
+| `stage-operational-alerts.yml` | `:20` e `:50` | Sonda o health público (até 4 tentativas de 60 s, porque o Render pode estar acordando), roda a checagem de prontidão e abre, comenta ou fecha a Issue com rótulo `ops-alert` |
+
+Até a promoção desta spec para `stage`, o código implantado não tem `--once` nem a checagem: os
+dois workflows detectam isso, deixam um aviso (`::notice`) e terminam sem falhar e sem abrir Issue.
+
+Ambos usam o environment `stage-validation` (segredo `STAGE_DATABASE_URL` e credenciais OAuth já
+existentes) e não se sobrepõem a si mesmos. Variáveis do repositório (Settings → Variables):
+
+| Variável | Padrão | Efeito |
+|---|---|---|
+| `STAGE_OPS_SCHEDULES_ENABLED` | (vazia = ligado) | `false` pausa os dois agendamentos |
+| `STAGE_MERCADOLIVRE_THIRD_PARTY_VALIDATED` | `false` | Só `true` faz o worker consultar anúncios; desligado, o ciclo registra `waiting_integration` |
+| `STAGE_API_HEALTH_URL` | `https://bestprice-stage-api.onrender.com/api/health` | URL sondada |
+| `STAGE_OPS_WORKER_MAX_AGE_SECONDS` | `5400` | Idade máxima do último ciclo (cron de 30 min com folga) |
+| `STAGE_OPS_MAX_CHECK_DELAY_SECONDS` | `7200` | Atraso máximo de uma consulta vencida |
+| `STAGE_OPS_MAX_CONSECUTIVE_FAILURES` | `3` | Falhas consecutivas que tornam a integração suspeita |
+
+Fora de stage, a checagem lê `OPS_WORKER_MAX_AGE_SECONDS` (padrão 900, faixa 60–86400),
+`OPS_MAX_CHECK_DELAY_SECONDS` (padrão 7200, faixa 60–604800) e `OPS_MAX_CONSECUTIVE_FAILURES`
+(padrão 3, faixa 1–100).
+
+### O que fazer quando um sinal falha
+
+A Issue `ops-alert` é aberta na primeira falha, comentada só quando o conjunto de sinais em falha
+muda e fechada automaticamente na recuperação. Uma execução com falha do próprio workflow (script
+quebrado, segredo ausente) não abre Issue: o GitHub notifica a falha do workflow.
+
+| Sinal | Significa | Resposta |
+|---|---|---|
+| `api` | `/api/health` público não respondeu 200 em ~5 min | Ver Events/Logs do serviço no Render. Se o health for 503, o banco é a causa: siga `database`. Se o deploy falhou, refaça o deploy do último commit bom de `stage` (rollback descrito em "Stage preparado pela spec 0018") |
+| `database` | A checagem não conectou no banco Stage | Ver o status do projeto Supabase (pausa por inatividade, limite do plano). Restaurar o projeto e reexecutar o workflow de alerta pelo `workflow_dispatch` |
+| `migrations` | `applied` ≠ `expected` | O Render aplica `alembic upgrade head` ao iniciar. Ver nos logs do deploy se a migration falhou; corrigir por PR e promover. Não aplicar migration manual sem registrar |
+| `worker` | Sem ciclo recente, ou último ciclo `failed` (inclui flag ligado sem conta operadora autorizada) | Abrir a última execução de `stage-monitoring-worker.yml`. Workflow desativado ou pausado: reativar (`gh workflow enable stage-monitoring-worker.yml`) ou rever `STAGE_OPS_SCHEDULES_ENABLED`. Ciclo `failed`: ler o log (só tipo e código do erro); falha da integração OAuth segue a [sonda oficial](#sonda-oficial-do-mercado-livre-no-github-actions) |
+| `check_delay` | Produto com vínculo ativo vencido além do atraso máximo | Worker vivo mas sem dar conta: ver `listings_checked`, o tamanho do lote e a cadência. Com a integração aguardando autorização (último ciclo `waiting_integration`), o sinal vem como `paused`, é informado e não alerta |
+| `integration` | Produto(s) com falhas consecutivas no limite | Ver `last_attempt_status` dos produtos (429, token, `invalid_response`). Não forçar consultas; respeitar `Retry-After`. Persistindo, voltar `STAGE_MERCADOLIVRE_THIRD_PARTY_VALIDATED` para `false` |
+| `readiness_check` | A checagem não produziu relatório válido | Limiar inválido em uma variável `STAGE_OPS_*` ou erro de execução: ver o log do passo |
+
+O repositório é público: os logs dessas execuções também. Eles trazem só IDs internos de produto,
+IDs MLB consultados, tipos de exceção e códigos de erro, nunca tokens, URL do banco ou e-mails; o
+corpo da Issue traz só nomes de sinais, contagens e versões de migration. Se o banco cair no meio
+da checagem, o relatório pode mostrar `database: ok` e os demais sinais com
+`error: OperationalError`: trate como `database`.
+
+Limitações conhecidas do agendador do GitHub: execuções `schedule` podem atrasar ou ser puladas
+em horários de pico (por isso o limite de 90 min para o worker), e workflows agendados são
+desativados após 60 dias sem atividade no repositório. Nesse caso nenhum alerta chega:
+reative-os em Actions. Para pausar tudo numa manutenção, defina
+`STAGE_OPS_SCHEDULES_ENABLED=false` e feche manualmente a Issue `ops-alert`, se houver.
+
 ## CI e entrega
 
 ```mermaid

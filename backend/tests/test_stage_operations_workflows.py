@@ -37,3 +37,13 @@ def test_alerts_probe_public_health_and_readiness_of_stage_code_then_sync_the_is
     assert "python -m app.operations.readiness" in ALERTS
     assert "OPS_WORKER_MAX_AGE_SECONDS: ${{ vars.STAGE_OPS_WORKER_MAX_AGE_SECONDS || '5400' }}" in ALERTS
     assert "require('./.github/scripts/ops-alert.cjs').syncOpsAlert" in ALERTS
+
+
+@pytest.mark.parametrize("workflow,probe", [
+    (WORKER, "grep -q -- '--once' app/monitoring/worker.py"),
+    (ALERTS, "[ -f stage-code/backend/app/operations/readiness.py ]"),
+], ids=["worker", "alerts"])
+def test_workflows_skip_without_failing_before_stage_has_the_new_code(workflow: str, probe: str) -> None:
+    assert probe in workflow
+    run_steps = workflow.split("id: support", 1)[1].count("- uses:") + workflow.split("id: support", 1)[1].count("- name:")
+    assert workflow.count("if: steps.support.outputs.ready == 'true'") == run_steps

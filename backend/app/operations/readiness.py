@@ -110,6 +110,7 @@ def _worker(session: Session, settings: ReadinessSettings, now: datetime) -> dic
 
 
 def _check_delay(session: Session, settings: ReadinessSettings, now: datetime) -> dict:
+    """Overdue checks; paused (reported, not an alert) while the worker awaits the integration."""
     limit = now - timedelta(seconds=settings.max_check_delay_seconds)
     overdue, oldest = session.execute(
         select(func.count(Product.id), func.min(Product.next_check_at)).where(
@@ -119,7 +120,11 @@ def _check_delay(session: Session, settings: ReadinessSettings, now: datetime) -
         )
     ).one()
     delay = int((now - _utc(oldest)).total_seconds()) if oldest is not None else 0
-    return {"status": "ok" if overdue == 0 else "failed", "overdue_products": overdue, "max_delay_seconds": delay}
+    status = "ok" if overdue == 0 else "failed"
+    beat = session.get(WorkerHeartbeat, HEARTBEAT_NAME)
+    if status == "failed" and beat is not None and beat.status == "waiting_integration":
+        status = "paused"
+    return {"status": status, "overdue_products": overdue, "max_delay_seconds": delay}
 
 
 def _integration(session: Session, settings: ReadinessSettings) -> dict:
@@ -150,7 +155,7 @@ def evaluate_readiness(
         # Connection errors can carry host, user and password: log only the type.
         logger.warning("Checagem de prontidão sem banco: tipo=%s", type(exc).__name__)
         signals = {"database": {"status": "failed"}}
-    healthy = all(signal["status"] == "ok" for signal in signals.values())
+    healthy = all(signal["status"] != "failed" for signal in signals.values())
     return {"status": "ok" if healthy else "alert", **report, "signals": signals}
 
 

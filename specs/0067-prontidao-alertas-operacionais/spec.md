@@ -65,9 +65,12 @@ Issue de alerta com instruções de resposta, que é fechada quando tudo volta a
 | Atraso das consultas | Nenhum produto com vínculo ativo vencido há mais que o atraso máximo | Ao menos um produto com vínculo ativo vencido há mais que o atraso máximo |
 | Integração | Nenhum produto com vínculo ativo com falhas consecutivas no limite ou acima | Ao menos um produto com vínculo ativo com falhas consecutivas no limite ou acima |
 
-Quando a integração não está autorizada (flag desligado ou conta operadora ausente), o worker
+Quando a integração não está configurada (flag desligado ou variáveis OAuth ausentes), o worker
 registra o ciclo como "aguardando integração": isso conta como worker vivo e é informado, mas não
-é falha.
+é falha. Nesse estado, produtos atrasados são informados como "pausado", sem alerta, porque nada
+os consultaria. Com o flag ligado, qualquer outro impedimento (conta operadora não autorizada,
+renovação de token bloqueada) exige ação e é ciclo com falha. *(Decisão registrada após a
+revisão independente.)*
 
 ## Critérios de aceite
 
@@ -88,7 +91,8 @@ registra o ciclo como "aguardando integração": isso conta como worker vivo e �
   "aguardando integração" o recupera.
 - [ ] **AC06 — Heartbeat do worker:** cada ciclo do worker, inclusive o de ciclo único e o que
   aguarda a integração, registra início, fim, resultado e quantidade de anúncios consultados; uma
-  falha no ciclo é registrada como erro sem interromper o worker contínuo.
+  falha no ciclo é registrada como erro sem interromper o worker contínuo; conta operadora ausente
+  com o flag ligado é erro.
 - [ ] **AC07 — Atraso das consultas:** produto com vínculo ativo vencido além do atraso máximo faz
   o sinal falhar; produto sem vínculo ativo ou vencido dentro do atraso não faz; consultá-lo
   recupera o sinal.
@@ -100,10 +104,11 @@ registra o ciclo como "aguardando integração": isso conta como worker vivo e �
   falhar com mensagem clara.
 - [ ] **AC10 — Ciclo único:** o worker pode executar exatamente um ciclo e terminar, com código de
   saída de sucesso quando o ciclo conclui (inclusive aguardando a integração) e de falha quando o
-  ciclo falha.
+  ciclo falha ou o heartbeat não pôde ser gravado.
 - [ ] **AC11 — Worker agendado em stage:** um workflow agendado executa o ciclo único com o código
   de `stage` contra o banco Stage, sem sobreposição de execuções, com o flag da integração lido de
-  configuração do repositório (padrão desligado).
+  configuração do repositório (padrão desligado); enquanto o código de `stage` ainda não tem o ciclo
+  único, a execução é pulada sem falhar.
 - [ ] **AC12 — Alerta por Issue:** uma verificação agendada checa a API pública de stage e a
   prontidão do banco Stage; na primeira falha abre uma Issue de alerta com os sinais em falha e o
   link do runbook; enquanto a falha persiste sem mudança não cria Issue nova nem comentário
