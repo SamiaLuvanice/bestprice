@@ -103,7 +103,7 @@ Testes em `backend/tests/test_research_stream.py`.
 ## B7 — Portões
 
 `TEST_DATABASE_URL=… node .agents/scripts/gates.mjs --scope backend` → `backend:install`,
-`backend:lint` (`All checks passed!`), `backend:test` (`707 passed, 4 skipped`) e
+`backend:lint` (`All checks passed!`), `backend:test` (`707 passed, 4 skipped`; depois das correções da revisão, `715 passed, 4 skipped`) e
 `backend:complexity` (nenhum bloco novo rank C ou pior; `GeminiStream.feed` foi de CC 11 para rank B
 com a extração de `visible_text`) verdes.
 
@@ -115,12 +115,41 @@ com a extração de `visible_text`) verdes.
   desaconselha `identity` em `Content-Encoding`; o backend não envia o cabeçalho, e o teste
   confirma a ausência mesmo com `Accept-Encoding: gzip`. Compressão é evitada por `no-transform`,
   pela ausência de middleware de compressão e pelo `gzip off` no Nginx.
-- **Teto em silêncio:** o teto de 25 s é conferido a cada trecho; o timeout de leitura do httpx é
-  fixado em `min(25, restante)` na abertura e não encolhe durante a leitura. Um servidor que envia
-  um trecho e depois fica em silêncio pode estender a chamada até mais um timeout de leitura antes
-  de virar `ai_timeout`. No pior caso a geração termina em cerca de 75 s, ainda abaixo da janela de
-  90 s, e nada é salvo depois do prazo.
+- **Teto em silêncio (corrigido na revisão):** a primeira versão só conferia o prazo por evento
+  completo, e o revisor mostrou com servidor real (teto de 2 s) `ai_timeout` em 3,86 s com silêncio
+  e em 26,33 s com gotejamento. Agora o teto de 25 s vale de fato (ver "Correções da revisão").
 - **`google_search` em stream no `flash-lite`:** não documentado; se for recusado, o fallback cobre.
   Confirmar com chave real no Stage (AC13b).
 - O hook do pre-commit guarda e restaura arquivos não preparados (`frontend/src`, do agente
   frontend) durante os commits do backend; nada foi incluído nos commits do backend.
+
+## Correções da revisão independente
+
+1. **Teto de 25 s com provedor em silêncio ou gotejando** (`provider.py`, `streaming.py`).
+   - Cada chamada em stream tem um vigia (`Watchdog`, `threading.Timer` cancelado no `finally`) que
+     no prazo derruba o socket da resposta (`shutdown`; no Windows também `close`, porque lá o
+     `shutdown` não acorda a leitura bloqueada). O erro de leitura resultante vira `504 ai_timeout`.
+   - O prazo é conferido a cada pedaço bruto de bytes (`sse_data(..., on_bytes)`), não só por
+     evento completo.
+   - **Red:** `uv run pytest -q tests/test_research_provider.py -k total_cap` (servidor HTTP real,
+     `CALL_TIMEOUT_SECONDS=2.0` por monkeypatch) → `2 failed`: silêncio `2.99 s` e gotejamento
+     `7.90 s` contra o teto de 2 s. **Green:** `2 passed` (2,28 s e 2,06 s por teste, incluindo a
+     subida do servidor).
+   - Script do revisor (`silence_probe.py`) depois da correção: silêncio `ai_timeout` em 2,02 s e
+     gotejamento em 2,01 s no Windows. Num container `python:3.13-slim` (Linux, como o Render): 2,00 s
+     nos dois casos, só com `shutdown`.
+   - O prazo também vale antes dos cabeçalhos pelo timeout do httpx, `min(25, restante)`.
+2. **Stream sempre termina** (`routes.py`, `service.py`).
+   - A leitura da fila tem teto total `STREAM_MAX_SECONDS = 90` e termina com `error` `ai_timeout`.
+   - O produtor abre a sessão dentro do `try` e publica o evento final num `finally`, inclusive em
+     `BaseException` (que depois é relançada).
+   - **Red:** `AttributeError` (sem `STREAM_MAX_SECONDS`), `RuntimeError: private` escapando do
+     produtor e nenhum evento publicado com `KeyboardInterrupt`. **Green:** passam.
+3. **Concorrência** (`routes.py`): `MAX_CONCURRENT_STREAMS = 8` com `BoundedSemaphore`. Cheio,
+   a rota responde `503 ai_unavailable` em JSON antes de reservar a cota e a tentativa. A vaga é
+   devolvida no fim do produtor, na repetição e em erro antes do stream.
+   - **Red:** `AttributeError` (sem `STREAM_SLOTS`). **Green:** passam.
+
+Resultado: `uv run pytest -q tests/test_research_stream.py` → `26 passed, 1 skipped`;
+`TEST_DATABASE_URL=… node .agents/scripts/gates.mjs --scope backend` → lint verde,
+`715 passed, 4 skipped`, complexidade sem bloco rank C ou pior.
