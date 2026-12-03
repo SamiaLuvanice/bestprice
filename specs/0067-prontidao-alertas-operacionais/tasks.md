@@ -1,0 +1,30 @@
+# Tarefas — 0067
+
+Cada tarefa só fecha com evidência registrada em `verification.md`.
+
+## Preparação
+
+- [x] P1 — Issue #130, branch `feature/0067-issue-130-prontidao-alertas-operacionais` a partir de `origin/develop` (`f3b3489`).
+- [x] P2 — Spec e plano; decisões do responsável registradas (cron no GitHub Actions, alerta por Issue).
+
+## Backend
+
+- [ ] B1 — Red: heartbeat por ciclo e `--once` (SQLite).
+- [ ] B2 — Modelo e migration `worker_heartbeats` com RLS; `run_once` e `--once`.
+- [ ] B3 — Red: sinais de prontidão, limiares e relatório sem segredos.
+- [ ] B4 — `app/operations/readiness.py` e CLI.
+- [ ] B5 — Integração PostgreSQL: head real, migration atrás, banco indisponível, migration da tabela.
+
+## Automação
+
+- [ ] A1 — Red/Green: `.github/scripts/ops-alert.cjs` (decisão e chamadas REST).
+- [ ] A2 — Workflows `stage-monitoring-worker.yml` e `stage-operational-alerts.yml` com teste de estrutura.
+
+## Verificação e entrega
+
+- [ ] V1 — Demonstração controlada em PostgreSQL local (AC14).
+- [ ] V2 — `gates.mjs` (backend, automation) verde.
+- [ ] E1 — Revisão independente.
+- [ ] E2 — Runbook e documentação sincronizada.
+- [ ] E3 — PR para `develop`.
+- [ ] E4 — Execução em stage após promoção (pendência até lá).
