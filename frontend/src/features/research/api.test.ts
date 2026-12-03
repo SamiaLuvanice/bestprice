@@ -108,9 +108,10 @@ it('recusa 200 que não é text/event-stream', async () => {
   await expect(researchApi.chatStream(null, 'r1', 'Oi', handlers())).rejects.toMatchObject({ code: 'invalid_response' })
 })
 
-it('recusa done fora do contrato do chat', async () => {
+// Depois do 200 o servidor pode ter concluído e salvo: falha de leitura usa status 0 para o reenvio manter o request_id.
+it('recusa done fora do contrato do chat como falha depois de o stream abrir', async () => {
   fakeApi((url) => url === '/api/ai/chat/stream' ? sse(block('done', { ...chatDone, assistant_message: { ...chatDone.assistant_message, role: 'user' } })) : undefined)
-  await expect(researchApi.chatStream(null, 'r1', 'Oi', handlers())).rejects.toMatchObject({ code: 'invalid_response' })
+  await expect(researchApi.chatStream(null, 'r1', 'Oi', handlers())).rejects.toMatchObject({ status: 0, code: 'invalid_response' })
 })
 
 it('converte o evento error em falha com status, código, mensagem e espera', async () => {
@@ -139,7 +140,11 @@ it('falha de rede antes da resposta segue a mensagem atual', async () => {
   await expect(researchApi.chatStream(null, 'r1', 'Oi', handlers())).rejects.toMatchObject({ status: 0, code: 'network_error' })
 })
 
-it('recusa trecho com dados fora do contrato', async () => {
-  fakeApi((url) => url === '/api/ai/chat/stream' ? sse(block('delta', { text: 1 }) + block('done', chatDone)) : undefined)
-  await expect(researchApi.chatStream(null, 'r1', 'Oi', handlers())).rejects.toMatchObject({ code: 'invalid_response' })
+it.each([
+  ['trecho com dados fora do contrato', block('delta', { text: 1 }) + block('done', chatDone)],
+  ['evento com JSON inválido', 'event: delta\ndata: {texto\n\n'],
+  ['error sem status HTTP válido', block('error', { error: { code: 'ai_timeout', message: 'Demorou.' } })],
+])('recusa %s como falha depois de o stream abrir', async (_name, raw) => {
+  fakeApi((url) => url === '/api/ai/chat/stream' ? sse(raw) : undefined)
+  await expect(researchApi.chatStream(null, 'r1', 'Oi', handlers())).rejects.toMatchObject({ status: 0, code: 'invalid_response' })
 })

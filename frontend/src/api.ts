@@ -156,6 +156,14 @@ export function networkFailure(): ApiFailure {
   return new ApiFailure(0, 'network_error', 'Não foi possível conectar ao BestPrice. Tente novamente.')
 }
 
+/**
+ * 0068: dado inválido depois de o stream abrir (200). O servidor pode ter concluído e salvo, então
+ * a falha usa status 0, como a de conexão, para o reenvio manter o `request_id` (idempotência).
+ */
+export function brokenStream(): ApiFailure {
+  return new ApiFailure(0, 'invalid_response', invalidResponseMessage)
+}
+
 /** Resposta 2xx fora do contrato: nunca exibida como sucesso. */
 export function invalidResponse(status: number): ApiFailure {
   return new ApiFailure(status, 'invalid_response', invalidResponseMessage)
@@ -214,10 +222,13 @@ export async function requestStream(path: string, init: RequestInit): Promise<Re
   return response.body
 }
 
-/** Evento `error` de um stream: mesmo envelope dos erros JSON, com o `status` HTTP equivalente. */
+/**
+ * Evento `error` de um stream: mesmo envelope dos erros JSON, com o `status` HTTP equivalente.
+ * Envelope fora do contrato é falha de leitura depois do 200 (status 0, ver `brokenStream`).
+ */
 export function streamFailure(data: unknown): ApiFailure {
   const status = record(data) && record(data.error) ? data.error.status : undefined
-  if (typeof status !== 'number' || !Number.isInteger(status) || status < 400 || status > 599) return invalidResponse(200)
+  if (typeof status !== 'number' || !Number.isInteger(status) || status < 400 || status > 599) return brokenStream()
   return failureFrom(status, data)
 }
 

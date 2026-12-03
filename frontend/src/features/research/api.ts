@@ -1,4 +1,4 @@
-import { ApiFailure, invalidResponse, json, networkFailure, request, requestStream, requestVoid, streamFailure } from '../../api'
+import { ApiFailure, brokenStream, json, networkFailure, request, requestStream, requestVoid, streamFailure } from '../../api'
 import { safeHttpsUrl } from '../../lib/url'
 import { readEvents } from './sse'
 
@@ -77,14 +77,15 @@ function capabilities(value: unknown): value is Capabilities {
 export type ChatStreamHandlers = { onDelta: (text: string) => void; onReset: () => void }
 
 function parse(data: string): unknown {
-  try { return JSON.parse(data) } catch { throw invalidResponse(200) }
+  try { return JSON.parse(data) } catch { throw brokenStream() }
 }
 
 /**
  * Envio com a resposta em stream (spec 0068). Repassa `delta` e `reset` aos handlers e resolve com
  * o `done`, validado como o JSON de `POST /api/ai/chat`. `error` vira `ApiFailure` com o status
- * equivalente; corpo encerrado ou conexão perdida antes do evento final é falha de conexão
- * (status 0), para a pessoa repetir com o mesmo `request_id`. Com o `signal` abortado, nenhum
+ * equivalente; corpo encerrado ou conexão perdida antes do evento final é falha de conexão, e
+ * evento fora do contrato é `invalid_response`, ambos com status 0, para a pessoa repetir com o
+ * mesmo `request_id`. Com o `signal` abortado, nenhum
  * handler é chamado.
  */
 async function chatStream(conversation_id: string | null, request_id: string, input: string, handlers: ChatStreamHandlers, signal?: AbortSignal): Promise<ChatResult> {
@@ -93,12 +94,12 @@ async function chatStream(conversation_id: string | null, request_id: string, in
     for await (const { event, data } of readEvents(body, signal)) {
       if (event === 'delta') {
         const value = parse(data)
-        if (!record(value) || !text(value.text)) throw invalidResponse(200)
+        if (!record(value) || !text(value.text)) throw brokenStream()
         handlers.onDelta(value.text)
       } else if (event === 'reset') handlers.onReset()
       else if (event === 'done') {
         const value = parse(data)
-        if (!chatResult(value)) throw invalidResponse(200)
+        if (!chatResult(value)) throw brokenStream()
         return value
       } else if (event === 'error') throw streamFailure(parse(data))
     }

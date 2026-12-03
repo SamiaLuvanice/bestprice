@@ -111,6 +111,24 @@ it('mostra falha de conexão quando o stream cai e repete com o mesmo request_id
   expect(bodies[1].request_id).toBe(bodies[0].request_id)
 })
 
+it('mantém o request_id no reenvio quando o stream aberto traz dados inválidos', async () => {
+  const { fetch, streams } = setup()
+  await sendMessage()
+  await waitFor(() => expect(streams).toHaveLength(1))
+  act(() => streams[0].send('delta', { text: 'Começo da resposta' }))
+  await waitFor(() => expect(partial()).toBeInTheDocument())
+  act(() => { streams[0].send('done', { conversation_id: 'c1' }); streams[0].close() })
+  expect(await screen.findByRole('alert')).toHaveTextContent('A API respondeu com dados inválidos.')
+  expect(partial()).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Enviar mensagem' }))
+  await waitFor(() => expect(streams).toHaveLength(2))
+  act(() => { streams[1].send('done', done('Resposta salva.')); streams[1].close() })
+  expect(await screen.findByText('Resposta salva.')).toBeInTheDocument()
+  const bodies = streamBodies(fetch)
+  expect(bodies).toHaveLength(2)
+  expect(bodies[1].request_id).toBe(bodies[0].request_id)
+})
+
 it('não mostra trechos do envio anterior depois de trocar de conversa', async () => {
   const { streams } = setup()
   await sendMessage()

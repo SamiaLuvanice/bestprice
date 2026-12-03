@@ -156,3 +156,47 @@ Resumo dos portões:
 - Nenhum CSS foi alterado e não há elemento visual novo. O parcial reutiliza as classes
   `assistant-messages` e `ai-message`. Não rodei a suíte visual Playwright porque não há estado
   visual estável novo com baseline.
+
+## Correção da revisão independente: idempotência depois do 200
+
+**Achado.** Um evento malformado no meio do stream virava `ApiFailure` com status 200. O status
+diferente de 0 fazia a tela descartar o `request_id`. Como o servidor pode ter concluído e salvo,
+o reenvio criaria uma tentativa nova e gastaria cota de novo.
+
+**Correção.** Qualquer dado fora do contrato depois de o stream abrir passa a usar
+`brokenStream()` em `frontend/src/api.ts`, que cria `ApiFailure(0, 'invalid_response', 'A API
+respondeu com dados inválidos.')`. Com status 0, a tela mantém o `request_id`, como na queda de
+conexão. Os casos cobertos são:
+
+- `delta` sem texto em string;
+- JSON inválido;
+- `done` fora do contrato;
+- `error` sem `status` entre 400 e 599.
+
+Não mudou:
+
+- eventos `error` válidos do servidor seguem o tratamento anterior;
+- falhas antes do stream seguem o tratamento anterior: status diferente de 200 ou 200 sem
+  `text/event-stream`.
+
+**Red.** Comandos `npx vitest run src/features/research/api.test.ts` e
+`npx vitest run src/features/research/AssistantPage.stream.test.tsx`.
+
+- Em `api.test.ts`, 4 testes falharam: `expected Error: A API respondeu com dados inválido…
+  to match object { status, code }`. O status era 200, não 0.
+- Em `AssistantPage.stream.test.tsx`, o teste "mantém o request_id no reenvio quando o stream
+  aberto traz dados inválidos" falhou: `expected '1e1847e7-…' to be '17961167-…'`. O reenvio
+  gerava outro `request_id`.
+
+**Green.** `npx vitest run src/features/research/` passou com 48 testes.
+
+**Portões.** `node .agents/scripts/gates.mjs --scope frontend` saiu com código 0:
+
+- `Test Files 68 passed (68)`;
+- `Tests 976 passed (976)`;
+- install, lint, test e build passaram.
+
+**`aria-busy`, item opcional da revisão.** O `div` do parcial não tem `aria-live`, então
+`aria-busy="true"` não tem efeito sobre anúncios. Mantive o atributo porque é inofensivo e
+sinaliza "ocupado" a tecnologias assistivas que o expõem ao navegar. Quem evita o anúncio trecho
+a trecho é a ausência de `aria-live`.
