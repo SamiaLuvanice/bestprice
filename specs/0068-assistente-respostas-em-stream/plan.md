@@ -37,7 +37,7 @@ Corpo: igual a `POST /api/ai/chat` (`ChatInput`: `conversation_id | null`, `requ
 
 | Status | `code` | Quando |
 |---|---|---|
-| 401 | `not_authenticated` (atual) | Sem sessão |
+| 401 | `unauthenticated` (atual) | Sem sessão |
 | 422 | `validation_error` | Corpo inválido |
 | 404 | `research_not_found` | Conversa inexistente ou de outra pessoa |
 | 503 | `ai_unavailable` | Assistente desligado |
