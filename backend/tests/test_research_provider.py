@@ -1,5 +1,8 @@
 import asyncio
 import json
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import httpx
 import pytest
@@ -508,6 +511,72 @@ def test_fallback_is_skipped_when_less_than_5_seconds_remain() -> None:
     assert len(calls) == 1
     assert events[0] == Reset()
     assert (events[-1].status_code, events[-1].code) == (504, "ai_timeout")
+
+
+class SlowGemini(BaseHTTPRequestHandler):
+    """Real HTTP server: the cap must also hold when bytes stop or trickle in (no fake clock)."""
+
+    protocol_version = "HTTP/1.1"
+    mode = "silence"
+
+    def log_message(self, *_args):
+        pass
+
+    def do_POST(self):
+        self.rfile.read(int(self.headers["Content-Length"]))
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Transfer-Encoding", "chunked")
+        self.end_headers()
+        self.wfile.flush()
+        event = sse_bytes(gemini_body("oi ", finish=None))
+        try:
+            if self.mode == "silence":
+                self.write_chunk(event)
+                time.sleep(4)
+            else:  # One byte every 0.1 s: an event never completes within the cap.
+                for byte in event:
+                    self.write_chunk(bytes([byte]))
+                    time.sleep(0.1)
+        except OSError:
+            pass  # The client gave up, as expected.
+
+    def write_chunk(self, data: bytes) -> None:
+        self.wfile.write(b"%x\r\n" % len(data) + data + b"\r\n")
+        self.wfile.flush()
+
+
+CAP_SECONDS = 2.0
+
+
+@pytest.fixture
+def slow_gemini(monkeypatch):
+    from app.research import provider as provider_module
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), SlowGemini)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setattr(provider_module, "STREAM_ENDPOINT", f"http://127.0.0.1:{server.server_port}/stream")
+    monkeypatch.setattr(provider_module, "CALL_TIMEOUT_SECONDS", CAP_SECONDS)
+    try:
+        yield SlowGemini
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+@pytest.mark.parametrize("mode", ["silence", "dribble"])
+def test_total_cap_holds_against_a_silent_or_dribbling_server(slow_gemini, monkeypatch, mode) -> None:
+    monkeypatch.setattr(slow_gemini, "mode", mode)
+    provider = GeminiProvider(AISettings(True, "dummy"))
+    started = time.monotonic()
+    events = collect(provider)
+    elapsed = time.monotonic() - started
+    assert isinstance(events[-1], ApiError)
+    assert (events[-1].status_code, events[-1].code) == (504, "ai_timeout")
+    if mode == "silence":
+        assert events[0] == Delta("oi ")  # Arrived within the cap; then the server went quiet.
+    assert elapsed < CAP_SECONDS + 0.5, f"cap of {CAP_SECONDS} s exceeded: {elapsed:.2f} s"
 
 
 def test_web_search_is_opt_in_by_environment(monkeypatch) -> None:

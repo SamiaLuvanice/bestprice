@@ -7,7 +7,7 @@ Two directions live here, both pure and free of I/O:
 
 import codecs
 import json
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 
 from app.research.grounding import extract_grounding
@@ -39,13 +39,17 @@ class InvalidStreamError(ValueError):
     """The provider stream cannot be shown: malformed, oversized or incomplete."""
 
 
-def sse_data(chunks: Iterable[bytes]) -> Iterator[str]:
-    """Yield the `data` payload of each SSE event, enforcing the byte ceiling as bytes arrive."""
+def sse_data(chunks: Iterable[bytes], on_bytes: Callable[[], None] = lambda: None) -> Iterator[str]:
+    """Yield the `data` payload of each SSE event, enforcing the byte ceiling as bytes arrive.
+
+    `on_bytes` runs for every raw piece received, before any event is complete (e.g. a deadline check).
+    """
     decoder = codecs.getincrementaldecoder("utf-8")()
     received = 0
     buffer = ""
     data: list[str] = []
     for chunk in chunks:
+        on_bytes()
         received += len(chunk)
         if received > MAX_STREAM_BYTES:
             raise InvalidStreamError("Oversized stream")

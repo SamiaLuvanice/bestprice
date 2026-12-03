@@ -1,6 +1,10 @@
 import logging
+import os
+import socket
+import threading
 import time
 from collections.abc import Callable, Iterator
+from contextlib import suppress
 from dataclasses import dataclass
 
 import httpx
@@ -140,7 +144,8 @@ class GeminiProvider:
         tools: list[dict] | None = None, trace: "CallTrace | None" = None,
     ) -> Iterator[Delta | Generation]:
         """One streamed call capped by `deadline` on total duration, not only on silence."""
-        # httpx timeouts apply per phase and per read; the clock check after every chunk caps the total.
+        # httpx timeouts apply per phase and per read; the watchdog and the clock check on every
+        # raw piece of bytes cap the total, even when the server goes quiet or trickles bytes.
         timeout = max(0.0, min(CALL_TIMEOUT_SECONDS, deadline - self.monotonic()))
         stream = GeminiStream()
         with (
@@ -153,16 +158,25 @@ class GeminiProvider:
             if trace is not None:
                 trace.status = str(response.status_code)
             raise_for_status(response.status_code)
+            watchdog = Watchdog(response, deadline - self.monotonic())
             try:
-                for payload in sse_data(response.iter_bytes()):
-                    self.ensure_before(deadline)
+                for payload in sse_data(response.iter_bytes(), lambda: self.ensure_before(deadline)):
                     text = stream.feed(payload)
                     if text:
                         yield Delta(text)
                 self.ensure_before(deadline)
                 result = stream.result()
-            except ValueError as exc:
-                raise ApiError(502, *INVALID_ERROR) from exc
+            except ApiError:
+                raise
+            except Exception as exc:
+                # A read cut by the watchdog surfaces as a transport or stream error: it is the timeout.
+                if watchdog.fired or self.monotonic() > deadline:
+                    raise ApiError(504, *TIMEOUT_ERROR) from exc
+                if isinstance(exc, ValueError):
+                    raise ApiError(502, *INVALID_ERROR) from exc
+                raise
+            finally:
+                watchdog.cancel()
         yield result
 
     def ensure_before(self, deadline: float) -> None:
@@ -186,6 +200,37 @@ class GeminiProvider:
         # whole call; the fallback only starts with budget left and its phases are capped by it.
         with httpx.Client(timeout=timeout, follow_redirects=False, transport=self.transport) as client:
             return client.post(ENDPOINT, headers={"x-goog-api-key": self.settings.api_key}, json=body)
+
+
+class Watchdog:
+    """Cuts the provider response at the deadline, so a blocked read cannot outlive the cap."""
+
+    def __init__(self, response: httpx.Response, seconds: float):
+        self.response = response
+        self.fired = False
+        self.timer = threading.Timer(max(0.0, seconds), self.fire)
+        self.timer.daemon = True
+        self.timer.start()
+
+    def fire(self) -> None:
+        self.fired = True
+        # A read blocked in another thread only wakes up when the socket itself goes away:
+        # shutdown is enough on Linux, Windows also needs the close. Closing the response alone
+        # does not wake it (and is all a test transport offers).
+        stream = self.response.extensions.get("network_stream")
+        sock = stream.get_extra_info("socket") if stream is not None else None
+        if sock is None:
+            with suppress(Exception):
+                self.response.close()
+            return
+        with suppress(OSError):
+            socket.socket.shutdown(sock, socket.SHUT_RDWR)
+        if os.name == "nt":
+            with suppress(OSError):
+                socket.socket.close(sock)
+
+    def cancel(self) -> None:
+        self.timer.cancel()
 
 
 def request_body(contents: list[dict], instruction: str, tools: list[dict] | None = None) -> dict:
