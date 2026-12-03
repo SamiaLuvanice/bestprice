@@ -3,7 +3,7 @@ numero: 0067
 titulo: Prontidão e alertas operacionais da API e do worker
 tipo: melhoria
 prioridade: P1
-status: pronta
+status: implementada
 toca: [backend, infraestrutura]
 depende_de: [0013, 0018]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/130
@@ -74,49 +74,49 @@ revisão independente.)*
 
 ## Critérios de aceite
 
-- [ ] **AC01 — Relatório sem segredos:** a checagem de prontidão produz um relatório com o estado
+- [x] **AC01 — Relatório sem segredos:** a checagem de prontidão produz um relatório com o estado
   de cada sinal (banco, migrations, worker, atraso, integração), os números que justificam o
   estado (idade do último ciclo, quantidade de produtos atrasados, maior atraso, quantidade de
   produtos com falhas consecutivas) e os limiares usados; não contém URL de banco, usuário, senha,
   token, e-mail nem payload da integração.
-- [ ] **AC02 — Saudável:** com banco acessível, migrations na head, ciclo do worker recente e
+- [x] **AC02 — Saudável:** com banco acessível, migrations na head, ciclo do worker recente e
   nenhum produto atrasado ou com falhas consecutivas, todos os sinais são saudáveis e a checagem
   termina com sucesso.
-- [ ] **AC03 — Banco indisponível:** com o banco inacessível, o relatório indica banco
+- [x] **AC03 — Banco indisponível:** com o banco inacessível, o relatório indica banco
   indisponível, a checagem termina com falha e nenhuma mensagem da exceção de conexão é exibida.
-- [ ] **AC04 — Migration pendente:** com a versão aplicada diferente da head, o sinal de migrations
+- [x] **AC04 — Migration pendente:** com a versão aplicada diferente da head, o sinal de migrations
   falha e o relatório mostra as duas versões.
-- [ ] **AC05 — Worker parado:** sem ciclo registrado, com o último ciclo mais antigo que o limite
+- [x] **AC05 — Worker parado:** sem ciclo registrado, com o último ciclo mais antigo que o limite
   ou com o último ciclo terminado em erro, o sinal do worker falha; um ciclo novo bem-sucedido ou
   "aguardando integração" o recupera.
-- [ ] **AC06 — Heartbeat do worker:** cada ciclo do worker, inclusive o de ciclo único e o que
+- [x] **AC06 — Heartbeat do worker:** cada ciclo do worker, inclusive o de ciclo único e o que
   aguarda a integração, registra início, fim, resultado e quantidade de anúncios consultados; uma
   falha no ciclo é registrada como erro sem interromper o worker contínuo; conta operadora ausente
   com o flag ligado é erro.
-- [ ] **AC07 — Atraso das consultas:** produto com vínculo ativo vencido além do atraso máximo faz
+- [x] **AC07 — Atraso das consultas:** produto com vínculo ativo vencido além do atraso máximo faz
   o sinal falhar; produto sem vínculo ativo ou vencido dentro do atraso não faz; consultá-lo
   recupera o sinal.
-- [ ] **AC08 — Falhas consecutivas da integração:** produto com vínculo ativo com falhas
+- [x] **AC08 — Falhas consecutivas da integração:** produto com vínculo ativo com falhas
   consecutivas no limite ou acima faz o sinal falhar; abaixo do limite não; uma consulta
   bem-sucedida (que zera as falhas) recupera o sinal.
-- [ ] **AC09 — Limiares configuráveis e validados:** idade máxima do worker, atraso máximo e limite
+- [x] **AC09 — Limiares configuráveis e validados:** idade máxima do worker, atraso máximo e limite
   de falhas consecutivas vêm do ambiente com padrões documentados; valor inválido faz a checagem
   falhar com mensagem clara.
-- [ ] **AC10 — Ciclo único:** o worker pode executar exatamente um ciclo e terminar, com código de
+- [x] **AC10 — Ciclo único:** o worker pode executar exatamente um ciclo e terminar, com código de
   saída de sucesso quando o ciclo conclui (inclusive aguardando a integração) e de falha quando o
   ciclo falha ou o heartbeat não pôde ser gravado.
-- [ ] **AC11 — Worker agendado em stage:** um workflow agendado executa o ciclo único com o código
+- [x] **AC11 — Worker agendado em stage:** um workflow agendado executa o ciclo único com o código
   de `stage` contra o banco Stage, sem sobreposição de execuções, com o flag da integração lido de
   configuração do repositório (padrão desligado); enquanto o código de `stage` ainda não tem o ciclo
   único, a execução é pulada sem falhar.
-- [ ] **AC12 — Alerta por Issue:** uma verificação agendada checa a API pública de stage e a
+- [x] **AC12 — Alerta por Issue:** uma verificação agendada checa a API pública de stage e a
   prontidão do banco Stage; na primeira falha abre uma Issue de alerta com os sinais em falha e o
   link do runbook; enquanto a falha persiste sem mudança não cria Issue nova nem comentário
   repetido; quando os sinais em falha mudam, comenta; na recuperação, comenta e fecha a Issue.
-- [ ] **AC13 — Runbook:** a documentação de infraestrutura descreve cada sinal, limiar, padrão de
+- [x] **AC13 — Runbook:** a documentação de infraestrutura descreve cada sinal, limiar, padrão de
   stage e o que fazer quando ele falha, inclusive como pausar os agendamentos e a limitação dos
   workflows agendados do GitHub (atrasos e desativação por inatividade).
-- [ ] **AC14 — Demonstração controlada:** `verification.md` registra, em PostgreSQL local, os
+- [x] **AC14 — Demonstração controlada:** `verification.md` registra, em PostgreSQL local, os
   estados saudável, falhas controladas (banco parado, migration atrás, worker parado, atraso e
   falhas consecutivas) e a recuperação de cada um, e registra a decisão de alerta (abrir, manter,
   comentar, fechar) para cada transição. A execução em stage é registrada após a promoção, ou fica
