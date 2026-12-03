@@ -153,3 +153,33 @@ com a extração de `visible_text`) verdes.
 Resultado: `uv run pytest -q tests/test_research_stream.py` → `26 passed, 1 skipped`;
 `TEST_DATABASE_URL=… node .agents/scripts/gates.mjs --scope backend` → lint verde,
 `715 passed, 4 skipped`, complexidade sem bloco rank C ou pior.
+
+## Segunda revisão — achados menores
+
+1. **Cancelamento durante a reserva** (`routes.py`): a reserva e o início do produtor rodam numa
+   tarefa protegida por `asyncio.shield`. Se a thread não iniciar, a vaga volta e a tentativa fica
+   `failed` com `ai_unavailable`.
+   - **Desvio:** o pedido citava `anyio.CancelScope(shield=True)`. Testei essa versão: com um
+     `Task.cancel()` nativo durante o `run_in_threadpool`, o produtor não nasceu (teste vermelho).
+     Com `asyncio.shield`, o teste passa.
+   - **Red** (rota anterior): `condition not reached`, a tentativa ficou `processing` e o provedor
+     não foi chamado. Também `AttributeError: ... no attribute 'start_producer'`.
+2. **Repetição com o servidor cheio:** a rota consulta a tentativa antes de pegar a vaga (só
+   leitura). A repetição não usa vaga e responde como hoje.
+   - **Red:** `503` em vez de `done` com a capacidade cheia.
+3. **Erro final do produtor** (`service.py`): o erro final só é trocado quando nada foi
+   registrado. Em falha ao abrir a sessão ou em `BaseException`, a tentativa é marcada como falha
+   com sessão nova (melhor esforço).
+   - **Red:** `research_unavailable` publicado no lugar do `ai_timeout` salvo, e tentativa sem
+     `error` nos casos de sessão e `KeyboardInterrupt`.
+4. **Vigia desde a conexão** (`provider.py`): o vigia começa antes de abrir o stream e recebe o
+   socket pelo `trace` do httpcore (`connect_tcp` e `start_tls`). Conexão, espera dos cabeçalhos e
+   leitura cabem no mesmo teto.
+   - **Red:** cabeçalhos gotejando com teto de 2 s → `8.31 s`. **Green:** `2.01 s`.
+   - Checagem com TLS real (`https://www.example.com`): o vigia capturou o `SSLSocket` e o corte
+     gerou `ReadError`, que a chamada converte em `ai_timeout`.
+
+Resultado: `tests/test_research_stream.py` → `32 passed, 1 skipped`;
+`tests/test_research_provider.py` → `60 passed`;
+`TEST_DATABASE_URL=… node .agents/scripts/gates.mjs --scope backend` → lint verde,
+`722 passed, 4 skipped`, complexidade sem bloco rank C ou pior.
