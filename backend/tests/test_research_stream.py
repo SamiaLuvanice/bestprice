@@ -478,3 +478,110 @@ def test_real_postgres_stream_persists_in_producer_session_and_replays(postgres_
     assert post_stream(client, failed)[1][-1][1]["error"]["code"] == "ai_timeout"
     with Session(engine) as session:
         assert session.scalar(select(AIRequest).where(AIRequest.request_id == UUID(failed["request_id"]))).state == "failed"
+
+
+# --- Review fixes: stream ceiling, producer robustness and concurrency -----------------------
+
+
+def test_stream_without_final_event_ends_with_timeout_after_the_ceiling(live_server, provider, monkeypatch) -> None:
+    from app.research import routes
+
+    base_url, _ = live_server
+    monkeypatch.setattr(routes, "PING_SECONDS", 0.05)
+    monkeypatch.setattr(routes, "STREAM_MAX_SECONDS", 0.3)
+    release = threading.Event()
+    provider.events = [Delta("Início."), lambda: release.wait(10), Generation("Início.", None)]
+    try:
+        with httpx.Client(base_url=base_url, timeout=10) as client:
+            started = time.monotonic()
+            body = client.post("/api/ai/chat/stream", json=chat_payload()).text
+            elapsed = time.monotonic() - started
+        events = parse_events(body)
+        assert [name for name, _ in events] == ["delta", "error"]
+        assert events[-1][1]["error"]["status"] == 504
+        assert events[-1][1]["error"]["code"] == "ai_timeout"
+        assert elapsed < 5
+    finally:
+        release.set()
+
+
+@pytest.mark.parametrize("failure", [RuntimeError("private"), KeyboardInterrupt()])
+def test_producer_always_publishes_a_final_event(failure) -> None:
+    from app.research.schemas import ChatInput
+    from app.research.service import run_chat_stream
+
+    published = []
+
+    def broken_sessions():
+        raise failure
+
+    payload = ChatInput.model_validate(chat_payload())
+    if isinstance(failure, KeyboardInterrupt):
+        with pytest.raises(KeyboardInterrupt):
+            run_chat_stream(broken_sessions, uuid4(), payload, [], StreamProvider(), lambda: None, published.append)
+    else:
+        run_chat_stream(broken_sessions, uuid4(), payload, [], StreamProvider(), lambda: None, published.append)
+    [final] = published
+    assert isinstance(final, ApiError)
+    assert (final.status_code, final.code) == (503, "ai_unavailable")
+
+
+def test_broken_producer_session_reaches_the_client_as_error(stream_env, provider, monkeypatch) -> None:
+    from app.research import routes
+
+    client, _, _ = stream_env
+    monkeypatch.setattr(routes, "STREAM_MAX_SECONDS", 5.0)  # Safety net: a hang would be a 504, not a stuck test.
+
+    def broken():
+        raise RuntimeError("private")
+
+    app.dependency_overrides[producer_sessions] = lambda: broken
+    _, events = post_stream(client, chat_payload())
+    assert events == [("error", {"error": {
+        "status": 503, "code": "ai_unavailable", "message": "Assistente indisponível no momento.",
+        "retry_after_seconds": None,
+    }})]
+
+
+def test_full_stream_capacity_answers_503_before_reserving(stream_env, provider, monkeypatch) -> None:
+    from app.research import routes
+
+    client, _, engine = stream_env
+    slots = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(routes, "STREAM_SLOTS", slots)
+    assert slots.acquire(blocking=False)  # Another stream holds the only slot.
+    response = client.post("/api/ai/chat/stream", json=chat_payload())
+    assert response.status_code == 503
+    assert response.headers["content-type"] == "application/json"
+    assert response.json()["error"]["code"] == "ai_unavailable"
+    assert provider.calls == 0
+    with Session(engine) as session:
+        assert session.scalar(select(AIRequest)) is None
+    assert usage(engine) == []
+    slots.release()
+    assert post_stream(client, chat_payload())[1][-1][0] == "done"
+
+
+def test_stream_slots_are_returned_after_success_errors_and_replays(stream_env, provider, monkeypatch) -> None:
+    from app.research import routes
+
+    client, _, _ = stream_env
+    slots = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(routes, "STREAM_SLOTS", slots)
+
+    def slot_free():
+        if slots.acquire(timeout=5):
+            slots.release()
+            return True
+        return False
+
+    payload = chat_payload()
+    assert post_stream(client, payload)[1][-1][0] == "done"
+    assert slot_free()
+    assert post_stream(client, payload)[1][0][0] == "done"  # Replay.
+    assert slot_free()
+    assert client.post("/api/ai/chat/stream", json=chat_payload(str(uuid4()))).status_code == 404
+    assert slot_free()
+    provider.events = [ApiError(504, "ai_timeout", "A resposta demorou demais. Tente novamente.")]
+    assert post_stream(client, chat_payload())[1][-1][0] == "error"
+    assert slot_free()

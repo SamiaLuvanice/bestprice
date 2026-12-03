@@ -222,24 +222,41 @@ def run_chat_stream(
     make_session: Callable[[], Session], attempt_id: UUID, payload: ChatInput, history: list[dict[str, str]],
     provider: GeminiProvider, clock: Clock, publish: Publish,
 ) -> None:
-    """Producer thread body: generate, save, and publish exactly one final event. Never raises.
+    """Producer thread body: generate, save, and publish exactly one final event.
 
     It owns its session, so a dropped client connection neither stops the generation nor the save.
+    The final event goes out whatever happens, even on BaseException (which is then re-raised).
     """
-    with make_session() as session:
-        try:
-            publish(stream_and_complete(session, attempt_id, payload, history, provider, clock, publish))
-            return
-        except ApiError as error:
-            final = error
-        except SQLAlchemyError:
+    final: StreamOutput = ApiError(503, *UNEXPECTED_ERROR)
+    try:
+        with make_session() as session:
+            final = produce_chat(session, attempt_id, payload, history, provider, clock, publish)
+    except SQLAlchemyError:
+        if isinstance(final, ApiError):
             final = ApiError(503, *STORAGE_ERROR)
-        except Exception as exc:  # noqa: BLE001 - a thread must never let an exception escape
-            # Class only: the provider output and the prompt never reach the logs.
-            logger.error("Falha inesperada na resposta em stream: motivo=%s", type(exc).__name__)
-            final = ApiError(503, *UNEXPECTED_ERROR)
-        record_failure(session, attempt_id, final)
+    except Exception as exc:  # noqa: BLE001 - a thread must never let an exception escape
+        logger.error("Falha inesperada na resposta em stream: motivo=%s", type(exc).__name__)
+    finally:
         publish(final)
+
+
+def produce_chat(
+    session: Session, attempt_id: UUID, payload: ChatInput, history: list[dict[str, str]],
+    provider: GeminiProvider, clock: Clock, publish: Publish,
+) -> StreamOutput:
+    """The saved result, or the error after marking the attempt as failed."""
+    try:
+        return stream_and_complete(session, attempt_id, payload, history, provider, clock, publish)
+    except ApiError as error:
+        final = error
+    except SQLAlchemyError:
+        final = ApiError(503, *STORAGE_ERROR)
+    except Exception as exc:  # noqa: BLE001 - a thread must never let an exception escape
+        # Class only: the provider output and the prompt never reach the logs.
+        logger.error("Falha inesperada na resposta em stream: motivo=%s", type(exc).__name__)
+        final = ApiError(503, *UNEXPECTED_ERROR)
+    record_failure(session, attempt_id, final)
+    return final
 
 
 def stream_and_complete(

@@ -80,6 +80,13 @@ def chat(payload: ChatInput, user: ResearchUser, session: SessionDep, provider: 
 
 
 PING_SECONDS = 15.0
+# Safety net if the producer ever dies without a final event: never longer than the attempt window.
+STREAM_MAX_SECONDS = 90.0
+# One producer thread per stream: cap them so a burst cannot exhaust the process.
+MAX_CONCURRENT_STREAMS = 8
+STREAM_SLOTS = threading.BoundedSemaphore(MAX_CONCURRENT_STREAMS)
+BUSY_ERROR = ("ai_unavailable", "Assistente indisponível no momento. Tente novamente em instantes.")
+TIMEOUT_EVENT = ("ai_timeout", "A resposta demorou demais. Tente novamente.")
 STREAM_HEADERS = {"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"}
 ProducerSessionsDep = Annotated[Callable[[], Session], Depends(producer_sessions)]
 
@@ -100,8 +107,17 @@ async def chat_stream(
     sessions: ProducerSessionsDep,
 ) -> StreamingResponse:
     """Same body as /ai/chat; errors before the stream keep the JSON contract (spec 0068)."""
-    attempt_id, replay, history = await run_in_threadpool(reserve_stream, session, user.id, payload, provider, clock)
+    slots = STREAM_SLOTS
+    # Checked before the reservation: a busy server spends neither quota nor an attempt.
+    if not slots.acquire(blocking=False):
+        raise ApiError(503, *BUSY_ERROR)
+    try:
+        attempt_id, replay, history = await run_in_threadpool(reserve_stream, session, user.id, payload, provider, clock)
+    except BaseException:
+        slots.release()
+        raise
     if replay is not None:
+        slots.release()
         return event_response(iter([sse_event("done", replay)]))
     loop = asyncio.get_running_loop()
     queue: asyncio.Queue = asyncio.Queue()
@@ -112,10 +128,13 @@ async def chat_stream(
         except RuntimeError:
             pass  # The request's loop is gone: keep generating and saving anyway.
 
-    threading.Thread(
-        target=service.run_chat_stream, args=(sessions, attempt_id, payload, history, provider, clock, publish),
-        name="ai-chat-stream", daemon=True,
-    ).start()
+    def produce() -> None:
+        try:
+            service.run_chat_stream(sessions, attempt_id, payload, history, provider, clock, publish)
+        finally:
+            slots.release()
+
+    threading.Thread(target=produce, name="ai-chat-stream", daemon=True).start()
     return event_response(drain(queue))
 
 
@@ -125,15 +144,18 @@ def event_response(body) -> StreamingResponse:
 
 async def drain(queue: asyncio.Queue) -> AsyncIterator[bytes]:
     """Relay producer events; a dropped client cancels only this reader, never the producer."""
-    while True:
+    loop = asyncio.get_running_loop()
+    end = loop.time() + STREAM_MAX_SECONDS
+    while (remaining := end - loop.time()) > 0:
         try:
-            event = await asyncio.wait_for(queue.get(), PING_SECONDS)
+            event = await asyncio.wait_for(queue.get(), min(PING_SECONDS, remaining))
         except TimeoutError:
             yield PING
             continue
         yield encode(event)
         if isinstance(event, dict | ApiError):
             return
+    yield encode(ApiError(504, *TIMEOUT_EVENT))
 
 
 def encode(event) -> bytes:
