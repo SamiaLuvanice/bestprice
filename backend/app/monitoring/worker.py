@@ -1,6 +1,10 @@
+import argparse
 import logging
+import sys
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from sqlalchemy import exists, or_, select
@@ -8,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.db import create_database_engine
 from app.errors import ApiError
+from app.monitoring.models import WorkerHeartbeat
 from app.monitoring.settings import load_monitoring_settings
 from app.products.locking import ListingBusy, listing_lock
 from app.products.models import Product, TrackedProduct
@@ -105,24 +110,76 @@ def run_cycle(session: Session, source: object, *, limit: int | None = None, now
         return sum(pool.map(lambda task: _attempt_in_session(bind, source, task, now), tasks))
 
 
-def main() -> None:
-    logging.basicConfig(level=logging.INFO)
-    settings = load_monitoring_settings()
-    while True:
-        try:
-            source = build_marketplace_client()
-        except ApiError:
+HEARTBEAT_NAME = "monitoring"
+
+
+@dataclass(frozen=True)
+class CycleResult:
+    status: str
+    heartbeat_recorded: bool
+
+
+def _record_heartbeat(bind: object, started: datetime, finished: datetime, status: str, checked: int) -> bool:
+    """Overwrite the worker's single heartbeat row; a failure here never stops the worker."""
+    try:
+        with Session(bind) as session:
+            session.merge(WorkerHeartbeat(
+                name=HEARTBEAT_NAME, cycle_started_at=started, cycle_finished_at=finished,
+                status=status, listings_checked=checked,
+            ))
+            session.commit()
+        return True
+    except Exception as exc:  # noqa: BLE001 - readiness reports the stale heartbeat instead
+        logger.error("Não foi possível registrar o heartbeat do worker: tipo=%s", type(exc).__name__)
+        return False
+
+
+def run_once(bind: object, *, clock: Callable[[], datetime] = lambda: datetime.now(UTC)) -> str:
+    """Run one monitoring cycle and record its outcome: ok, waiting_integration or failed."""
+    return run_once_recorded(bind, clock=clock).status
+
+
+def run_once_recorded(bind: object, *, clock: Callable[[], datetime] = lambda: datetime.now(UTC)) -> CycleResult:
+    """Like run_once, also telling whether the heartbeat was written."""
+    started = clock()
+    checked = 0
+    try:
+        source = build_marketplace_client()
+        with Session(bind) as session:
+            checked = run_cycle(session, source)
+        logger.info("Ciclo de monitoramento: %d anúncio(s) consultado(s)", checked)
+        status = "ok"
+    except ApiError as exc:
+        # Flag off or OAuth variables missing: nothing to do yet. Any other code (e.g. operator
+        # account not authorized with the flag on) needs action and is a failed cycle.
+        if exc.code == "integration_not_configured":
             logger.warning("Monitoramento aguardando integração autorizada")
-            time.sleep(settings.poll_interval_seconds)
-            continue
-        try:
-            with Session(create_database_engine()) as session:
-                count = run_cycle(session, source)
-            logger.info("Ciclo de monitoramento: %d anúncio(s) consultado(s)", count)
-        except Exception:
-            logger.exception("Ciclo de monitoramento falhou")
+            status = "waiting_integration"
+        else:
+            logger.warning("Integração indisponível para o ciclo: codigo=%s", exc.code)
+            status = "failed"
+    except Exception as exc:  # noqa: BLE001 - recorded as a failed cycle; the loop continues
+        # Only the type: messages may carry connection strings or upstream payload.
+        logger.error("Ciclo de monitoramento falhou: tipo=%s", type(exc).__name__)
+        status = "failed"
+    recorded = _record_heartbeat(bind, started, clock(), status, checked)
+    return CycleResult(status, recorded)
+
+
+def main(argv: list[str] | None = None) -> int:
+    logging.basicConfig(level=logging.INFO)
+    parser = argparse.ArgumentParser(description="Worker de monitoramento de preços")
+    parser.add_argument("--once", action="store_true", help="executa um único ciclo e termina")
+    args = parser.parse_args(argv)
+    if args.once:
+        result = run_once_recorded(create_database_engine())
+        return 0 if result.status != "failed" and result.heartbeat_recorded else 1
+    settings = load_monitoring_settings()
+    bind = create_database_engine()
+    while True:
+        run_once_recorded(bind)
         time.sleep(settings.poll_interval_seconds)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
