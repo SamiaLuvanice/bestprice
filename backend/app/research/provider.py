@@ -239,6 +239,10 @@ class Watchdog:
     def fire(self) -> None:
         with self.lock:
             self.fired = True
+            connected = self.network_stream is not None
+        if not connected:
+            # No content: only that the cap was reached before a connection was captured.
+            logger.warning("Teto da chamada ao assistente atingido sem socket capturado; fechando a resposta")
         self.cut()
 
     def cut(self) -> None:

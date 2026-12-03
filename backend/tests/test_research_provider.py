@@ -594,6 +594,17 @@ def test_total_cap_holds_against_a_silent_or_dribbling_server(slow_gemini, monke
     assert elapsed < CAP_SECONDS + 0.5, f"cap of {CAP_SECONDS} s exceeded: {elapsed:.2f} s"
 
 
+def test_watchdog_without_socket_warns_without_content(caplog) -> None:
+    from app.research.provider import Watchdog
+
+    with caplog.at_level("WARNING", logger="app.research.provider"):
+        watchdog = Watchdog(0.0)
+        watchdog.timer.join(2)
+    assert watchdog.fired
+    [record] = [r for r in caplog.records if r.name == "app.research.provider"]
+    assert "socket" in record.getMessage()
+
+
 def test_web_search_is_opt_in_by_environment(monkeypatch) -> None:
     monkeypatch.setenv("AI_ENABLED", "true")
     monkeypatch.setenv("GEMINI_API_KEY", "dummy")
