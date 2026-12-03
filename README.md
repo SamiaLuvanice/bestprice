@@ -24,7 +24,7 @@ referências visuais e limites.
 
 Para usar a IA, a pessoa operadora precisa configurar `AI_ENABLED=true` e
 `GEMINI_API_KEY` somente no ambiente do backend; o modelo fixado no código é
-`gemini-2.5-flash-lite` (spec 0047). O padrão de `.env.example` é desativado/chave vazia.
+`gemini-3.5-flash-lite` (issue #393). A busca na web não tem plano gratuito nesse modelo. O padrão de `.env.example` é desativado/chave vazia.
 A pesquisa de preços na web no chat (grounding Google Search) exige também
 `AI_WEB_SEARCH_ENABLED=true`, desligada por padrão; a análise de comparação nunca pesquisa.
 O plano prevê configuração própria em cota gratuita e sem faturamento; o aplicativo

@@ -110,7 +110,7 @@ def test_capabilities_are_authenticated_and_disabled_without_configuration(monke
     assert response.json() == {
         "enabled": False,
         "provider": "google",
-        "model": "gemini-2.5-flash-lite",
+        "model": "gemini-3.5-flash-lite",
         "retention_days": 90,
         "max_message_chars": 2000,
         "user_daily_limit": 20,

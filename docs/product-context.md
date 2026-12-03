@@ -26,7 +26,8 @@ Salvar e editar comparação independe da IA; analisar ou conversar exige config
 fixa cota gratuita, sem fallback pago e com limites locais; não comprova a
 configuração de cobrança da conta operadora. A 0034 escolheu `gemini-3.5-flash-lite`;
 a spec 0047 trocou o modelo de todo o Assistente (chat e comparação) para
-`gemini-2.5-flash-lite`, descrito abaixo. Não há scraping, leitura automática de
+`gemini-2.5-flash-lite`, descrito abaixo. Em 03/12/2026 o Google restringiu os modelos 2.5 a quem já
+os usava, e o Assistente voltou a `gemini-3.5-flash-lite` (issue #393). Não há scraping, leitura automática de
 páginas, comparação automática de lojas ou nova fonte de marketplace.
 
 ### Pesquisa de preços na web no chat — spec 0047
@@ -43,7 +44,10 @@ comparação continua sem busca.
 
 A escolha de `gemini-2.5-flash-lite` segue a documentação oficial consultada em
 04/11/2026: o grounding não tem free tier no `gemini-3.5-flash-lite`, enquanto o
-2.5 Flash-Lite oferece cota gratuita compartilhada com o Flash. A busca só funciona
+2.5 Flash-Lite oferece cota gratuita compartilhada com o Flash. Desde a issue #393 o modelo é
+`gemini-3.5-flash-lite`, cuja busca não tem free tier (há 5.000 buscas gratuitas por mês só
+no plano pago): no plano gratuito, mantenha a busca desligada; se ligada, o fallback sem busca
+responde e avisa. A busca só funciona
 com `AI_ENABLED=true`, chave configurada e `AI_WEB_SEARCH_ENABLED=true` explícito;
 sem cota ou com falha da busca, o chat tenta uma vez sem busca e avisa que a
 pesquisa na web está indisponível, sem fallback pago. Com a busca ativa, o aviso

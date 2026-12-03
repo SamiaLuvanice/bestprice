@@ -312,7 +312,10 @@ def parse_response(response: httpx.Response) -> Generation:
         if candidate["finishReason"] != "STOP":
             raise ValueError("Incomplete response")
         parts = candidate["content"]["parts"]
-        value = "\n".join(part["text"] for part in parts if not part.get("thought", False)).strip()
+        # Gemini 3.x may add signature-only parts without text (issue #393), as the stream reader allows.
+        value = "\n".join(
+            part["text"] for part in parts if "text" in part and not part.get("thought", False)
+        ).strip()
         if not value or len(value) > MAX_RESPONSE_CHARS:
             raise ValueError("Invalid text size")
         return Generation(value, extract_grounding(candidate))
