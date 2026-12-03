@@ -2,7 +2,7 @@
 
 ## 0068 — Respostas do assistente em stream
 
-**03/12/2026 — implementação entregue; aguarda PR e revisão. Spec continua `pronta`.**
+**03/12/2026 — spec `implementada`: PR [#391](https://github.com/SamiaLuvanice/bestprice/pull/391) integrada em `develop` (`a9adb59`), promovida a `stage` pelas PRs [#392](https://github.com/SamiaLuvanice/bestprice/pull/392) e [#397](https://github.com/SamiaLuvanice/bestprice/pull/397) (esta com a troca para `gemini-3.5-flash-lite`, issue #393) e validada em stage (AC13b: primeiro trecho em 4,5 s, conclusão em 19,3 s); Issue #350 fechada.**
 [Issue #350](https://github.com/SamiaLuvanice/bestprice/issues/350), branch
 `feature/0068-issue-350-assistente-respostas-stream`. Backend, frontend e Nginx local;
 `POST /api/ai/chat` inalterado. A rota nova `POST /api/ai/chat/stream` responde em
@@ -17,8 +17,8 @@ resposta com busca sai num único `delta` (desvio pelos termos do Google). Nginx
 parcial fora do `aria-live`. Red → Green registrado; ponta a ponta local com Gemini
 simulado, PostgreSQL 17 e Nginx 1.27; `arch-reviewer` em quatro rodadas, sem achados
 abertos. `gates.mjs --scope backend` com PostgreSQL: 728 passed, 4 skipped;
-`--scope frontend`: 976 testes. Pendências: AC13b em stage (Cloudflare Pages, Render e
-busca do Gemini real em stream) e teste com leitor de tela real.
+`--scope frontend`: 976 testes. Pendências: teste com leitor de tela real e busca do Google em stream (sem plano gratuito no
+`gemini-3.5-flash-lite`).
 Ver [verificação](../specs/0068-assistente-respostas-em-stream/verification.md).
 
  e alertas operacionais da API e do worker
