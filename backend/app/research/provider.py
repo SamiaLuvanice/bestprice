@@ -144,8 +144,27 @@ class GeminiProvider:
         tools: list[dict] | None = None, trace: "CallTrace | None" = None,
     ) -> Iterator[Delta | Generation]:
         """One streamed call capped by `deadline` on total duration, not only on silence."""
-        # httpx timeouts apply per phase and per read; the watchdog and the clock check on every
-        # raw piece of bytes cap the total, even when the server goes quiet or trickles bytes.
+        # The watchdog starts before the connection: connect, waiting for headers and reading all
+        # fit in the same cap, even when the server goes quiet or trickles bytes.
+        watchdog = Watchdog(deadline - self.monotonic())
+        try:
+            yield from self.read_stream(contents, instruction, deadline, tools, trace, watchdog)
+        except ApiError:
+            raise
+        except Exception as exc:
+            # A read cut by the watchdog surfaces as a transport or stream error: it is the timeout.
+            if watchdog.fired or self.monotonic() > deadline:
+                raise ApiError(504, *TIMEOUT_ERROR) from exc
+            if isinstance(exc, ValueError):
+                raise ApiError(502, *INVALID_ERROR) from exc
+            raise
+        finally:
+            watchdog.cancel()
+
+    def read_stream(
+        self, contents: list[dict], instruction: str, deadline: float,
+        tools: list[dict] | None, trace: "CallTrace | None", watchdog: "Watchdog",
+    ) -> Iterator[Delta | Generation]:
         timeout = max(0.0, min(CALL_TIMEOUT_SECONDS, deadline - self.monotonic()))
         stream = GeminiStream()
         with (
@@ -153,30 +172,19 @@ class GeminiProvider:
             client.stream(
                 "POST", STREAM_ENDPOINT, params={"alt": "sse"},
                 headers={"x-goog-api-key": self.settings.api_key}, json=request_body(contents, instruction, tools),
+                extensions={"trace": watchdog.trace},
             ) as response,
         ):
+            watchdog.response = response
             if trace is not None:
                 trace.status = str(response.status_code)
             raise_for_status(response.status_code)
-            watchdog = Watchdog(response, deadline - self.monotonic())
-            try:
-                for payload in sse_data(response.iter_bytes(), lambda: self.ensure_before(deadline)):
-                    text = stream.feed(payload)
-                    if text:
-                        yield Delta(text)
-                self.ensure_before(deadline)
-                result = stream.result()
-            except ApiError:
-                raise
-            except Exception as exc:
-                # A read cut by the watchdog surfaces as a transport or stream error: it is the timeout.
-                if watchdog.fired or self.monotonic() > deadline:
-                    raise ApiError(504, *TIMEOUT_ERROR) from exc
-                if isinstance(exc, ValueError):
-                    raise ApiError(502, *INVALID_ERROR) from exc
-                raise
-            finally:
-                watchdog.cancel()
+            for payload in sse_data(response.iter_bytes(), lambda: self.ensure_before(deadline)):
+                text = stream.feed(payload)
+                if text:
+                    yield Delta(text)
+            self.ensure_before(deadline)
+            result = stream.result()
         yield result
 
     def ensure_before(self, deadline: float) -> None:
@@ -203,25 +211,46 @@ class GeminiProvider:
 
 
 class Watchdog:
-    """Cuts the provider response at the deadline, so a blocked read cannot outlive the cap."""
+    """Cuts the provider connection at the deadline, so a blocked read cannot outlive the cap.
 
-    def __init__(self, response: httpx.Response, seconds: float):
-        self.response = response
+    The socket comes from httpcore's `trace` extension as soon as it connects (and again after
+    TLS, which wraps it), so it can be cut while still waiting for the response headers.
+    """
+
+    CONNECTED = ("connection.connect_tcp.complete", "connection.start_tls.complete")
+
+    def __init__(self, seconds: float):
         self.fired = False
+        self.network_stream = None
+        self.response: httpx.Response | None = None
+        self.lock = threading.Lock()
         self.timer = threading.Timer(max(0.0, seconds), self.fire)
         self.timer.daemon = True
         self.timer.start()
 
+    def trace(self, name: str, info: dict) -> None:
+        if name in self.CONNECTED:
+            with self.lock:
+                self.network_stream = info.get("return_value")
+                late = self.fired
+            if late:  # Connected only after the deadline: cut it right away.
+                self.cut()
+
     def fire(self) -> None:
-        self.fired = True
+        with self.lock:
+            self.fired = True
+        self.cut()
+
+    def cut(self) -> None:
         # A read blocked in another thread only wakes up when the socket itself goes away:
         # shutdown is enough on Linux, Windows also needs the close. Closing the response alone
         # does not wake it (and is all a test transport offers).
-        stream = self.response.extensions.get("network_stream")
+        stream = self.network_stream
         sock = stream.get_extra_info("socket") if stream is not None else None
         if sock is None:
-            with suppress(Exception):
-                self.response.close()
+            if self.response is not None:
+                with suppress(Exception):
+                    self.response.close()
             return
         with suppress(OSError):
             socket.socket.shutdown(sock, socket.SHUT_RDWR)

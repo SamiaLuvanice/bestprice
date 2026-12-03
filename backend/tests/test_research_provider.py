@@ -524,6 +524,9 @@ class SlowGemini(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self.rfile.read(int(self.headers["Content-Length"]))
+        if self.mode == "slow_headers":
+            self.dribble_headers()
+            return
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Transfer-Encoding", "chunked")
@@ -540,6 +543,18 @@ class SlowGemini(BaseHTTPRequestHandler):
                     time.sleep(0.1)
         except OSError:
             pass  # The client gave up, as expected.
+
+    def dribble_headers(self) -> None:
+        # Status line, then one header byte every 0.1 s: each read is quick, the headers never end.
+        try:
+            self.wfile.write(b"HTTP/1.1 200 OK\r\nX-Slow: ")
+            self.wfile.flush()
+            for _ in range(60):
+                time.sleep(0.1)
+                self.wfile.write(b"a")
+                self.wfile.flush()
+        except OSError:
+            pass
 
     def write_chunk(self, data: bytes) -> None:
         self.wfile.write(b"%x\r\n" % len(data) + data + b"\r\n")
@@ -565,7 +580,7 @@ def slow_gemini(monkeypatch):
         server.server_close()
 
 
-@pytest.mark.parametrize("mode", ["silence", "dribble"])
+@pytest.mark.parametrize("mode", ["silence", "dribble", "slow_headers"])
 def test_total_cap_holds_against_a_silent_or_dribbling_server(slow_gemini, monkeypatch, mode) -> None:
     monkeypatch.setattr(slow_gemini, "mode", mode)
     provider = GeminiProvider(AISettings(True, "dummy"))
