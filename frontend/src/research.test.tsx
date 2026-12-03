@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { App } from './App'
-import { apiError, fakeApi, reply } from './test/fakeApi'
+import { apiError, fakeApi, reply, sseReply } from './test/fakeApi'
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
@@ -38,7 +38,7 @@ it('abre dashboard A e transporta o rascunho sem incluir a mensagem na URL', asy
   expect(await screen.findByLabelText('Sua mensagem')).toHaveValue('Notebook para estudar')
   expect(window.location.pathname).toBe('/app/assistant')
   expect(window.location.search).toBe('')
-  expect(fetch.mock.calls.some(([url]) => url === '/api/ai/chat')).toBe(false)
+  expect(fetch.mock.calls.some(([url]) => url === '/api/ai/chat/stream')).toBe(false)
 })
 
 it('mantém landing pública para uma pessoa autenticada', async () => {
@@ -61,10 +61,10 @@ it('conserva rascunho ao falhar e não executa HTML retornado pela IA', async ()
   let attempts = 0
   researchApi((url) => {
     if (url === '/api/ai/conversations/conversation-1') return reply(200, { id: 'conversation-1', title: 'Preciso de um notebook', created_at: '2026-10-26T00:00:00Z', updated_at: '2026-10-26T00:00:01Z', expires_at: '2027-01-24T00:00:00Z', messages: [{ id: 'u1', role: 'user', content: 'Preciso de um notebook', created_at: '2026-10-26T00:00:00Z' }, { id: 'a1', role: 'assistant', content: '<img src=x onerror=alert(1)>', created_at: '2026-10-26T00:00:01Z' }] })
-    if (url !== '/api/ai/chat') return undefined
+    if (url !== '/api/ai/chat/stream') return undefined
     attempts += 1
     if (attempts === 1) return reply(503, apiError('ai_unavailable', 'IA indisponível.'))
-    return reply(200, { conversation_id: 'conversation-1', request_id: 'request-1', expires_at: '2027-01-24T00:00:00Z', user_message: { id: 'u1', role: 'user', content: 'Preciso de um notebook', created_at: '2026-10-26T00:00:00Z' }, assistant_message: { id: 'a1', role: 'assistant', content: '<img src=x onerror=alert(1)>', created_at: '2026-10-26T00:00:01Z' } })
+    return sseReply(['done', { conversation_id: 'conversation-1', request_id: 'request-1', expires_at: '2027-01-24T00:00:00Z', user_message: { id: 'u1', role: 'user', content: 'Preciso de um notebook', created_at: '2026-10-26T00:00:00Z' }, assistant_message: { id: 'a1', role: 'assistant', content: '<img src=x onerror=alert(1)>', created_at: '2026-10-26T00:00:01Z' } }])
   })
   visit('/app/assistant')
   await screen.findByLabelText('Sua mensagem')
@@ -139,11 +139,11 @@ it('reutiliza request_id após 409 pendente e limpa rascunho em nova conversa', 
   const conversation = { ...summary, id: 'conversation-1', messages: [] }
   const fetch = researchApi((url, init) => {
     if (url === '/api/ai/conversations/conversation-1') return reply(200, conversation)
-    if (url !== '/api/ai/chat') return undefined
+    if (url !== '/api/ai/chat/stream') return undefined
     attempts += 1
     if (attempts === 1) return reply(409, apiError('request_in_progress', 'Envio em andamento.'))
     const body = JSON.parse(String(init?.body))
-    return reply(200, { conversation_id: 'conversation-1', request_id: body.request_id, expires_at: summary.expires_at, user_message: { id: 'u1', role: 'user', content: body.message, created_at: summary.created_at }, assistant_message: { id: 'a1', role: 'assistant', content: 'Qual será o uso?', created_at: summary.created_at } })
+    return sseReply(['done', { conversation_id: 'conversation-1', request_id: body.request_id, expires_at: summary.expires_at, user_message: { id: 'u1', role: 'user', content: body.message, created_at: summary.created_at }, assistant_message: { id: 'a1', role: 'assistant', content: 'Qual será o uso?', created_at: summary.created_at } }])
   })
   visit('/app/assistant/conversation-1')
   await waitFor(() => expect(screen.getByRole('button', { name: 'Enviar mensagem' })).not.toBeDisabled())
@@ -152,7 +152,7 @@ it('reutiliza request_id após 409 pendente e limpa rascunho em nova conversa', 
   expect(await screen.findByRole('alert')).toHaveTextContent('Envio em andamento.')
   fireEvent.click(screen.getByRole('button', { name: 'Enviar mensagem' }))
   expect(await screen.findByText('Qual será o uso?')).toBeInTheDocument()
-  const bodies = fetch.mock.calls.filter(([url]) => url === '/api/ai/chat').map(([, init]) => JSON.parse(String(init?.body)))
+  const bodies = fetch.mock.calls.filter(([url]) => url === '/api/ai/chat/stream').map(([, init]) => JSON.parse(String(init?.body)))
   expect(bodies).toHaveLength(2)
   expect(bodies[1].request_id).toBe(bodies[0].request_id)
   expect(screen.getAllByText('Notebook', { exact: true })).toHaveLength(1)

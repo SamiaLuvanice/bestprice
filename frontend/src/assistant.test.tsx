@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { App } from './App'
-import { apiError, fakeApi, reply } from './test/fakeApi'
+import { apiError, fakeApi, reply, sseReply } from './test/fakeApi'
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const capabilities = { enabled: true, provider: 'google', model: 'gemini-2.5-flash-lite', retention_days: 90, max_message_chars: 2000, user_daily_limit: 20 }
@@ -54,7 +54,7 @@ it.each(['/app/assistant', '/app/assistant/c1'])('recentes começam recolhidos e
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
   expect(input).toHaveValue('Meu rascunho')
   expect(window.location.pathname).toBe(path)
-  expect(fetch.mock.calls.some(([url]) => url === '/api/ai/chat')).toBe(false)
+  expect(fetch.mock.calls.some(([url]) => url === '/api/ai/chat/stream')).toBe(false)
 })
 
 it('mostra pergunta e exemplo únicos com transparência junto ao envio e descrição curta', async () => {
@@ -108,7 +108,7 @@ it('falha da lista preserva a escrita e permite tentar novamente sem enviar', as
   expect(await screen.findByRole('link', { name: /Notebook real/ })).toBeInTheDocument()
   expect(screen.getByLabelText('Sua mensagem')).toHaveValue('Rascunho preservado')
   expect(screen.getByRole('button', { name: 'Enviar mensagem' })).toBeEnabled()
-  expect(fetch.mock.calls.some(([url]) => url === '/api/ai/chat')).toBe(false)
+  expect(fetch.mock.calls.some(([url]) => url === '/api/ai/chat/stream')).toBe(false)
 })
 
 it('distingue carregamento e vazio sem inventar conversas', async () => {
@@ -145,7 +145,7 @@ it('nova conversa limpa o rascunho sem enviar', async () => {
   await screen.findByLabelText('Sua mensagem')
   fireEvent.change(screen.getByLabelText('Sua mensagem'), { target: { value: 'Um notebook para estudar' } })
   expect(screen.getByLabelText('Sua mensagem')).toHaveValue('Um notebook para estudar')
-  expect(fetch.mock.calls.some(([url]) => url === '/api/ai/chat')).toBe(false)
+  expect(fetch.mock.calls.some(([url]) => url === '/api/ai/chat/stream')).toBe(false)
   await openRecent()
   await user.click(screen.getByRole('link', { name: 'Nova conversa' }))
   expect(await screen.findByLabelText('Sua mensagem')).toHaveValue('')
@@ -156,9 +156,9 @@ it('atualiza a ordem após envio em conversa existente sem duplicar entradas', a
   setup((url) => {
     if (url.startsWith('/api/research?')) return reply(200, { items: (sent ? ['c1', 'c2'] : ['c2', 'c1']).map((id) => conversation(id)), next_offset: null })
     if (url === '/api/ai/conversations/c1') return reply(200, { ...conversation('c1'), messages: [] })
-    if (url === '/api/ai/chat') {
+    if (url === '/api/ai/chat/stream') {
       sent = true
-      return reply(200, { conversation_id: 'c1', request_id: 'r1', expires_at: conversation('c1').expires_at, user_message: { id: 'u1', role: 'user', content: 'Quero estudar', created_at: conversation('c1').created_at }, assistant_message: { id: 'a1', role: 'assistant', content: 'Qual seu orçamento?', created_at: conversation('c1').created_at } })
+      return sseReply(['done', { conversation_id: 'c1', request_id: 'r1', expires_at: conversation('c1').expires_at, user_message: { id: 'u1', role: 'user', content: 'Quero estudar', created_at: conversation('c1').created_at }, assistant_message: { id: 'a1', role: 'assistant', content: 'Qual seu orçamento?', created_at: conversation('c1').created_at } }])
     }
     return undefined
   }, '/app/assistant/c1')
@@ -173,7 +173,7 @@ it('atualiza a ordem após envio em conversa existente sem duplicar entradas', a
 })
 
 it('valida mensagem vazia e conserva o texto quando o envio falha', async () => {
-  setup((url) => url === '/api/ai/chat' ? reply(429, apiError('ai_daily_limit', 'Limite diário atingido.')) : undefined)
+  setup((url) => url === '/api/ai/chat/stream' ? reply(429, apiError('ai_daily_limit', 'Limite diário atingido.')) : undefined)
   await waitFor(() => expect(screen.getByRole('button', { name: 'Enviar mensagem' })).toBeEnabled())
   fireEvent.change(screen.getByLabelText('Sua mensagem'), { target: { value: '   ' } })
   fireEvent.click(screen.getByRole('button', { name: 'Enviar mensagem' }))
@@ -189,9 +189,9 @@ it('inclui a primeira conversa na lista após envio e mudança de URL', async ()
   setup((url) => {
     if (url.startsWith('/api/research?')) return reply(200, { items: sent ? [conversation('c1', 'Minha primeira conversa')] : [], next_offset: null })
     if (url === '/api/ai/conversations/c1') return reply(200, { ...conversation('c1', 'Minha primeira conversa'), messages: [{ id: 'a1', role: 'assistant', content: 'Qual será o uso?', created_at: conversation('c1').created_at }] })
-    if (url === '/api/ai/chat') {
+    if (url === '/api/ai/chat/stream') {
       sent = true
-      return reply(200, { conversation_id: 'c1', request_id: 'r1', expires_at: conversation('c1').expires_at, user_message: { id: 'u1', role: 'user', content: 'Notebook', created_at: conversation('c1').created_at }, assistant_message: { id: 'a1', role: 'assistant', content: 'Qual será o uso?', created_at: conversation('c1').created_at } })
+      return sseReply(['done', { conversation_id: 'c1', request_id: 'r1', expires_at: conversation('c1').expires_at, user_message: { id: 'u1', role: 'user', content: 'Notebook', created_at: conversation('c1').created_at }, assistant_message: { id: 'a1', role: 'assistant', content: 'Qual será o uso?', created_at: conversation('c1').created_at } }])
     }
     return undefined
   })
