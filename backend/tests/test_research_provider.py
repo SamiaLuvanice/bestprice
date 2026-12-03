@@ -164,8 +164,9 @@ def collect(provider, history=None):
     return events
 
 
-def test_assistant_uses_free_tier_grounding_model() -> None:
-    assert MODEL == "gemini-2.5-flash-lite"
+def test_assistant_uses_model_available_to_new_projects() -> None:
+    # 2.5 models are limited to prior users; new keys get 404 (issue #393).
+    assert MODEL == "gemini-3.5-flash-lite"
 
 
 # --- B2: Gemini stream reading -------------------------------------------------------------
