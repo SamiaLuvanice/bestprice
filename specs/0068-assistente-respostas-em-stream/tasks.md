@@ -42,5 +42,5 @@
 - [x] I1 — Ponta a ponta local com provedor simulado: `curl -N`, cabeçalhos e navegador.
 - [x] R1 — Revisão independente (arch-reviewer) e QA de aceite.
 - [x] D1 — verification.md, docs/PROGRESS.md e doc-sync-onboarding por último.
-- [ ] P1 — PR para develop com Closes #350.
-- [ ] AC13b — Stage depois da release (pendência pós-merge).
+- [x] P1 — PR para develop com Closes #350.
+- [x] AC13b — Stage depois da release: validado em 03/12/2026 (ver verification.md).
