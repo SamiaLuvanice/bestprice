@@ -1,6 +1,27 @@
 # Progresso das specs
 
-## 0067 — Prontidão e alertas operacionais da API e do worker
+## 0068 — Respostas do assistente em stream
+
+**03/12/2026 — implementação entregue; aguarda PR e revisão. Spec continua `pronta`.**
+[Issue #350](https://github.com/SamiaLuvanice/bestprice/issues/350), branch
+`feature/0068-issue-350-assistente-respostas-stream`. Backend, frontend e Nginx local;
+`POST /api/ai/chat` inalterado. A rota nova `POST /api/ai/chat/stream` responde em
+Server-Sent Events (`delta`, `reset`, `done`, `error`) a partir do
+`streamGenerateContent` do Gemini; erros antes do stream mantêm o contrato JSON e a
+repetição de tentativa concluída devolve um único `done`. Tetos: 25 s por chamada medidos
+durante toda a leitura, 50 s com busca (recomeço exige 5 s), 90 s no `drain`; até 8 streams
+simultâneos. Uma thread produtora com sessão própria gera e salva mesmo com a conexão
+perdida; a autenticação da rota usa sessão de escopo `function`. Com a busca ligada, a
+resposta com busca sai num único `delta` (desvio pelos termos do Google). Nginx ganhou
+`location` sem buffering e sem gzip. No frontend, `chatStream`, parser SSE próprio e
+parcial fora do `aria-live`. Red → Green registrado; ponta a ponta local com Gemini
+simulado, PostgreSQL 17 e Nginx 1.27; `arch-reviewer` em quatro rodadas, sem achados
+abertos. `gates.mjs --scope backend` com PostgreSQL: 728 passed, 4 skipped;
+`--scope frontend`: 976 testes. Pendências: AC13b em stage (Cloudflare Pages, Render e
+busca do Gemini real em stream) e teste com leitor de tela real.
+Ver [verificação](../specs/0068-assistente-respostas-em-stream/verification.md).
+
+ e alertas operacionais da API e do worker
 
 **03/12/2026 — spec `implementada`: PR [#381](https://github.com/SamiaLuvanice/bestprice/pull/381) integrada em `develop` (`733ebf7`), promovida a `stage` pela PR [#382](https://github.com/SamiaLuvanice/bestprice/pull/382) (`7749923`) e validada em stage; Issue #130 fechada.**
 [Issue #130](https://github.com/SamiaLuvanice/bestprice/issues/130), branch

@@ -139,6 +139,16 @@ doc-sync): `nginx -t` em `nginx:1.27-alpine` válido; com um backend falso que d
 45 s, a configuração anterior devolveu 504 aos 35 s e a nova devolveu 200 aos 45 s.
 O proxy do Cloudflare Pages de stage não foi verificado.
 O restante de `/api/` mantém 5 s de leitura; conexão usa 2 s e envio 5 s em ambos.
+
+Desde a spec 0068, `location = /api/ai/chat/stream` (correspondência exata, que vence a
+regex de chat/analyze) repassa as respostas em Server-Sent Events com `proxy_buffering off`,
+`proxy_cache off`, `gzip off`, HTTP/1.1 sem `Connection` e `proxy_read_timeout 60s` como
+limite de silêncio (a API envia `: ping` a cada 15 s e termina dentro de 50 s). A QA local
+com `nginx:1.27` e o arquivo do commit mostrou, por `curl -N`, trechos a ~1,5 s e sem
+`Content-Encoding`. A Pages Function (`frontend/functions/api/[[path]].ts`), sem alteração,
+já repassa `upstream.body` sem buffering nem compressão no código; o comportamento da borda
+Cloudflare e do Render só é comprovável em stage e segue pendente (AC13b da
+[verificação 0068](../../specs/0068-assistente-respostas-em-stream/verification.md)).
 O proxy de desenvolvimento Vite aceita `API_PROXY_TARGET`, com padrão
 `http://localhost:8000`, para uma API isolada da worktree. Essa variável não
 configura a Pages Function nem representa verificação do proxy Stage.

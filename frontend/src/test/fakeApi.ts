@@ -132,3 +132,25 @@ export function fakeApi(route: Route = () => undefined, dashboard: unknown = emp
 export function callsTo(mockFetch: ReturnType<typeof fakeApi>, url: string, method = 'GET') {
   return mockFetch.mock.calls.filter(([calledUrl, init]) => calledUrl === url && (init?.method ?? 'GET') === method)
 }
+
+const sseHeaders = { 'Content-Type': 'text/event-stream; charset=utf-8' }
+const sseBlock = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
+
+/** 0068: resposta completa de `POST /api/ai/chat/stream` com os eventos informados, em ordem. */
+export function sseReply(...events: [event: string, data: unknown][]) {
+  return new Response(events.map(([event, data]) => sseBlock(event, data)).join(''), { status: 200, headers: sseHeaders })
+}
+
+/** 0068: stream aberto controlado pelo teste, para observar a tela entre um evento e outro. */
+export function sseStream() {
+  const encoder = new TextEncoder()
+  let controller!: ReadableStreamDefaultController<Uint8Array>
+  let closed = false
+  const body = new ReadableStream<Uint8Array>({ start(value) { controller = value }, cancel() { closed = true } })
+  return {
+    response: new Response(body, { status: 200, headers: sseHeaders }),
+    send(event: string, data: unknown) { if (!closed) controller.enqueue(encoder.encode(sseBlock(event, data))) },
+    close() { if (!closed) { closed = true; controller.close() } },
+    get cancelled() { return closed },
+  }
+}
