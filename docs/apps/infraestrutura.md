@@ -393,8 +393,8 @@ Compose e o alerta:
 
 | Workflow | Agenda (UTC) | O que faz |
 |---|---|---|
-| `stage-monitoring-worker.yml` | `:05` e `:35` | `python -m app.monitoring.worker --once` contra o banco Stage; grava o heartbeat em `worker_heartbeats` |
-| `stage-operational-alerts.yml` | `:20` e `:50` | Sonda o health público (até 4 tentativas de 60 s, porque o Render pode estar acordando), roda a checagem de prontidão e abre, comenta ou fecha a Issue com rótulo `ops-alert` |
+| `stage-monitoring-worker.yml` | `:17` e `:47` | `python -m app.monitoring.worker --once` contra o banco Stage; grava o heartbeat em `worker_heartbeats` |
+| `stage-operational-alerts.yml` | `:02` e `:32` | Sonda o health público (até 4 tentativas de 60 s, porque o Render pode estar acordando), roda a checagem de prontidão e abre, comenta ou fecha a Issue com rótulo `ops-alert` |
 
 Até a promoção desta spec para `stage`, o código implantado não tem `--once` nem a checagem: os
 dois workflows detectam isso, deixam um aviso (`::notice`) e terminam sem falhar e sem abrir Issue.
@@ -436,6 +436,10 @@ IDs MLB consultados, tipos de exceção e códigos de erro, nunca tokens, URL do
 corpo da Issue traz só nomes de sinais, contagens e versões de migration. Se o banco cair no meio
 da checagem, o relatório pode mostrar `database: ok` e os demais sinais com
 `error: OperationalError`: trate como `database`.
+
+Os minutos ficam fora do início da hora porque o agendador concentra carga ali. Na primeira
+versão (`:05/:35` e `:20/:50`), nenhuma execução agendada foi criada em quase 1h30 depois da
+integração (Issue #389).
 
 Limitações conhecidas do agendador do GitHub: execuções `schedule` podem atrasar ou ser puladas
 em horários de pico (por isso o limite de 90 min para o worker), e workflows agendados são

@@ -10,8 +10,8 @@
 e ganhou o ciclo único `python -m app.monitoring.worker --once`. A checagem
 `python -m app.operations.readiness` imprime JSON sem segredos com os sinais `database`,
 `migrations`, `worker`, `check_delay` (`paused` enquanto aguarda a integração) e `integration`,
-com limiares `OPS_*` validados (saída 0/1/2). Em stage, `stage-monitoring-worker.yml` (`:05`/`:35`)
-roda o ciclo único e `stage-operational-alerts.yml` (`:20`/`:50`) sonda o health público, roda a
+com limiares `OPS_*` validados (saída 0/1/2). Em stage, `stage-monitoring-worker.yml` (`:17`/`:47`; antes `:05`/`:35`)
+roda o ciclo único e `stage-operational-alerts.yml` (`:02`/`:32`; antes `:20`/`:50`) sonda o health público, roda a
 checagem e abre, comenta ou fecha a Issue `ops-alert`; runbook em
 [infraestrutura](apps/infraestrutura.md#prontidão-e-alertas-operacionais--spec-0067). Red → Green
 registrado; demonstração controlada em PostgreSQL 17 local (saudável, falhas e recuperação de
