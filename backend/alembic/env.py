@@ -5,6 +5,7 @@ from sqlalchemy import create_engine, pool
 from alembic import context
 from app.auth import models as auth_models  # noqa: F401
 from app.db import Base, database_url
+from app.monitoring import models as monitoring_models  # noqa: F401
 from app.products import models  # noqa: F401
 from app.research import models as research_models  # noqa: F401
 
