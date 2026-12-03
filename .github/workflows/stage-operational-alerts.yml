@@ -46,7 +46,7 @@ jobs:
           HEALTH_URL: ${{ vars.STAGE_API_HEALTH_URL || 'https://bestprice-stage-api.onrender.com/api/health' }}
         run: |
           code=''
-          for attempt in 1 2 3 4; do
+          for _ in 1 2 3 4; do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$HEALTH_URL" || true)
             [ "$code" = "200" ] && break
             sleep 20
