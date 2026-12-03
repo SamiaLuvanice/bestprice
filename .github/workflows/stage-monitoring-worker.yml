@@ -3,7 +3,8 @@ name: Stage monitoring worker
 # cada 30 minutos contra o banco Stage, com o código da branch stage (o que está implantado).
 on:
   schedule:
-    - cron: '5,35 * * * *'
+    # Fora do início da hora: o agendador do GitHub atrasa ou descarta execuções nos picos.
+    - cron: '17,47 * * * *'
   workflow_dispatch:
 permissions:
   contents: read

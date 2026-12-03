@@ -22,7 +22,7 @@ def test_workflow_is_scheduled_pausable_and_never_overlaps(workflow: str) -> Non
 
 
 def test_worker_runs_one_cycle_of_the_deployed_stage_code_with_integration_off_by_default() -> None:
-    assert "cron: '5,35 * * * *'" in WORKER
+    assert "cron: '17,47 * * * *'" in WORKER
     assert "ref: stage" in WORKER
     assert "python -m app.monitoring.worker --once" in WORKER
     assert "vars.STAGE_MERCADOLIVRE_THIRD_PARTY_VALIDATED || 'false'" in WORKER
@@ -30,7 +30,7 @@ def test_worker_runs_one_cycle_of_the_deployed_stage_code_with_integration_off_b
 
 
 def test_alerts_probe_public_health_and_readiness_of_stage_code_then_sync_the_issue() -> None:
-    assert "cron: '20,50 * * * *'" in ALERTS
+    assert "cron: '2,32 * * * *'" in ALERTS
     assert "issues: write" in ALERTS
     assert "path: stage-code" in ALERTS and "working-directory: stage-code/backend" in ALERTS
     assert "/api/health" in ALERTS

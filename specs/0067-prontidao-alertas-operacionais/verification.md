@@ -121,4 +121,10 @@ de `ops-alert.test.cjs` e pela demonstração local.
 
 ## Pendências explícitas
 
+- **Execução agendada (cron):** entre 14:38 UTC (workflows registrados) e 16:08 UTC de
+  03/12/2026, nenhuma execução com evento `schedule` foi criada para `stage-monitoring-worker.yml`
+  (`5,35 * * * *`) nem para `stage-operational-alerts.yml` (`20,50 * * * *`); só os disparos
+  manuais acima rodaram. A causa não está comprovada. A Issue #389 move o cron para `17,47` e
+  `2,32`; a execução agendada ainda precisa ser observada.
+
 - O ciclo real do worker com a API oficial continua pendente desde a spec 0013 (flag desligado).
