@@ -13,6 +13,7 @@ As migrations em `backend/alembic/versions/` criam o esquema SQLAlchemy definido
 | `signup_attempts` | Tentativas do cadastro self-service (spec 0048): `source_hash` `CHAR(64)` com o HMAC-SHA256 da origem, nunca o IP, e `attempted_at` `timestamptz`; sem relação com `users` |
 | `login_failures` | Falhas de login e reservas em verificação (spec 0057): `source_hash` `CHAR(64)`, `account_hash` `CHAR(64)` nulo (HMAC do e-mail normalizado; nulo para corpo malformado ou depois de um sucesso da combinação) e `failed_at` `timestamptz`; nunca e-mail nem IP; sem relação com `users` |
 | `operator_credentials` | Registro único (`id = 1`) da conta operadora: tokens cifrados, expiração, bloqueio de refresh e prazo para nova tentativa após 429 |
+| `worker_heartbeats` | Último ciclo de cada worker (spec 0067): `name` como chave (hoje só `monitoring`), `cycle_started_at` e `cycle_finished_at` `timestamptz`, `status` (`ok`, `waiting_integration` ou `failed`) e `listings_checked`; uma linha sobrescrita a cada ciclo, sem relação com outras tabelas |
 | `products` | Publicação MLB compartilhada, `external_id` único, estado da consulta, preços e próximo horário de verificação |
 | `tracked_products` | Vínculo usuário–publicação; combinação `user_id, product_id` única |
 | `price_history` | Preços observados por publicação, moeda, contexto e instante |
@@ -109,6 +110,18 @@ atual isso foi aceito no plano da spec. O downgrade remove o índice. A migratio
 (upgrade, downgrade e novo upgrade) em PostgreSQL 18 descartável; a revisão não foi aplicada
 em Stage. Ver [backend](apps/backend.md) e a
 [verificação 0066](../specs/0066-dashboard-leitura-limitada-no-banco/verification.md).
+
+A migration `20261203_worker_heartbeat.py` (revisão `20261203workerheartbeat`, após
+`20261202pricextremes`) cria `worker_heartbeats`, mapeada em `backend/app/monitoring/models.py`
+e registrada em `backend/alembic/env.py`, e habilita RLS nela, sem políticas, como nas demais
+tabelas `public`; o head do código passa a `20261203workerheartbeat`. A tabela guarda só estado
+operacional do worker: a checagem `python -m app.operations.readiness` lê dela a idade e o
+resultado do último ciclo e compara a revisão de `alembic_version` com a head do código. O
+downgrade remove a tabela sem perda de dado de negócio. Os testes de integração em PostgreSQL 17
+descartável cobrem upgrade com RLS ativo, downgrade e o inventário RLS de
+`test_rls_migration_integration.py`; a revisão não foi aplicada em Stage (o Render a aplica ao iniciar, depois da
+promoção). Ver [backend](apps/backend.md) e a
+[verificação 0067](../specs/0067-prontidao-alertas-operacionais/verification.md).
 
 Valores monetários persistem como `NUMERIC(18,2)`; o cliente Mercado Livre já entrega o preço arredondado a centavos (`ROUND_HALF_UP`), então o valor comparado é o mesmo persistido. Instantes usam colunas com fuso; `backend/app/db.py` executa `SET TIME ZONE 'UTC'` em cada nova conexão SQLAlchemy (em autocommit, para sobreviver a rollbacks), e a API serializa os instantes com `Z` independentemente do fuso padrão do servidor. Há índices para próxima consulta, vínculos ativos por usuário, histórico por publicação e instante, histórico por publicação e preço (`ix_price_history_product_price`, spec 0066), eventos por publicação e notificações por usuário. Os detalhes de colunas e constraints estão nos modelos e na migration. Histórico e publicação são compartilhados; vínculo, alerta, sessão e notificação têm escopo individual.
 
