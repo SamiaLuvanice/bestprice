@@ -208,3 +208,19 @@ Resultado: `tests/test_research_stream.py`, `tests/test_research_provider.py` e
 `tests/test_research_http.py` → `130 passed, 1 skipped`.
 `TEST_DATABASE_URL=… node .agents/scripts/gates.mjs --scope backend` → lint verde,
 `727 passed, 4 skipped`, complexidade sem bloco rank C ou pior.
+
+## Quarta revisão — conexão presa pela autenticação
+
+- **Problema:** no FastAPI 0.142, as dependências com `yield` de escopo `request` só são desmontadas
+  depois do último byte do `StreamingResponse`. A sessão usada por `current_user` mantinha uma
+  conexão do pool durante todo o stream.
+- **Correção:** a rota de stream autentica com `stream_user`, cuja sessão é
+  `Depends(get_session, scope="function")` e é fechada logo depois da autenticação. A renovação do
+  cookie é confirmada dentro de `current_user`, antes do fechamento, e o middleware reenvia o cookie.
+- **Red:** com servidor uvicorn real, autenticação real por cookie e o produtor parado esperando o
+  modelo: `engine.pool.checkedout()` → `1` (esperado `0`).
+- **Green:** `0` com o stream aberto; o `done` chega; a resposta traz `Set-Cookie` com a sessão
+  renovada; `expires_at` gravado no banco.
+- **Resultado:** `tests/test_research_stream.py` e `tests/test_research_http.py` → `70 passed,
+  1 skipped`. `TEST_DATABASE_URL=… node .agents/scripts/gates.mjs --scope backend` → lint verde,
+  `728 passed, 4 skipped`, complexidade sem bloco rank C ou pior.
