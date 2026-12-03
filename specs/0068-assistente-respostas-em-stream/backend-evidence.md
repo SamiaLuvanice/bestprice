@@ -32,3 +32,95 @@ em docs.rs descrevem o mesmo formato `data:` e o `finishReason` no último trech
    API recusar, a chamada com busca falha antes do primeiro trecho e o fallback sem busca já cobre o
    caso (`reset` + resposta sem busca, grounding `unavailable`). Pendência: confirmar com chave real
    no Stage (AC13b).
+
+## B2 e B3 — provider em stream, teto de 25 s e orçamento de 50 s
+
+Testes em `backend/tests/test_research_provider.py` (os testes de chat existentes passaram a simular
+o Gemini em SSE; a análise de comparação continua em `:generateContent`).
+
+- **Red:** `uv run pytest -q tests/test_research_provider.py` (só com os tipos `Delta`, `Reset` e
+  `Generation` criados) → `42 failed, 15 passed`. Motivos: 33× `AttributeError: 'GeminiProvider'
+  object has no attribute 'stream_chat'`; 6× `JSONDecodeError` (o `generate_chat` ainda chamava
+  `:generateContent` e lia JSON, mas o provedor simulado responde SSE); 3× `IndexError: pop from
+  empty list` (o caminho antigo do orçamento consultava o relógio de outro jeito).
+- **Green:** o mesmo comando → `57 passed`.
+- Cobertura: trechos partidos em pedaços de 7 bytes (UTF-8 incluído), `thought` ignorado,
+  grounding acumulado entre trechos, validação final igual à atual (STOP, vazio, sem candidato,
+  formato inválido, JSON inválido), limite de 8000 caracteres e de 160 kB durante o stream, 429 e
+  outros status antes do stream, erros de transporte, recomeço com `Reset` para 13 tipos de falha
+  da chamada com busca (incluindo falha depois de trechos e `MAX_TOKENS`), log sem dados privados,
+  teto de 25 s com relógio monotônico simulado (stream que continua depois de 25 s vira
+  `ai_timeout`), chamada com busca que estoura 25 s recomeça com `min(25, restante)` e orçamento
+  sem 5 s restantes vira `ai_timeout`.
+
+## B4 e B5 — rota `POST /api/ai/chat/stream`
+
+Testes em `backend/tests/test_research_stream.py`.
+
+- **Red:** `uv run pytest -q tests/test_research_stream.py` (só a dependência `producer_sessions`
+  criada) → `20 failed, 1 skipped`. Motivo: a rota não existia (`404 Not Found` em todos os casos,
+  `AttributeError: ... has no attribute 'PING_SECONDS'` no teste do ping). O pulado é o teste
+  PostgreSQL sem `TEST_DATABASE_URL`.
+- **Green:** o mesmo comando → `20 passed, 1 skipped`. Com PostgreSQL real (container descartável
+  `postgres:17-alpine`):
+  `TEST_DATABASE_URL=postgresql://bp:***@127.0.0.1:55468/bp_test uv run pytest -q tests/test_research_stream.py tests/test_research_integration.py`
+  → `32 passed` (nenhum pulado).
+- Cobertura: `delta… done` com `done` igual ao `GET` da conversa; cabeçalhos
+  (`text/event-stream; charset=utf-8`, `no-cache, no-transform`, `X-Accel-Buffering: no`, sem
+  `Content-Encoding` mesmo com `Accept-Encoding: gzip`); `reset` repassado e grounding
+  `unavailable` no `done`; `error` do provedor durante o stream sem mensagem salva e tentativa
+  `failed` (repetição devolve o mesmo erro em JSON); `retry_after_seconds` no `error` de cota;
+  conversa excluída durante a geração; falha do banco ao salvar (`research_unavailable`, sem
+  detalhe interno); exceção inesperada (log só com a classe); erros antes do stream em JSON (401,
+  422, 404 inexistente e de outra pessoa, 503 desligado, 429 com `Retry-After`); cada linha da
+  tabela de repetição; repetição entre `/ai/chat` e `/ai/chat/stream` nos dois sentidos; cota sem
+  aumento na repetição.
+- **Servidor uvicorn real em thread** (o `TestClient` acumula o corpo inteiro e não serve para
+  medir entrega parcial):
+  - queda de conexão: o cliente lê o primeiro `delta` e fecha; o produtor estava parado num
+    `threading.Event`; depois de liberado, a tentativa fica `completed` e a conversa tem as duas
+    mensagens; nenhum log `ERROR` (AC05, lado servidor);
+  - AC12: com o produtor parado, cinco `GET /api/ai/capabilities` respondem 200;
+  - o primeiro `delta` chega ao cliente antes do fim da geração, passando pelo middleware
+    `renewed_session_cookie` (confirma o risco do plano);
+  - comentário `: ping` com o intervalo reduzido por monkeypatch.
+- Rota JSON `/api/ai/chat`: `tests/test_research_http.py` e `tests/test_research_integration.py`
+  continuam verdes sem alteração (AC09).
+
+## B6 — Nginx local
+
+`frontend/nginx.conf` ganhou `location = /api/ai/chat/stream` com `proxy_buffering off`,
+`proxy_cache off`, `gzip off`, `proxy_http_version 1.1` e `proxy_read_timeout 60s`.
+
+- `docker run --rm nginx:alpine nginx -t` com o arquivo montado → `syntax is ok`.
+- Fumaça com `nginx:1.27-alpine` (a mesma imagem do `frontend/Dockerfile`) diante de um servidor
+  SSE local que envia três trechos com 1 s de intervalo:
+  `curl -sN -H 'Accept-Encoding: gzip' -X POST http://127.0.0.1:18069/api/ai/chat/stream` mostrou
+  os trechos chegando com cerca de 1 s de intervalo, `Content-Type: text/event-stream`,
+  `Cache-Control: no-cache, no-transform` e nenhum `Content-Encoding`. O ponta a ponta com o backend
+  real fica na tarefa I1.
+
+## B7 — Portões
+
+`TEST_DATABASE_URL=… node .agents/scripts/gates.mjs --scope backend` → `backend:install`,
+`backend:lint` (`All checks passed!`), `backend:test` (`707 passed, 4 skipped`) e
+`backend:complexity` (nenhum bloco novo rank C ou pior; `GeminiStream.feed` foi de CC 11 para rank B
+com a extração de `visible_text`) verdes.
+
+## Desvios e riscos
+
+- **Desvio (termos do Google):** com a busca ligada, a resposta da chamada com busca sai num único
+  `delta` antes do `done`. Só o recomeço sem busca e o modo sem busca são entregues aos poucos.
+- **`Content-Encoding: identity`:** o plano lista o cabeçalho como "sem compressão". A RFC 9110
+  desaconselha `identity` em `Content-Encoding`; o backend não envia o cabeçalho, e o teste
+  confirma a ausência mesmo com `Accept-Encoding: gzip`. Compressão é evitada por `no-transform`,
+  pela ausência de middleware de compressão e pelo `gzip off` no Nginx.
+- **Teto em silêncio:** o teto de 25 s é conferido a cada trecho; o timeout de leitura do httpx é
+  fixado em `min(25, restante)` na abertura e não encolhe durante a leitura. Um servidor que envia
+  um trecho e depois fica em silêncio pode estender a chamada até mais um timeout de leitura antes
+  de virar `ai_timeout`. No pior caso a geração termina em cerca de 75 s, ainda abaixo da janela de
+  90 s, e nada é salvo depois do prazo.
+- **`google_search` em stream no `flash-lite`:** não documentado; se for recusado, o fallback cobre.
+  Confirmar com chave real no Stage (AC13b).
+- O hook do pre-commit guarda e restaura arquivos não preparados (`frontend/src`, do agente
+  frontend) durante os commits do backend; nada foi incluído nos commits do backend.
