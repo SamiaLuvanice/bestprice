@@ -1,6 +1,6 @@
 import logging
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 import httpx
@@ -14,6 +14,7 @@ from app.research.settings import (
     AISettings,
     ai_settings,
 )
+from app.research.streaming import Delta, GeminiStream, Generation, Reset, sse_data
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +43,7 @@ WEB_SEARCH_INSTRUCTION = (
 )
 
 ENDPOINT = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+STREAM_ENDPOINT = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:streamGenerateContent"
 WEB_SEARCH_TOOLS = [{"google_search": {}}]
 UNAVAILABLE_GROUNDING = {"status": "unavailable", "sources": [], "search_suggestions_html": None}
 CALL_TIMEOUT_SECONDS = 25.0
@@ -49,13 +51,16 @@ CALL_TIMEOUT_SECONDS = 25.0
 CHAT_BUDGET_SECONDS = 50.0
 MIN_FALLBACK_SECONDS = 5.0
 TIMEOUT_ERROR = ("ai_timeout", "A resposta demorou demais. Tente novamente.")
+INVALID_ERROR = ("ai_invalid_response", "O assistente retornou uma resposta inválida. Tente novamente.")
+
+StreamEvent = Delta | Reset | Generation
 
 
-@dataclass(frozen=True)
-class Generation:
-    text: str
-    # Grounding without searched_at: the service stamps it with the injected clock.
-    grounding: dict | None
+@dataclass
+class CallTrace:
+    """HTTP status of one provider call, for the fallback log ("-" before any response)."""
+
+    status: str = "-"
 
 
 class GeminiProvider:
@@ -77,30 +82,92 @@ class GeminiProvider:
         return parse_response(self.send(bounded_context(history), SYSTEM_INSTRUCTION)).text
 
     def generate_chat(self, history: list[dict[str, str]]) -> Generation:
+        """JSON route: the same stream as the SSE route, aggregated."""
+        for event in self.stream_chat(history):
+            if isinstance(event, Generation):
+                return event
+        raise ApiError(502, *INVALID_ERROR)  # pragma: no cover - stream_chat always ends with a Generation
+
+    def stream_chat(self, history: list[dict[str, str]]) -> Iterator[StreamEvent]:
+        """Yield Delta/Reset events and finally one Generation; raise ApiError on failure."""
         self.ensure_available()
         contents = bounded_context(history)
         if not self.settings.web_search_enabled:
-            return parse_response(self.send(contents, SYSTEM_INSTRUCTION))
-        deadline = self.monotonic() + CHAT_BUDGET_SECONDS
-        response = None
-        try:
-            timeout = min(CALL_TIMEOUT_SECONDS, CHAT_BUDGET_SECONDS)
-            response = self.post(contents, WEB_SEARCH_INSTRUCTION, WEB_SEARCH_TOOLS, timeout)
-            return parse_response(response)
-        except (httpx.HTTPError, ApiError) as exc:
-            # Any grounded failure (quota, 4xx, 5xx, transport, invalid grounding) falls back once.
-            # Log only status and error class: never bodies, prompts or the key.
-            logger.warning(
-                "Pesquisa na web indisponível; nova tentativa sem busca: status=%s motivo=%s",
-                response.status_code if response is not None else "-",
-                exc.code if isinstance(exc, ApiError) else type(exc).__name__,
-            )
-        remaining = deadline - self.monotonic()
+            yield from self.plain_stream(contents, self.monotonic() + CALL_TIMEOUT_SECONDS)
+            return
+        budget_end = self.monotonic() + CHAT_BUDGET_SECONDS
+        grounded = self.grounded_generation(contents, self.monotonic() + min(CALL_TIMEOUT_SECONDS, CHAT_BUDGET_SECONDS))
+        if grounded is not None:
+            # Google terms: grounded results are only shown with their suggestions, so the
+            # text goes out in one piece right before the final event (spec 0068, B1).
+            yield Delta(grounded.text)
+            yield grounded
+            return
+        yield Reset()
+        remaining = budget_end - self.monotonic()
         if remaining < MIN_FALLBACK_SECONDS:
             raise ApiError(504, *TIMEOUT_ERROR)
         # One free-tier retry without the tool and within the remaining budget; its errors are the existing ones.
-        fallback = parse_response(self.send(contents, SYSTEM_INSTRUCTION, min(CALL_TIMEOUT_SECONDS, remaining)))
-        return Generation(fallback.text, dict(UNAVAILABLE_GROUNDING))
+        for event in self.plain_stream(contents, self.monotonic() + min(CALL_TIMEOUT_SECONDS, remaining)):
+            yield Generation(event.text, dict(UNAVAILABLE_GROUNDING)) if isinstance(event, Generation) else event
+
+    def grounded_generation(self, contents: list[dict], deadline: float) -> Generation | None:
+        """The whole grounded answer, or None after any failure (logged without private data)."""
+        trace = CallTrace()
+        try:
+            for event in self.stream_call(contents, WEB_SEARCH_INSTRUCTION, deadline, WEB_SEARCH_TOOLS, trace):
+                if isinstance(event, Generation):
+                    return event
+        except (httpx.HTTPError, ApiError) as exc:
+            # Any grounded failure (quota, 4xx, 5xx, transport, timeout, invalid grounding) falls back once.
+            # Log only status and error class: never bodies, prompts or the key.
+            logger.warning(
+                "Pesquisa na web indisponível; nova tentativa sem busca: status=%s motivo=%s",
+                trace.status, exc.code if isinstance(exc, ApiError) else type(exc).__name__,
+            )
+        return None
+
+    def plain_stream(self, contents: list[dict], deadline: float) -> Iterator[Delta | Generation]:
+        try:
+            yield from self.stream_call(contents, SYSTEM_INSTRUCTION, deadline)
+        except httpx.TimeoutException as exc:
+            raise ApiError(504, *TIMEOUT_ERROR) from exc
+        except httpx.HTTPError as exc:
+            raise ApiError(503, "ai_unavailable", "Assistente indisponível no momento.") from exc
+
+    def stream_call(
+        self, contents: list[dict], instruction: str, deadline: float,
+        tools: list[dict] | None = None, trace: "CallTrace | None" = None,
+    ) -> Iterator[Delta | Generation]:
+        """One streamed call capped by `deadline` on total duration, not only on silence."""
+        # httpx timeouts apply per phase and per read; the clock check after every chunk caps the total.
+        timeout = max(0.0, min(CALL_TIMEOUT_SECONDS, deadline - self.monotonic()))
+        stream = GeminiStream()
+        with (
+            httpx.Client(timeout=timeout, follow_redirects=False, transport=self.transport) as client,
+            client.stream(
+                "POST", STREAM_ENDPOINT, params={"alt": "sse"},
+                headers={"x-goog-api-key": self.settings.api_key}, json=request_body(contents, instruction, tools),
+            ) as response,
+        ):
+            if trace is not None:
+                trace.status = str(response.status_code)
+            raise_for_status(response.status_code)
+            try:
+                for payload in sse_data(response.iter_bytes()):
+                    self.ensure_before(deadline)
+                    text = stream.feed(payload)
+                    if text:
+                        yield Delta(text)
+                self.ensure_before(deadline)
+                result = stream.result()
+            except ValueError as exc:
+                raise ApiError(502, *INVALID_ERROR) from exc
+        yield result
+
+    def ensure_before(self, deadline: float) -> None:
+        if self.monotonic() > deadline:
+            raise ApiError(504, *TIMEOUT_ERROR)
 
     def send(self, contents: list[dict], instruction: str, timeout: float = CALL_TIMEOUT_SECONDS) -> httpx.Response:
         try:
@@ -114,17 +181,29 @@ class GeminiProvider:
         self, contents: list[dict], instruction: str, tools: list[dict] | None = None,
         timeout: float = CALL_TIMEOUT_SECONDS,
     ) -> httpx.Response:
-        body = {
-            "systemInstruction": {"parts": [{"text": instruction}]},
-            "contents": contents,
-            "generationConfig": {"maxOutputTokens": 1024},
-        }
-        if tools:
-            body["tools"] = tools
+        body = request_body(contents, instruction, tools)
         # httpx applies the timeout to each phase (connect, write, pool, every read), not to the
         # whole call; the fallback only starts with budget left and its phases are capped by it.
         with httpx.Client(timeout=timeout, follow_redirects=False, transport=self.transport) as client:
             return client.post(ENDPOINT, headers={"x-goog-api-key": self.settings.api_key}, json=body)
+
+
+def request_body(contents: list[dict], instruction: str, tools: list[dict] | None = None) -> dict:
+    body = {
+        "systemInstruction": {"parts": [{"text": instruction}]},
+        "contents": contents,
+        "generationConfig": {"maxOutputTokens": 1024},
+    }
+    if tools:
+        body["tools"] = tools
+    return body
+
+
+def raise_for_status(status_code: int) -> None:
+    if status_code == 429:
+        raise ApiError(429, "ai_rate_limited", "A cota gratuita está temporariamente indisponível. Tente depois.", retry_after_seconds=60)
+    if status_code != 200:
+        raise ApiError(503, "ai_unavailable", "Assistente indisponível no momento.")
 
 
 def bounded_context(history: list[dict[str, str]]) -> list[dict]:
@@ -146,10 +225,7 @@ def bounded_context(history: list[dict[str, str]]) -> list[dict]:
 
 
 def parse_response(response: httpx.Response) -> Generation:
-    if response.status_code == 429:
-        raise ApiError(429, "ai_rate_limited", "A cota gratuita está temporariamente indisponível. Tente depois.", retry_after_seconds=60)
-    if response.status_code != 200:
-        raise ApiError(503, "ai_unavailable", "Assistente indisponível no momento.")
+    raise_for_status(response.status_code)
     try:
         if len(response.content) > 160000:
             raise ValueError("Oversized response")
@@ -163,7 +239,7 @@ def parse_response(response: httpx.Response) -> Generation:
             raise ValueError("Invalid text size")
         return Generation(value, extract_grounding(candidate))
     except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
-        raise ApiError(502, "ai_invalid_response", "O assistente retornou uma resposta inválida. Tente novamente.") from exc
+        raise ApiError(502, *INVALID_ERROR) from exc
 
 
 def get_provider() -> GeminiProvider:
