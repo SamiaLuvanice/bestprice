@@ -1,8 +1,9 @@
 import os
 from dataclasses import dataclass
 
-# Free tier grounding with Google Search is available on 2.5 Flash-Lite (spec 0047).
-MODEL = "gemini-2.5-flash-lite"
+# 2.5 models are limited to prior users, so new keys get 404 (issue #393). 3.5 Flash-Lite has a free
+# tier for text but no free Google Search grounding: keep AI_WEB_SEARCH_ENABLED=false on the free tier.
+MODEL = "gemini-3.5-flash-lite"
 RETENTION_DAYS = 90
 MAX_MESSAGE_CHARS = 2000
 MAX_CONTEXT_CHARS = 16000
