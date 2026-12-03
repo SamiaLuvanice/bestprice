@@ -24,7 +24,7 @@ A aplicação combina SPA React, API FastAPI, PostgreSQL 17 e um processo worker
 graph LR
   Browser[Navegador React] -->|/api e cookie de sessão| API[FastAPI]
   API --> DB[(PostgreSQL)]
-  API -->|IA opt-in| Google[Gemini generateContent]
+  API -->|IA opt-in| Google["Gemini generateContent e streamGenerateContent"]
   Worker[Worker periódico] --> DB
   API -->|quando autorizado| ML[API oficial Mercado Livre]
   Worker -->|quando autorizado| ML
@@ -130,7 +130,14 @@ o HTML de sugestões, sem requisitar essas URLs, e qualquer falha da busca gera 
 de comparação continua sem busca e sem retry automático. Nginx local permite
 leitura de 60 s somente em chat/analyze (35 s antes da 0047), acima do orçamento
 de 50 s do chat com busca e abaixo da janela de 90 s da tentativa, conservando 5 s
-no restante. Sem opt-in e chave, geração retorna indisponibilidade;
+no restante. Pela spec 0068, `POST /api/ai/chat/stream` entrega a resposta do chat em
+Server-Sent Events (`delta`, `reset`, `done`, `error`) a partir de
+`streamGenerateContent`: uma thread produtora com sessão própria gera e salva mesmo se a
+conexão cair, a rota não segura conexão do pool durante o stream, o processo aceita até 8
+streams simultâneos e o Nginx tem uma `location` própria sem buffering nem gzip. O cliente
+lê o stream por `fetch` com um parser SSE próprio. Detalhes em
+[backend](apps/backend.md#resposta-do-chat-em-stream--spec-0068) e
+[frontend](apps/frontend.md#resposta-do-assistente-em-stream--spec-0068). Sem opt-in e chave, geração retorna indisponibilidade;
 comparações e pesquisas salvas continuam acessíveis. A configuração gratuita e a
 qualidade do modelo real permanecem pendentes; o app não audita billing Google.
 

@@ -768,6 +768,38 @@ fixo). A suíte completa registrou intermitência preexistente em `App.test.tsx`
 fora do diff. Ver [evidência frontend](../../specs/0047-chat-pesquisa-precos-web-gemini/frontend-evidence.md)
 e [verificação](../../specs/0047-chat-pesquisa-precos-web-gemini/verification.md).
 
+## Resposta do Assistente em stream — spec 0068
+
+O envio do Assistente usa `researchApi.chatStream(conversationId, requestId, message,
+handlers, signal)` (`features/research/api.ts`), que chama `POST /api/ai/chat/stream` por
+`fetch` com o cookie da sessão e lê o corpo por `ReadableStream`, sem `EventSource` e sem
+dependência nova. `requestStream` (`src/api.ts`) trata status diferente de 200 pelo mesmo
+caminho de erro das rotas JSON e rejeita 200 sem `text/event-stream`. O parser
+`features/research/sse.ts` (`readEvents`) é incremental: blocos partidos entre chunks,
+`\r\n`, UTF-8 por `TextDecoder` em modo stream e comentários `: ping` ignorados.
+
+| Evento | Interface |
+|---|---|
+| `delta` | Acrescenta o trecho ao texto parcial |
+| `reset` | Descarta o parcial |
+| `done` | Validado por `chatResult`, como o JSON de `/api/ai/chat`; limpa o parcial e segue o fluxo atual |
+| `error` | Vira `ApiFailure` com o status do envelope; limpa o parcial e mostra a mensagem atual |
+
+Corpo encerrado sem evento final, conexão perdida ou evento fora do contrato geram
+falha com status 0 (`network_error` ou `invalid_response`), e o reenvio mantém o
+`request_id`, porque o servidor pode ter concluído e salvo. Um `AbortController` por envio
+é abortado ao sair da tela ou trocar de conversa; depois disso nenhum handler altera o
+estado. "Preparando uma resposta…" aparece só até o primeiro trecho. O parcial é um
+`article.ai-message` com `aria-busy="true"` **fora** da região `aria-live`, para não
+anunciar cada trecho; a mensagem final entra na lista `aria-live="polite"` e é anunciada
+uma vez. Sem animação nova. Com a busca na web ligada, a resposta com busca chega num
+único trecho (desvio dos termos do Google, ver [backend](backend.md#resposta-do-chat-em-stream--spec-0068)).
+
+`sse.test.ts`, `api.test.ts` e `AssistantPage.stream.test.tsx` cobrem parser, contrato,
+renderização incremental, `reset`, `error`, fim sem evento final, troca de conversa e o
+parcial fora do `aria-live`. Não houve teste com leitor de tela real. Ver
+[evidência frontend](../../specs/0068-assistente-respostas-em-stream/frontend-evidence.md).
+
 ## Monitoramento em página única — spec 0063
 
 Na área com barra lateral, `/app/monitoring` é uma página única com o título
