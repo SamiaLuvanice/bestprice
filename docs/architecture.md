@@ -107,7 +107,7 @@ Uma URL MLB e os vínculos já persistidos são resolvidos antes de construir o 
 | `MONITOR_BATCH_LIMIT`, `MONITOR_MAX_CONCURRENCY` | Publicações por ciclo (padrão 20, faixa 1 a 100) e tentativas paralelas (padrão 1, faixa 1 a 16) |
 | `MONITOR_POLL_INTERVAL_SECONDS` | Pausa entre ciclos (padrão 60 segundos, faixa 1 a 3600) |
 | `OPS_WORKER_MAX_AGE_SECONDS`, `OPS_MAX_CHECK_DELAY_SECONDS`, `OPS_MAX_CONSECUTIVE_FAILURES` | Limiares da checagem `python -m app.operations.readiness` (spec 0067): idade máxima do último ciclo do worker (padrão 900, faixa 60 a 86400), atraso máximo de consulta vencida (padrão 7200, faixa 60 a 604800) e falhas consecutivas (padrão 3, faixa 1 a 100); valor inválido encerra a checagem com código 2 |
-| `AI_ENABLED`, `GEMINI_API_KEY` | Opt-in e chave Google somente backend; padrões `false` e vazio, modelo fixo `gemini-2.5-flash-lite` (spec 0047) |
+| `AI_ENABLED`, `GEMINI_API_KEY` | Opt-in e chave Google somente backend; padrões `false` e vazio, modelo fixo `gemini-3.5-flash-lite` (issue #393; antes `gemini-2.5-flash-lite`, spec 0047) |
 | `AI_WEB_SEARCH_ENABLED` | Pesquisa na web (grounding Google Search) no chat livre; padrão `false`, só vale com a IA disponível |
 | `API_PROXY_TARGET` | Destino do proxy Vite em desenvolvimento; padrão `http://localhost:8000` |
 | `TEST_DATABASE_URL` | Banco isolado dos testes de integração |

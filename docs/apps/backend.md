@@ -121,7 +121,8 @@ opcional; URLs são apenas referência, nunca requisitadas. Preço original é
 
 `AI_ENABLED=false` e `GEMINI_API_KEY` vazia são os padrões. Só `AI_ENABLED=true`
 com chave não vazia libera geração; ambas pertencem ao backend. O modelo fixo é
-`gemini-2.5-flash-lite` desde a spec 0047 (antes `gemini-3.5-flash-lite`), para chat
+`gemini-3.5-flash-lite` desde a issue #393. A spec 0047 usava `gemini-2.5-flash-lite`, que o Google
+restringiu a quem já o usava: chaves novas recebem 404. É usado para chat
 e comparação, via `generateContent` no host Google fixo, sem redirect. A comparação
 não tem retry automático; o chat com pesquisa na web tem o único fallback descrito
 abaixo. O plano prevê cota gratuita sem faturamento e sem fallback pago;
