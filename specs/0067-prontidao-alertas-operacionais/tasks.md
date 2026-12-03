@@ -25,6 +25,6 @@ Cada tarefa só fecha com evidência registrada em `verification.md`.
 - [x] V1 — Demonstração controlada em PostgreSQL local (AC14).
 - [x] V2 — `gates.mjs` (backend, automation) verde.
 - [x] E1 — Revisão independente (`arch-reviewer`): sem bloqueantes; achados 1–5 corrigidos, 6–7 aceitos e documentados.
-- [ ] E2 — Runbook e documentação sincronizada.
+- [x] E2 — Runbook e documentação sincronizada (`doc-sync-onboarding`; `e1bd1d3`).
 - [ ] E3 — PR para `develop`.
 - [ ] E4 — Execução em stage após promoção (pendência até lá).
