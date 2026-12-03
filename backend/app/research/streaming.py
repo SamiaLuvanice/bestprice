@@ -85,12 +85,9 @@ class GeminiStream:
             candidate = candidates[0]
             self.merge_metadata(candidate.get("groundingMetadata"))
             self.finish_reason = candidate.get("finishReason") or self.finish_reason
-            parts = (candidate.get("content") or {}).get("parts") or []
-            text = "".join(part["text"] for part in parts if not part.get("thought", False) and "text" in part)
+            text = visible_text(candidate)
         except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
             raise InvalidStreamError("Malformed chunk") from exc
-        if not isinstance(text, str):
-            raise InvalidStreamError("Malformed text")
         self.size += len(text)
         if self.size > MAX_RESPONSE_CHARS:
             raise InvalidStreamError("Oversized text")
@@ -122,6 +119,12 @@ class GeminiStream:
             raise InvalidStreamError("Empty response")
         candidate = {} if self.metadata is None else {"groundingMetadata": self.metadata}
         return Generation(value, extract_grounding(candidate))
+
+
+def visible_text(candidate: dict) -> str:
+    """Text parts of one chunk, without model thoughts (non-string text raises TypeError)."""
+    parts = (candidate.get("content") or {}).get("parts") or []
+    return "".join(part["text"] for part in parts if "text" in part and not part.get("thought", False))
 
 
 def sse_event(name: str, data: dict) -> bytes:
