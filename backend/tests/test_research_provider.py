@@ -40,6 +40,17 @@ def test_provider_uses_fixed_host_and_only_text_context() -> None:
     assert "Não invente preços" in request.content.decode()
 
 
+@pytest.mark.parametrize("parts", [
+    [{"text": "Resposta.", "thoughtSignature": "x"}],
+    [{"text": "Resposta."}, {"text": "", "thoughtSignature": "x"}],
+    [{"text": "Resposta."}, {"thoughtSignature": "x"}],
+])
+def test_comparison_ignores_signature_only_parts(parts) -> None:
+    body = {"candidates": [{"finishReason": "STOP", "content": {"parts": parts}}]}
+    provider = GeminiProvider(AISettings(True, "dummy"), httpx.MockTransport(lambda _: httpx.Response(200, json=body)))
+    assert provider.generate([{"role": "user", "content": "Comparar"}]) == "Resposta."
+
+
 @pytest.mark.parametrize("status,body,expected", [
     (429, {"private": "secret"}, 429),
     (403, {"private": "secret"}, 503),
@@ -195,6 +206,20 @@ def test_generate_chat_aggregates_the_same_stream() -> None:
     result = web_provider(transport, web_search=False).generate_chat([{"role": "user", "content": "Oi"}])
     assert result == Generation("Primeira parte.", None)
     assert "tools" not in seen[0]
+
+
+def test_stream_accepts_the_real_gemini_3_5_final_chunk_with_thought_signature() -> None:
+    # Shape observed from gemini-3.5-flash-lite (issue #393): finishReason only on the last chunk,
+    # which carries an empty text part with a thoughtSignature and no `thought` key.
+    _, transport = recording(sse(
+        {"candidates": [{"content": {"parts": [{"text": "Oi,"}], "role": "model"}, "index": 0}]},
+        {"candidates": [{"content": {"parts": [{"text": " tudo bem?"}], "role": "model"}, "index": 0}]},
+        {"candidates": [{"content": {"parts": [{"text": "", "thoughtSignature": "EqMB=="}], "role": "model"},
+                         "finishReason": "STOP", "index": 0}]},
+        pieces=5,
+    ))
+    events = collect(web_provider(transport, web_search=False))
+    assert events == [Delta("Oi,"), Delta(" tudo bem?"), Generation("Oi, tudo bem?", None)]
 
 
 @pytest.mark.parametrize("chunks,reason", [
