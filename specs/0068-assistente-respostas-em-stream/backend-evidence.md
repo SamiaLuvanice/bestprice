@@ -183,3 +183,28 @@ Resultado: `tests/test_research_stream.py` → `32 passed, 1 skipped`;
 `tests/test_research_provider.py` → `60 passed`;
 `TEST_DATABASE_URL=… node .agents/scripts/gates.mjs --scope backend` → lint verde,
 `722 passed, 4 skipped`, complexidade sem bloco rank C ou pior.
+
+## Terceira revisão
+
+1. **Sessão da reserva** (`routes.py`): a reserva roda dentro da tarefa protegida com uma sessão
+   própria (`producer_sessions`). A `SessionDep` da requisição, que o FastAPI fecha no
+   cancelamento, não é mais usada pela rota de stream; a autenticação usa a sessão dela.
+   - **Red:** com a sessão da requisição substituída por um objeto que falha em qualquer uso, a
+     rota falhou com `request session used by the stream route: scalar`.
+   - **Green:** sucesso, repetição e 404 passam sem tocar nessa sessão.
+   - O teste do produtor sem sessão passou a falhar só a segunda sessão aberta (a do produtor),
+     porque a reserva também usa a fábrica `producer_sessions`.
+2. **Posse única da vaga:** `StreamSlot` pega no máximo uma vaga, transfere a posse ao produtor e
+   devolve uma vez só (`release` idempotente). A regra está comentada na classe.
+   - Se a pré-checagem viu uma tentativa que a limpeza removeu antes da reserva, `open_stream`
+     pega a vaga. Sem vaga, responde 503 `ai_unavailable` e marca a tentativa como falha.
+   - **Red:** a capacidade passou de 2 para 3, porque o produtor devolveu uma vaga que não tinha
+     pegado. No caso sem vaga, o stream foi aberto mesmo assim.
+3. **Logs:** o `done_callback` registra só a classe de uma exceção inesperada (não `ApiError`). O
+   vigia avisa quando o teto dispara sem socket capturado, também sem conteúdo.
+   - **Red:** nenhum log em cada caso.
+
+Resultado: `tests/test_research_stream.py`, `tests/test_research_provider.py` e
+`tests/test_research_http.py` → `130 passed, 1 skipped`.
+`TEST_DATABASE_URL=… node .agents/scripts/gates.mjs --scope backend` → lint verde,
+`727 passed, 4 skipped`, complexidade sem bloco rank C ou pior.
