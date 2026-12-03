@@ -530,13 +530,18 @@ def test_producer_always_publishes_a_final_event(failure) -> None:
 def test_broken_producer_session_reaches_the_client_as_error(stream_env, provider, monkeypatch) -> None:
     from app.research import routes
 
-    client, _, _ = stream_env
+    client, _, engine = stream_env
     monkeypatch.setattr(routes, "STREAM_MAX_SECONDS", 5.0)  # Safety net: a hang would be a 504, not a stuck test.
+    opened = []
 
-    def broken():
-        raise RuntimeError("private")
+    def broken_in_producer():
+        # The reservation (first session) works; the producer thread cannot open its own.
+        opened.append(True)
+        if len(opened) == 2:
+            raise RuntimeError("private")
+        return Session(engine)
 
-    app.dependency_overrides[producer_sessions] = lambda: broken
+    app.dependency_overrides[producer_sessions] = lambda: broken_in_producer
     _, events = post_stream(client, chat_payload())
     assert events == [("error", {"error": {
         "status": 503, "code": "ai_unavailable", "message": "Assistente indisponível no momento.",
@@ -652,7 +657,7 @@ def test_cancellation_during_reservation_still_starts_the_producer(stream_env, p
 
     async def scenario():
         task = asyncio.create_task(routes.chat_stream(
-            payload, user, Session(engine), provider, lambda: clock[0], lambda: Session(engine),
+            payload=payload, user=user, provider=provider, clock=lambda: clock[0], sessions=lambda: Session(engine),
         ))
         await asyncio.to_thread(reserving.wait, 5)
         task.cancel()  # The client went away while the attempt was being reserved.
@@ -732,3 +737,85 @@ def test_producer_failure_outside_generation_marks_attempt_failed(stream_env, pr
     with Session(engine) as session:
         attempt = session.get(AIRequest, attempt_id)
         assert (attempt.state, attempt.error["code"]) == ("failed", "ai_unavailable")
+
+
+# --- Third review: own reservation session and single slot ownership -------------------------
+
+
+class ForbiddenSession:
+    """The request's session: torn down by FastAPI on cancellation, so the reservation must not use it."""
+
+    def __getattr__(self, name):
+        raise AssertionError(f"request session used by the stream route: {name}")
+
+
+def test_reservation_never_uses_the_request_session(stream_env, provider) -> None:
+    client, _, _ = stream_env
+
+    def forbidden():
+        yield ForbiddenSession()
+
+    app.dependency_overrides[get_session] = forbidden
+    payload = chat_payload()
+    assert post_stream(client, payload)[1][-1][0] == "done"
+    assert post_stream(client, payload)[1][0][0] == "done"  # Replay path too.
+    assert client.post("/api/ai/chat/stream", json=chat_payload(str(uuid4()))).status_code == 404
+
+
+def precheck_misses_once(monkeypatch):
+    """The 24 h cleanup removes the attempt between the route's pre-check and the reservation."""
+    from app.research import repository
+
+    original = repository.request_by_id
+    calls = []
+
+    def lookup(*args, **kwargs):
+        calls.append(True)
+        return object() if len(calls) == 1 else original(*args, **kwargs)
+
+    monkeypatch.setattr(repository, "request_by_id", lookup)
+
+
+def test_new_attempt_after_precheck_takes_its_own_slot_once(stream_env, provider, monkeypatch) -> None:
+    from app.research import routes
+
+    client, _, _ = stream_env
+    slots = threading.BoundedSemaphore(2)
+    monkeypatch.setattr(routes, "STREAM_SLOTS", slots)
+    assert slots.acquire(blocking=False)  # Another stream holds one slot for the whole test.
+    precheck_misses_once(monkeypatch)
+    assert post_stream(client, chat_payload())[1][-1][0] == "done"
+    assert slots.acquire(timeout=5)  # The producer gave back the slot it took...
+    assert slots.acquire(blocking=False) is False  # ...and only that one: capacity is still 2.
+
+
+def test_new_attempt_after_precheck_without_free_slot_fails_before_streaming(stream_env, provider, monkeypatch) -> None:
+    from app.research import routes
+
+    client, _, engine = stream_env
+    slots = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(routes, "STREAM_SLOTS", slots)
+    assert slots.acquire(blocking=False)
+    precheck_misses_once(monkeypatch)
+    response = client.post("/api/ai/chat/stream", json=chat_payload())
+    assert (response.status_code, response.json()["error"]["code"]) == (503, "ai_unavailable")
+    assert provider.calls == 0
+    with Session(engine) as session:
+        attempt = session.scalar(select(AIRequest))
+        assert (attempt.state, attempt.error["code"]) == ("failed", "ai_unavailable")
+
+
+def test_unexpected_opening_failure_is_logged_by_class_only(stream_env, provider, monkeypatch, caplog) -> None:
+    from app.research import routes
+
+    client, _, _ = stream_env
+
+    def broken(*_args, **_kwargs):
+        raise RuntimeError("conteúdo privado")
+
+    monkeypatch.setattr(routes, "reserve_stream", broken)
+    with caplog.at_level("ERROR", logger="app.research.routes"), pytest.raises(RuntimeError):
+        client.post("/api/ai/chat/stream", json=chat_payload())
+    messages = [record.getMessage() for record in caplog.records if record.name == "app.research.routes"]
+    assert any("RuntimeError" in message for message in messages)
+    assert all("conteúdo privado" not in message for message in messages)
