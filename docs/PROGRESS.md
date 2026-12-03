@@ -2,7 +2,7 @@
 
 ## 0067 — Prontidão e alertas operacionais da API e do worker
 
-**03/12/2026 — implementação entregue; aguarda PR e integração em `develop`. Execução em stage pendente até a promoção.**
+**03/12/2026 — spec `implementada`: PR [#381](https://github.com/SamiaLuvanice/bestprice/pull/381) integrada em `develop` (`733ebf7`), promovida a `stage` pela PR [#382](https://github.com/SamiaLuvanice/bestprice/pull/382) (`7749923`) e validada em stage; Issue #130 fechada.**
 [Issue #130](https://github.com/SamiaLuvanice/bestprice/issues/130), branch
 `feature/0067-issue-130-prontidao-alertas-operacionais`. Backend e infraestrutura; contrato de
 `GET /api/health` inalterado. O worker grava um heartbeat por ciclo em `worker_heartbeats`
@@ -17,8 +17,9 @@ checagem e abre, comenta ou fecha a Issue `ops-alert`; runbook em
 registrado; demonstração controlada em PostgreSQL 17 local (saudável, falhas e recuperação de
 cada sinal, com a decisão de alerta). Revisão `arch-reviewer` sem bloqueantes; achados 1–5
 corrigidos, 6–7 aceitos e documentados. `gates.mjs --scope backend` com PostgreSQL: 666 passed,
-4 skipped; `--scope automation`: 59 pass. Pendências: execução real dos workflows em stage
-(AC11, AC12, AC14) após integração e promoção; ciclo real com a API oficial (flag desligado).
+4 skipped; `--scope automation`: 59 pass. Em stage: ciclo `waiting_integration`, rodada
+saudável (migration na head), falha controlada abrindo a Issue #383, falha persistente sem
+comentário e recuperação fechando a Issue. Pendência: ciclo real com a API oficial (flag desligado).
 Ver [verificação](../specs/0067-prontidao-alertas-operacionais/verification.md).
 
 ## 0066 — Dashboard com leitura limitada no banco

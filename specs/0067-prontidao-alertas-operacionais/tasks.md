@@ -27,4 +27,4 @@ Cada tarefa só fecha com evidência registrada em `verification.md`.
 - [x] E1 — Revisão independente (`arch-reviewer`): sem bloqueantes; achados 1–5 corrigidos, 6–7 aceitos e documentados.
 - [x] E2 — Runbook e documentação sincronizada (`doc-sync-onboarding`; `e1bd1d3`).
 - [x] E3 — PR #381 para `develop`.
-- [ ] E4 — Execução em stage após promoção (pendência até lá).
+- [x] E4 — PR #381 integrada em `develop` (`733ebf7`); promoção #382 (`7749923`); execução em stage registrada (Issue #384).
