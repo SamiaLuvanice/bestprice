@@ -227,17 +227,31 @@ def run_chat_stream(
     It owns its session, so a dropped client connection neither stops the generation nor the save.
     The final event goes out whatever happens, even on BaseException (which is then re-raised).
     """
-    final: StreamOutput = ApiError(503, *UNEXPECTED_ERROR)
+    initial = ApiError(503, *UNEXPECTED_ERROR)
+    final: StreamOutput = initial
     try:
         with make_session() as session:
             final = produce_chat(session, attempt_id, payload, history, provider, clock, publish)
-    except SQLAlchemyError:
-        if isinstance(final, ApiError):
-            final = ApiError(503, *STORAGE_ERROR)
-    except Exception as exc:  # noqa: BLE001 - a thread must never let an exception escape
+    except BaseException as exc:
+        if final is initial:
+            # Nothing was recorded yet (session could not open, or BaseException mid-generation).
+            if isinstance(exc, SQLAlchemyError):
+                final = ApiError(503, *STORAGE_ERROR)
+            settle_failure(make_session, attempt_id, final)
+        if not isinstance(exc, Exception):
+            raise
         logger.error("Falha inesperada na resposta em stream: motivo=%s", type(exc).__name__)
     finally:
         publish(final)
+
+
+def settle_failure(make_session: Callable[[], Session], attempt_id: UUID, error: ApiError) -> None:
+    """Best effort with a fresh session: a retry should replay the error, not 409 and then 504."""
+    try:
+        with make_session() as session:
+            record_failure(session, attempt_id, error)
+    except Exception as exc:  # noqa: BLE001 - best effort; the attempt still expires after 90 s
+        logger.warning("Falha ao registrar erro da resposta em stream: motivo=%s", type(exc).__name__)
 
 
 def produce_chat(

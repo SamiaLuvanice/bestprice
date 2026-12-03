@@ -87,18 +87,48 @@ MAX_CONCURRENT_STREAMS = 8
 STREAM_SLOTS = threading.BoundedSemaphore(MAX_CONCURRENT_STREAMS)
 BUSY_ERROR = ("ai_unavailable", "Assistente indisponível no momento. Tente novamente em instantes.")
 TIMEOUT_EVENT = ("ai_timeout", "A resposta demorou demais. Tente novamente.")
+UNSTARTED_ERROR = ("ai_unavailable", "Assistente indisponível no momento.")
 STREAM_HEADERS = {"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"}
 ProducerSessionsDep = Annotated[Callable[[], Session], Depends(producer_sessions)]
 
 
 @database_guard
-def reserve_stream(session: Session, owner_id: UUID, payload: ChatInput, provider: GeminiProvider, clock: service.Clock):
+def reserve_stream(
+    session: Session, owner_id: UUID, payload: ChatInput, provider: GeminiProvider, clock: service.Clock,
+    slots: threading.BoundedSemaphore,
+):
+    """Reserve (or replay) the attempt; a new attempt also takes a producer slot.
+
+    A replay never needs a slot, so it gets today's answer even with a full server (rule 8).
+    Busy is checked before the reservation: a full server spends neither quota nor an attempt.
+    """
+    holds_slot = False
     try:
+        if repo.request_by_id(session, owner_id, payload.request_id) is None:
+            if not slots.acquire(blocking=False):
+                raise ApiError(503, *BUSY_ERROR)
+            holds_slot = True
         attempt, replay, history = service.start_chat(session, owner_id, payload, provider, clock)
-        return (attempt.id if replay is None else None), replay, history
+        attempt_id = attempt.id if replay is None else None
+    except BaseException:
+        if holds_slot:
+            slots.release()
+        raise
     finally:
         # The producer has its own session: give this connection back before the stream starts.
         session.close()
+    if replay is not None and holds_slot:
+        slots.release()  # Someone else reserved the same request_id in the meantime.
+    return attempt_id, replay, history
+
+
+def start_producer(target: Callable[[], None]) -> None:
+    threading.Thread(target=target, name="ai-chat-stream", daemon=True).start()
+
+
+def fail_unstarted(make_session: Callable[[], Session], attempt_id: UUID) -> None:
+    with make_session() as session:
+        service.record_failure(session, attempt_id, ApiError(503, *UNSTARTED_ERROR))
 
 
 @router.post("/ai/chat/stream", response_model=None, responses={200: {"content": {"text/event-stream": {}}}})
@@ -107,17 +137,24 @@ async def chat_stream(
     sessions: ProducerSessionsDep,
 ) -> StreamingResponse:
     """Same body as /ai/chat; errors before the stream keep the JSON contract (spec 0068)."""
+    # Shielded: once reserved (attempt processing, quota spent) the producer must start even if
+    # the request is cancelled meanwhile, or the attempt would be orphaned. asyncio.shield also
+    # holds against a plain Task.cancel(), which anyio.CancelScope(shield=True) does not stop
+    # while a worker thread is being awaited.
+    opening = asyncio.ensure_future(open_stream(payload, user.id, session, provider, clock, sessions))
+    opening.add_done_callback(lambda task: task.cancelled() or task.exception())  # Never "unretrieved".
+    return await asyncio.shield(opening)
+
+
+async def open_stream(
+    payload: ChatInput, owner_id: UUID, session: Session, provider: GeminiProvider, clock: service.Clock,
+    sessions: Callable[[], Session],
+) -> StreamingResponse:
     slots = STREAM_SLOTS
-    # Checked before the reservation: a busy server spends neither quota nor an attempt.
-    if not slots.acquire(blocking=False):
-        raise ApiError(503, *BUSY_ERROR)
-    try:
-        attempt_id, replay, history = await run_in_threadpool(reserve_stream, session, user.id, payload, provider, clock)
-    except BaseException:
-        slots.release()
-        raise
+    attempt_id, replay, history = await run_in_threadpool(
+        reserve_stream, session, owner_id, payload, provider, clock, slots,
+    )
     if replay is not None:
-        slots.release()
         return event_response(iter([sse_event("done", replay)]))
     loop = asyncio.get_running_loop()
     queue: asyncio.Queue = asyncio.Queue()
@@ -134,7 +171,12 @@ async def chat_stream(
         finally:
             slots.release()
 
-    threading.Thread(target=produce, name="ai-chat-stream", daemon=True).start()
+    try:
+        start_producer(produce)
+    except Exception as exc:
+        slots.release()
+        await run_in_threadpool(fail_unstarted, sessions, attempt_id)
+        raise ApiError(503, *UNSTARTED_ERROR) from exc
     return event_response(drain(queue))
 
 

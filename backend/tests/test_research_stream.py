@@ -4,6 +4,7 @@ import json
 import os
 import threading
 import time
+from contextlib import suppress
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
@@ -44,7 +45,7 @@ class StreamProvider:
     def stream_chat(self, history):
         self.calls += 1
         for event in self.events:
-            if isinstance(event, Exception):
+            if isinstance(event, BaseException):
                 raise event
             if callable(event):
                 event()
@@ -585,3 +586,149 @@ def test_stream_slots_are_returned_after_success_errors_and_replays(stream_env, 
     provider.events = [ApiError(504, "ai_timeout", "A resposta demorou demais. Tente novamente.")]
     assert post_stream(client, chat_payload())[1][-1][0] == "error"
     assert slot_free()
+
+
+# --- Second review: replay with full capacity, cancellation and failure bookkeeping ----------
+
+
+def test_completed_replay_is_served_even_with_full_capacity(stream_env, provider, monkeypatch) -> None:
+    from app.research import routes
+
+    client, owner_id, engine = stream_env
+    payload = chat_payload()
+    _, first = post_stream(client, payload)
+    slots = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(routes, "STREAM_SLOTS", slots)
+    assert slots.acquire(blocking=False)  # Server full.
+    assert post_stream(client, payload)[1] == [("done", first[-1][1])]
+    in_progress = chat_payload()
+    seed_attempt(engine, owner_id, in_progress, state="processing", created_at=datetime(2026, 12, 3, 12, tzinfo=UTC))
+    response = client.post("/api/ai/chat/stream", json=in_progress)
+    assert (response.status_code, response.json()["error"]["code"]) == (409, "request_in_progress")
+    assert provider.calls == 1
+    assert slots.acquire(blocking=False) is False  # The replay never took the busy slot.
+
+
+def test_failed_thread_start_releases_slot_and_fails_attempt(stream_env, provider, monkeypatch) -> None:
+    from app.research import routes
+
+    client, _, engine = stream_env
+    slots = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(routes, "STREAM_SLOTS", slots)
+
+    def refuse(_target):
+        raise RuntimeError("can't start new thread")
+
+    monkeypatch.setattr(routes, "start_producer", refuse)
+    payload = chat_payload()
+    response = client.post("/api/ai/chat/stream", json=payload)
+    assert (response.status_code, response.json()["error"]["code"]) == (503, "ai_unavailable")
+    with Session(engine) as session:
+        attempt = session.scalar(select(AIRequest))
+        assert (attempt.state, attempt.error["code"]) == ("failed", "ai_unavailable")
+    assert slots.acquire(blocking=False)
+    slots.release()
+    assert client.post("/api/ai/chat/stream", json=payload).json()["error"]["code"] == "ai_unavailable"
+
+
+def test_cancellation_during_reservation_still_starts_the_producer(stream_env, provider, clock, monkeypatch) -> None:
+    import asyncio
+
+    from app.research import routes
+    from app.research.schemas import ChatInput
+
+    _, owner_id, engine = stream_env
+    reserving, release = threading.Event(), threading.Event()
+    original = routes.reserve_stream
+
+    def slow_reserve(*args, **kwargs):
+        reserving.set()
+        release.wait(5)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(routes, "reserve_stream", slow_reserve)
+    payload = ChatInput.model_validate(chat_payload())
+    user = User(id=owner_id, email="stream@example.com", password_hash="unused")
+
+    async def scenario():
+        task = asyncio.create_task(routes.chat_stream(
+            payload, user, Session(engine), provider, lambda: clock[0], lambda: Session(engine),
+        ))
+        await asyncio.to_thread(reserving.wait, 5)
+        task.cancel()  # The client went away while the attempt was being reserved.
+        release.set()
+        with suppress(asyncio.CancelledError):
+            await task
+        # The server's loop keeps running after a cancelled request: keep this one alive too.
+        await asyncio.to_thread(wait_until, lambda: attempt_state(engine) == "completed")
+
+    asyncio.run(scenario())
+    assert provider.calls == 1
+
+
+class ClosingFails:
+    """Session context whose exit fails after the work is done (e.g. connection lost on close)."""
+
+    def __init__(self, engine):
+        self.session = Session(engine)
+
+    def __enter__(self):
+        return self.session
+
+    def __exit__(self, *_args):
+        from sqlalchemy.exc import OperationalError
+
+        self.session.close()
+        raise OperationalError("private SQL", {}, Exception("private"))
+
+
+def processing_attempt(engine, owner_id, clock):
+    payload = chat_payload()
+    seed_attempt(engine, owner_id, payload, state="processing", created_at=clock[0])
+    with Session(engine) as session:
+        return session.scalar(select(AIRequest.id).where(AIRequest.request_id == UUID(payload["request_id"]))), payload
+
+
+def test_storage_error_on_close_does_not_replace_the_recorded_error(stream_env, provider, clock) -> None:
+    from app.research.schemas import ChatInput
+    from app.research.service import run_chat_stream
+
+    _, owner_id, engine = stream_env
+    attempt_id, payload = processing_attempt(engine, owner_id, clock)
+    provider.events = [ApiError(504, "ai_timeout", "A resposta demorou demais. Tente novamente.")]
+    published = []
+    run_chat_stream(lambda: ClosingFails(engine), attempt_id, ChatInput.model_validate(payload), [], provider, lambda: clock[0], published.append)
+    [final] = published
+    assert final.code == "ai_timeout"
+    with Session(engine) as session:
+        assert session.get(AIRequest, attempt_id).error["code"] == "ai_timeout"
+
+
+@pytest.mark.parametrize("failure", ["session", "interrupt"])
+def test_producer_failure_outside_generation_marks_attempt_failed(stream_env, provider, clock, failure) -> None:
+    from app.research.schemas import ChatInput
+    from app.research.service import run_chat_stream
+
+    _, owner_id, engine = stream_env
+    attempt_id, payload = processing_attempt(engine, owner_id, clock)
+    calls = []
+
+    def sessions():
+        calls.append(True)
+        if failure == "session" and len(calls) == 1:
+            raise RuntimeError("private")
+        return Session(engine)
+
+    provider.events = [KeyboardInterrupt()]
+    published = []
+    run = lambda: run_chat_stream(sessions, attempt_id, ChatInput.model_validate(payload), [], provider, lambda: clock[0], published.append)
+    if failure == "interrupt":
+        with pytest.raises(KeyboardInterrupt):
+            run()
+    else:
+        run()
+    [final] = published
+    assert (final.status_code, final.code) == (503, "ai_unavailable")
+    with Session(engine) as session:
+        attempt = session.get(AIRequest, attempt_id)
+        assert (attempt.state, attempt.error["code"]) == ("failed", "ai_unavailable")
