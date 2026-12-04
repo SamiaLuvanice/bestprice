@@ -39,14 +39,15 @@ async function sendMessage(text = 'Notebook até R$ 3.500') {
   fireEvent.click(screen.getByRole('button', { name: 'Enviar mensagem' }))
 }
 
-const partial = () => document.querySelector('[aria-busy="true"] article.ai-message')
+const partial = () => document.querySelector('article[aria-label^="Resposta de BestPrice IA em andamento"]')
+const announcer = () => document.getElementById('assistant-announcer')
 const streamBodies = (fetch: ReturnType<typeof fakeApi>) =>
   fetch.mock.calls.filter(([url]) => url === '/api/ai/chat/stream').map(([, init]) => JSON.parse(String(init?.body)))
 
 it('mostra a resposta aos poucos fora da região anunciada e anuncia só a mensagem salva', async () => {
   const { streams } = setup()
   await sendMessage()
-  expect(await screen.findByRole('status')).toHaveTextContent('Preparando uma resposta…')
+  await waitFor(() => expect(announcer()).toHaveTextContent('Preparando uma resposta…'))
   await waitFor(() => expect(streams).toHaveLength(1))
   act(() => streams[0].send('delta', { text: 'Para estudar, ' }))
   await waitFor(() => expect(partial()).toHaveTextContent('Para estudar,'))
@@ -55,12 +56,13 @@ it('mostra a resposta aos poucos fora da região anunciada e anuncia só a mensa
   act(() => streams[0].send('delta', { text: 'prefira 16 GB.' }))
   await waitFor(() => expect(partial()).toHaveTextContent('Para estudar, prefira 16 GB.'))
   act(() => { streams[0].send('done', done('Para estudar, prefira 16 GB de memória.')); streams[0].close() })
-  const announced = await screen.findByRole('region', { name: 'Mensagens da conversa' })
-  expect(announced).toHaveAttribute('aria-live', 'polite')
-  expect(await within(announced).findByText('Para estudar, prefira 16 GB de memória.')).toBeInTheDocument()
+  const messages = await screen.findByRole('region', { name: 'Mensagens da conversa' })
+  expect(messages).not.toHaveAttribute('aria-live')
+  expect(await within(messages).findByText('Para estudar, prefira 16 GB de memória.')).toBeInTheDocument()
+  expect(announcer()).toHaveTextContent('Resposta de BestPrice IA: Para estudar, prefira 16 GB de memória.')
   expect(partial()).toBeNull()
   expect(document.querySelector('[aria-busy="true"]')).not.toBeInTheDocument()
-  expect(screen.getAllByText(/Para estudar/)).toHaveLength(1)
+  expect(within(messages).getAllByText(/Para estudar/)).toHaveLength(1)
   expect(screen.getByLabelText('Sua mensagem')).toHaveValue('')
 })
 

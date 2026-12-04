@@ -10,7 +10,7 @@ import { MessageGrounding } from './MessageGrounding'
 import { RecentConversations } from './RecentConversations'
 import assistantRobot from '../../assets/research/assistant-robot.png'
 
-export function AssistantPage({ onUnauthenticated, initialDraft }: ResearchProps & { initialDraft: string }) {
+export function AssistantPage({ onUnauthenticated, initialDraft, announce }: ResearchProps & { initialDraft: string; announce: (text: string, keepOnNavigation?: boolean) => void }) {
   const location = useLocation()
   const navigate = useNavigate()
   const id = location.pathname.split('/')[3] ?? null
@@ -57,12 +57,14 @@ export function AssistantPage({ onUnauthenticated, initialDraft }: ResearchProps
       request.current = { id: crypto.randomUUID(), message: text, at: Date.now() }
     }
     lock.current = true; setBusy(true); setError(null); setStreaming(null)
+    announce('Preparando uma resposta…')
     const controller = new AbortController()
     stream.current = controller
     const live = () => active.current && !controller.signal.aborted
     try {
       const result = await researchApi.chatStream(id, request.current.id, text, {
-        onDelta: (chunk) => { if (live()) setStreaming((old) => (old ?? '') + chunk) },
+        // Os trechos não são anunciados; só limpam o aviso de preparo (0069).
+        onDelta: (chunk) => { if (live()) { announce(''); setStreaming((old) => (old ?? '') + chunk) } },
         onReset: () => { if (live()) setStreaming(null) },
       }, controller.signal)
       if (!live()) return
@@ -70,10 +72,12 @@ export function AssistantPage({ onUnauthenticated, initialDraft }: ResearchProps
       setMessages((old) => [...old, result.user_message, result.assistant_message])
       setInput(''); request.current = null
       setRevision((value) => value + 1)
+      // Numa conversa nova, o anúncio precisa sobreviver à navegação para a conversa criada (0069).
+      announce(`Resposta de BestPrice IA: ${result.assistant_message.content}`, !id)
       if (!id) navigate(`/app/assistant/${encodeURIComponent(result.conversation_id)}`, { replace: true })
     } catch (failure) {
       if (!live()) return
-      setStreaming(null)
+      setStreaming(null); announce('')
       if (failure instanceof ApiFailure && failure.status === 401) onUnauthenticated(failure.message)
       else {
         setError(failureText(failure))
@@ -94,9 +98,9 @@ export function AssistantPage({ onUnauthenticated, initialDraft }: ResearchProps
       <img className="assistant-robot" src={assistantRobot} alt="Robô do assistente BestPrice IA" width="1248" height="1280" />
     </section> : <div className="assistant-conversation-heading"><h1 tabIndex={-1}>{title}</h1></div>}
     {loading && <p role="status">Carregando conversa…</p>}
-    {messages.length > 0 && <section className="assistant-messages" aria-label="Mensagens da conversa" aria-live="polite">{messages.map((message) => <article key={message.id} className={message.role === 'assistant' ? 'ai-message' : 'user-message'} aria-label={message.role === 'assistant' ? 'Resposta de BestPrice IA. Dados de mercado não verificados.' : 'Mensagem de você'}><div className="assistant-author">{message.role === 'assistant' && <img src={assistantRobot} alt="" width="48" height="49" />}<strong title={message.role === 'assistant' ? 'Resposta de IA. Preços, estoque e especificações não verificados.' : undefined}>{message.role === 'assistant' ? 'BestPrice IA' : 'Você'}</strong></div><p>{message.content}</p>{message.role === 'assistant' && <MessageGrounding grounding={message.grounding} />}</article>)}</section>}
-    {streaming !== null && <div className="assistant-messages" aria-busy="true"><article className="ai-message" aria-label="Resposta de BestPrice IA em andamento. Dados de mercado não verificados."><div className="assistant-author"><img src={assistantRobot} alt="" width="48" height="49" /><strong title="Resposta de IA. Preços, estoque e especificações não verificados.">BestPrice IA</strong></div><p>{streaming}</p></article></div>}
-    {busy && streaming === null && <p role="status">Preparando uma resposta…</p>}
+    {messages.length > 0 && <section className="assistant-messages" aria-label="Mensagens da conversa">{messages.map((message) => <article key={message.id} className={message.role === 'assistant' ? 'ai-message' : 'user-message'} aria-label={message.role === 'assistant' ? 'Resposta de BestPrice IA. Dados de mercado não verificados.' : 'Mensagem de você'}><div className="assistant-author">{message.role === 'assistant' && <img src={assistantRobot} alt="" width="48" height="49" />}<strong title={message.role === 'assistant' ? 'Resposta de IA. Preços, estoque e especificações não verificados.' : undefined}>{message.role === 'assistant' ? 'BestPrice IA' : 'Você'}</strong></div><p>{message.content}</p>{message.role === 'assistant' && <MessageGrounding grounding={message.grounding} />}</article>)}</section>}
+    {streaming !== null && <div className="assistant-messages"><article className="ai-message" aria-label="Resposta de BestPrice IA em andamento. Dados de mercado não verificados."><div className="assistant-author"><img src={assistantRobot} alt="" width="48" height="49" /><strong title="Resposta de IA. Preços, estoque e especificações não verificados.">BestPrice IA</strong></div><p>{streaming}</p></article></div>}
+    {busy && streaming === null && <p>Preparando uma resposta…</p>}
     {error && <ResearchError text={error} onRetry={id && messages.length === 0 ? () => setAttempt((value) => value + 1) : undefined} />}
     {capabilities.error && <ResearchError text={capabilities.error} onRetry={capabilities.retry} />}
     {!capabilities.data && !capabilities.error && <p role="status">Verificando disponibilidade do assistente…</p>}

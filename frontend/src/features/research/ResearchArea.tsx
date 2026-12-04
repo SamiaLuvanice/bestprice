@@ -1,5 +1,5 @@
 import { failureText, type ResearchProps } from './state'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, ChartNoAxesCombined, Columns2, Clock3, Laptop, Menu, MessageSquare, Monitor, Smartphone, Headphones, X } from 'lucide-react'
 import { api, ApiFailure, type User } from '../../api'
@@ -129,14 +129,25 @@ export function ResearchArea({ user, clock, onUnauthenticated, onLoggedOut }: Re
   const state: unknown = location.state
   const draft = typeof state === 'object' && state !== null && 'draftToken' in state && typeof state.draftToken === 'string' ? drafts.get(state.draftToken) ?? '' : ''
   const monitoring = /^\/app\/monitoring(?:\/[^/]+)?$/.test(location.pathname)
+  const assistant = /^\/app\/assistant(?:\/[^/]+)?$/.test(location.pathname)
+  // 0069: a região de anúncio fica fora da página, que é recriada a cada navegação; assim ela já
+  // existe antes do conteúdo e sobrevive à ida para a conversa recém-criada.
+  // Qualquer navegação limpa o anúncio, exceto a que o próprio envio faz para a conversa criada.
+  const [announcement, setAnnouncement] = useState('')
+  const keepAnnouncement = useRef(false)
+  const announce = useCallback((text: string, keepOnNavigation = false) => { keepAnnouncement.current = keepOnNavigation; setAnnouncement(text) }, [])
+  useEffect(() => {
+    if (keepAnnouncement.current) keepAnnouncement.current = false
+    else setAnnouncement('')
+  }, [location.key])
   let page: ReactNode
   // 0063: a visão geral virou a página única; o endereço antigo é substituído, sem entrada extra no histórico.
   if (location.pathname === '/app/monitoring/overview') page = <Navigate to="/app/monitoring" replace />
   else if (monitoring) page = <AccountArea embedded user={user} clock={clock} onUnauthenticated={onUnauthenticated} onLoggedOut={onLoggedOut} />
   else if (location.pathname === '/app/dashboard') page = <DashboardPage onUnauthenticated={onUnauthenticated} createDraft={createDraft} />
-  else if (/^\/app\/assistant(?:\/[^/]+)?$/.test(location.pathname)) page = <AssistantPage key={location.key} onUnauthenticated={onUnauthenticated} initialDraft={draft} />
+  else if (assistant) page = <AssistantPage key={location.key} onUnauthenticated={onUnauthenticated} initialDraft={draft} announce={announce} />
   else if (/^\/app\/compare(?:\/[^/]+)?$/.test(location.pathname)) page = <ComparisonPage key={location.key} onUnauthenticated={onUnauthenticated} />
   else if (location.pathname === '/app/history') page = <HistoryPage onUnauthenticated={onUnauthenticated} />
   else page = <main className="research-content" id="research-content"><h1 tabIndex={-1}>Página não encontrada</h1><p>Confira o endereço ou volte para seu espaço.</p><Link to="/app/dashboard">Ir para Dashboard</Link></main>
-  return <ResearchLayout user={user} onUnauthenticated={onUnauthenticated} onLoggedOut={onLoggedOut} monitoring={monitoring}>{page}</ResearchLayout>
+  return <ResearchLayout user={user} onUnauthenticated={onUnauthenticated} onLoggedOut={onLoggedOut} monitoring={monitoring}>{page}{assistant && <p id="assistant-announcer" role="status" aria-live="polite" className="sr-only">{announcement}</p>}</ResearchLayout>
 }
