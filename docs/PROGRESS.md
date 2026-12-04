@@ -1,5 +1,19 @@
 # Progresso das specs
 
+## 0069 — Anúncio confiável da resposta em stream para leitores de tela
+
+**04/12/2026 — implementação entregue; aguarda revisão e teste manual com leitor de tela (AC06).**
+[Issue #403](https://github.com/SamiaLuvanice/bestprice/issues/403), branch
+`feature/0069-issue-403-leitor-de-tela-stream`. Só frontend, sem mudança visual. Uma região
+`#assistant-announcer` (`role=status`, `aria-live=polite`, `sr-only`) fica na `ResearchArea`,
+fora da página do assistente recriada a cada navegação. Ela anuncia "Preparando uma resposta…",
+fica em silêncio durante os trechos e anuncia a resposta concluída uma vez, inclusive na primeira
+resposta de uma conversa nova. A lista de mensagens deixou de ser `aria-live` e o histórico não é
+mais lido ao abrir uma conversa. Saíram o `aria-busy` sem efeito e o `role=status` do texto
+visível. Red → Green registrado; `gates.mjs --scope frontend`: 982 testes, lint e build verdes;
+`arch-reviewer` sem bloqueador. Pendência: roteiro manual com NVDA + Chrome e VoiceOver + Safari.
+Ver [verificação](../specs/0069-anuncio-resposta-leitor-de-tela/verification.md).
+
 ## 0068 — Respostas do assistente em stream
 
 **03/12/2026 — spec `implementada`: PR [#391](https://github.com/SamiaLuvanice/bestprice/pull/391) integrada em `develop` (`a9adb59`), promovida a `stage` pelas PRs [#392](https://github.com/SamiaLuvanice/bestprice/pull/392) e [#397](https://github.com/SamiaLuvanice/bestprice/pull/397) (esta com a troca para `gemini-3.5-flash-lite`, issue #393) e validada em stage (AC13b: primeiro trecho em 4,5 s, conclusão em 19,3 s); Issue #350 fechada.**
