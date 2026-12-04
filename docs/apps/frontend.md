@@ -790,15 +790,39 @@ falha com status 0 (`network_error` ou `invalid_response`), e o reenvio mantém 
 `request_id`, porque o servidor pode ter concluído e salvo. Um `AbortController` por envio
 é abortado ao sair da tela ou trocar de conversa; depois disso nenhum handler altera o
 estado. "Preparando uma resposta…" aparece só até o primeiro trecho. O parcial é um
-`article.ai-message` com `aria-busy="true"` **fora** da região `aria-live`, para não
-anunciar cada trecho; a mensagem final entra na lista `aria-live="polite"` e é anunciada
-uma vez. Sem animação nova. Com a busca na web ligada, a resposta com busca chega num
+`article.ai-message` comum; desde a spec 0069 o anúncio ao leitor de tela fica numa
+região própria (ver seção abaixo). Sem animação nova. Com a busca na web ligada, a resposta com busca chega num
 único trecho (desvio dos termos do Google, ver [backend](backend.md#resposta-do-chat-em-stream--spec-0068)).
 
 `sse.test.ts`, `api.test.ts` e `AssistantPage.stream.test.tsx` cobrem parser, contrato,
-renderização incremental, `reset`, `error`, fim sem evento final, troca de conversa e o
-parcial fora do `aria-live`. Não houve teste com leitor de tela real. Ver
+renderização incremental, `reset`, `error`, fim sem evento final e troca de conversa.
+Não houve teste com leitor de tela real. Ver
 [evidência frontend](../../specs/0068-assistente-respostas-em-stream/frontend-evidence.md).
+
+## Anúncio da resposta ao leitor de tela — spec 0069
+
+A `ResearchArea` renderiza, só nas rotas do Assistente, a região
+`<p id="assistant-announcer" role="status" aria-live="polite" className="sr-only">`
+**fora** da `AssistantPage`. A página é recriada a cada navegação (`key={location.key}`);
+com a região no layout, ela já existe antes do conteúdo e sobrevive à ida para a conversa
+recém-criada. A página recebe `announce(text, keepOnNavigation?)`:
+
+| Momento | Texto da região |
+|---|---|
+| Envio | "Preparando uma resposta…" |
+| Primeiro trecho (`delta`) | vazio; os trechos não são anunciados |
+| `done` | "Resposta de BestPrice IA: <texto da resposta>" |
+| Erro | vazio; o erro segue em `role="alert"` |
+| Qualquer navegação | vazio, exceto a do próprio envio para a conversa criada |
+
+A lista de mensagens não é mais `aria-live`, então abrir o histórico não lê as
+mensagens antigas; o parcial perdeu `aria-busy` e o "Preparando" visível perdeu
+`role="status"`, para não duplicar o anúncio. Nada visual mudou.
+`AssistantPage.a11y.test.tsx` cobre a sequência na conversa nova (com e sem StrictMode),
+o histórico não anunciado, a troca de conversa, o erro e a volta vinda de outra tela;
+`AssistantPage.stream.test.tsx` foi ajustado. Não houve teste com leitor de tela real. Ver
+[spec](../../specs/0069-anuncio-resposta-leitor-de-tela/spec.md) e
+[verificação](../../specs/0069-anuncio-resposta-leitor-de-tela/verification.md).
 
 ## Monitoramento em página única — spec 0063
 
