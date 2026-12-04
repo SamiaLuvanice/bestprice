@@ -104,7 +104,9 @@ AC13b aprovado. A busca do Google em stream não foi exercitada no Stage: no
 ## Pendências
 
 - Busca do Google em stream no Stage: não exercitada, porque não tem plano gratuito no `gemini-3.5-flash-lite` (issue #393).
-- Não houve teste com leitor de tela real (AC11).
+- Não houve teste com leitor de tela real (AC11). Acompanhado pela spec 0069 (Issue #403), que
+  corrige as divergências apontadas na revisão e registra o teste manual em
+  [`specs/0069-anuncio-resposta-leitor-de-tela/verification.md`](../0069-anuncio-resposta-leitor-de-tela/verification.md).
 - Observações de QA sem impacto nos critérios:
   - O-1: cerca de 120 ms sem conteúdo ao remontar a conversa nova;
   - O-2: em conversa nova, a mensagem da pessoa só aparece depois do `done`. Já era assim antes.
