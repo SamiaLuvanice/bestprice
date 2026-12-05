@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: findOversized aponta imagem acima do limite com o tamanho em KB
+ok 1 - findOversized aponta imagem acima do limite com o tamanho em KB
+  ---
+  duration_ms: 7.1583
+  type: 'test'
+  ...
+# Subtest: findOversized aceita imagem dentro do limite, inclusive no limite exato
+ok 2 - findOversized aceita imagem dentro do limite, inclusive no limite exato
+  ---
+  duration_ms: 1.1216
+  type: 'test'
+  ...
+# Subtest: findOversized ignora caminhos isentos
+ok 3 - findOversized ignora caminhos isentos
+  ---
+  duration_ms: 0.7806
+  type: 'test'
+  ...
+# Subtest: findOversized verifica extensão em maiúsculas
+ok 4 - findOversized verifica extensão em maiúsculas
+  ---
+  duration_ms: 0.7476
+  type: 'test'
+  ...
+# Subtest: findOversized ignora arquivo que não é imagem
+ok 5 - findOversized ignora arquivo que não é imagem
+  ---
+  duration_ms: 0.6359
+  type: 'test'
+  ...
+# Subtest: findOversized ignora arquivo inexistente
+ok 6 - findOversized ignora arquivo inexistente
+  ---
+  duration_ms: 0.6462
+  type: 'test'
+  ...
+# Subtest: findOversized aceita caminho com barra invertida do Windows
+ok 7 - findOversized aceita caminho com barra invertida do Windows
+  ---
+  duration_ms: 0.8198
+  type: 'test'
+  ...
+# Subtest: a mensagem de falha cita arquivo, tamanho, limite e as alternativas
+ok 8 - a mensagem de falha cita arquivo, tamanho, limite e as alternativas
+  ---
+  duration_ms: 1.1124
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 350.5806

@@ -1,0 +1,539 @@
+
+▶ automation:test (.): node --test .github/scripts/*.test.cjs .agents/scripts/*.test.mjs
+TAP version 13
+# Subtest: parseYaml lê mapas, listas inline e em bloco, comentários e chaves com aspas
+ok 1 - parseYaml lê mapas, listas inline e em bloco, comentários e chaves com aspas
+  ---
+  duration_ms: 12.464
+  type: 'test'
+  ...
+# Subtest: globToRegExp trata ** como qualquer profundidade e * como um segmento
+ok 2 - globToRegExp trata ** como qualquer profundidade e * como um segmento
+  ---
+  duration_ms: 1.6303
+  type: 'test'
+  ...
+# Subtest: commit-msg aceita Conventional Commits e mensagens automáticas do Git
+ok 3 - commit-msg aceita Conventional Commits e mensagens automáticas do Git
+  ---
+  duration_ms: 3.3739
+  type: 'test'
+  ...
+# Subtest: commit-msg recusa título fora do padrão
+ok 4 - commit-msg recusa título fora do padrão
+  ---
+  duration_ms: 0.4307
+  type: 'test'
+  ...
+# Subtest: commit-msg recusa atribuição a agentes de IA
+ok 5 - commit-msg recusa atribuição a agentes de IA
+  ---
+  duration_ms: 0.8893
+  type: 'test'
+  ...
+# Subtest: cleanMessage ignora o diff do commit -v
+ok 6 - cleanMessage ignora o diff do commit -v
+  ---
+  duration_ms: 0.4542
+  type: 'test'
+  ...
+# Subtest: guarda de branch protegida respeita lista e token de bootstrap
+ok 7 - guarda de branch protegida respeita lista e token de bootstrap
+  ---
+  duration_ms: 0.7461
+  type: 'test'
+  ...
+# Subtest: planGates deriva diretório do escopo e aplica filtros
+ok 8 - planGates deriva diretório do escopo e aplica filtros
+  ---
+  duration_ms: 1.9304
+  type: 'test'
+  ...
+# Subtest: impactedDocs mapeia arquivos alterados e marca docs já tocados
+ok 9 - impactedDocs mapeia arquivos alterados e marca docs já tocados
+  ---
+  duration_ms: 31.6492
+  type: 'test'
+  ...
+# Subtest: findSecrets detecta formatos comuns sem acusar placeholders
+ok 10 - findSecrets detecta formatos comuns sem acusar placeholders
+  ---
+  duration_ms: 4.0801
+  type: 'test'
+  ...
+# Subtest: projectMcp converte remoto e local para Claude e OpenCode
+ok 11 - projectMcp converte remoto e local para Claude e OpenCode
+  ---
+  duration_ms: 3.8064
+  type: 'test'
+  ...
+# Subtest: convertAgentForOpencode troca tools por permissões somente leitura
+ok 12 - convertAgentForOpencode troca tools por permissões somente leitura
+  ---
+  duration_ms: 1.0773
+  type: 'test'
+  ...
+# Subtest: sync --check acusa projeção MCP desatualizada e sync a corrige
+ok 13 - sync --check acusa projeção MCP desatualizada e sync a corrige
+  ---
+  duration_ms: 69.2791
+  type: 'test'
+  ...
+# Subtest: findSecrets não atravessa linhas, ignora [placeholder] e respeita marcador por linha
+ok 14 - findSecrets não atravessa linhas, ignora [placeholder] e respeita marcador por linha
+  ---
+  duration_ms: 0.6813
+  type: 'test'
+  ...
+# Subtest: findTerms casa palavra inteira sem diferenciar maiúsculas
+ok 15 - findTerms casa palavra inteira sem diferenciar maiúsculas
+  ---
+  duration_ms: 21.9598
+  type: 'test'
+  ...
+# Subtest: commit-msg aceita coautores humanos com nomes que coincidem com agentes
+ok 16 - commit-msg aceita coautores humanos com nomes que coincidem com agentes
+  ---
+  duration_ms: 1.1368
+  type: 'test'
+  ...
+# Subtest: parseYaml aceita lista compacta e apóstrofo em valor sem aspas
+ok 17 - parseYaml aceita lista compacta e apóstrofo em valor sem aspas
+  ---
+  duration_ms: 1.9778
+  type: 'test'
+  ...
+# Subtest: sync preserva pasta real em backup e só remove regras do Cursor que gerou
+ok 18 - sync preserva pasta real em backup e só remove regras do Cursor que gerou
+  ---
+  duration_ms: 88.9517
+  type: 'test'
+  ...
+# Subtest: findOversized aponta imagem acima do limite com o tamanho em KB
+ok 19 - findOversized aponta imagem acima do limite com o tamanho em KB
+  ---
+  duration_ms: 6.3362
+  type: 'test'
+  ...
+# Subtest: findOversized aceita imagem dentro do limite, inclusive no limite exato
+ok 20 - findOversized aceita imagem dentro do limite, inclusive no limite exato
+  ---
+  duration_ms: 0.6527
+  type: 'test'
+  ...
+# Subtest: findOversized ignora caminhos isentos
+ok 21 - findOversized ignora caminhos isentos
+  ---
+  duration_ms: 0.4184
+  type: 'test'
+  ...
+# Subtest: findOversized verifica extensão em maiúsculas
+ok 22 - findOversized verifica extensão em maiúsculas
+  ---
+  duration_ms: 0.795
+  type: 'test'
+  ...
+# Subtest: findOversized ignora arquivo que não é imagem
+ok 23 - findOversized ignora arquivo que não é imagem
+  ---
+  duration_ms: 0.5829
+  type: 'test'
+  ...
+# Subtest: findOversized ignora arquivo inexistente
+ok 24 - findOversized ignora arquivo inexistente
+  ---
+  duration_ms: 0.6079
+  type: 'test'
+  ...
+# Subtest: findOversized aceita caminho com barra invertida do Windows
+ok 25 - findOversized aceita caminho com barra invertida do Windows
+  ---
+  duration_ms: 0.7703
+  type: 'test'
+  ...
+# Subtest: a mensagem de falha cita arquivo, tamanho, limite e as alternativas
+ok 26 - a mensagem de falha cita arquivo, tamanho, limite e as alternativas
+  ---
+  duration_ms: 0.9631
+  type: 'test'
+  ...
+# Subtest: sinais saudáveis não geram falha
+ok 27 - sinais saudáveis não geram falha
+  ---
+  duration_ms: 11.1365
+  type: 'test'
+  ...
+# Subtest: atraso pausado é informativo, não falha
+ok 28 - atraso pausado é informativo, não falha
+  ---
+  duration_ms: 0.5954
+  type: 'test'
+  ...
+# Subtest: API fora do ar e worker parado aparecem como falha
+ok 29 - API fora do ar e worker parado aparecem como falha
+  ---
+  duration_ms: 0.5456
+  type: 'test'
+  ...
+# Subtest: checagem ilegível ou com configuração inválida é falha
+ok 30 - checagem ilegível ou com configuração inválida é falha
+  ---
+  duration_ms: 3.3259
+  type: 'test'
+  ...
+# Subtest: matriz de decisões: abrir, manter, comentar, fechar
+ok 31 - matriz de decisões: abrir, manter, comentar, fechar
+  ---
+  duration_ms: 2.1175
+  type: 'test'
+  ...
+# Subtest: a assinatura mais recente vem do último comentário com marcador
+ok 32 - a assinatura mais recente vem do último comentário com marcador
+  ---
+  duration_ms: 5.2474
+  type: 'test'
+  ...
+# Subtest: primeira falha cria o rótulo e abre a Issue
+ok 33 - primeira falha cria o rótulo e abre a Issue
+  ---
+  duration_ms: 2.9776
+  type: 'test'
+  ...
+# Subtest: falha inalterada não comenta; falha nova comenta; recuperação comenta e fecha
+ok 34 - falha inalterada não comenta; falha nova comenta; recuperação comenta e fecha
+  ---
+  duration_ms: 2.1517
+  type: 'test'
+  ...
+# Subtest: tudo saudável sem Issue aberta não faz nada
+ok 35 - tudo saudável sem Issue aberta não faz nada
+  ---
+  duration_ms: 1.1827
+  type: 'test'
+  ...
+# Subtest: uma tarefa exige fechamento explícito da Issue indicada na branch
+ok 36 - uma tarefa exige fechamento explícito da Issue indicada na branch
+  ---
+  duration_ms: 5.5649
+  type: 'test'
+  ...
+# Subtest: referência em comentário ou bloco de código não fecha tarefa
+ok 37 - referência em comentário ou bloco de código não fecha tarefa
+  ---
+  duration_ms: 0.6283
+  type: 'test'
+  ...
+# Subtest: promoção para stage só aceita develop do mesmo repositório
+ok 38 - promoção para stage só aceita develop do mesmo repositório
+  ---
+  duration_ms: 0.861
+  type: 'test'
+  ...
+# Subtest: sincronização reversa stage para develop é permitida no mesmo repositório
+ok 39 - sincronização reversa stage para develop é permitida no mesmo repositório
+  ---
+  duration_ms: 0.659
+  type: 'test'
+  ...
+# Subtest: API rejeita PR usada como Issue e Issue já fechada
+ok 40 - API rejeita PR usada como Issue e Issue já fechada
+  ---
+  duration_ms: 2.9659
+  type: 'test'
+  ...
+# Subtest: todos os commits de tarefa precisam referenciar a Issue exata
+ok 41 - todos os commits de tarefa precisam referenciar a Issue exata
+  ---
+  duration_ms: 1.4082
+  type: 'test'
+  ...
+# Subtest: PRs maiores que o limite da API não passam como rastreáveis
+ok 42 - PRs maiores que o limite da API não passam como rastreáveis
+  ---
+  duration_ms: 3.5574
+  type: 'test'
+  ...
+# Subtest: Issue usa somente estados existentes e distingue merge em develop
+ok 43 - Issue usa somente estados existentes e distingue merge em develop
+  ---
+  duration_ms: 3.9504
+  type: 'test'
+  ...
+# Subtest: Issue aberta sem responsável e com spec pronta vai para Ready
+ok 44 - Issue aberta sem responsável e com spec pronta vai para Ready
+  ---
+  duration_ms: 0.6392
+  type: 'test'
+  ...
+# Subtest: PR draft, revisão, fechamento e merge seguem develop e stage
+ok 45 - PR draft, revisão, fechamento e merge seguem develop e stage
+  ---
+  duration_ms: 1.4865
+  type: 'test'
+  ...
+# Subtest: push de tag SemVer publica somente o SHA atual de stage
+ok 46 - push de tag SemVer publica somente o SHA atual de stage
+  ---
+  duration_ms: 7.4852
+  type: 'test'
+  ...
+# Subtest: push rejeita tags fora de SemVer estável, inclusive tags build
+ok 47 - push rejeita tags fora de SemVer estável, inclusive tags build
+  ---
+  duration_ms: 0.9217
+  type: 'test'
+  ...
+# Subtest: dispatch só recupera versão existente no SHA da ponta atual de stage
+ok 48 - dispatch só recupera versão existente no SHA da ponta atual de stage
+  ---
+  duration_ms: 1.1652
+  type: 'test'
+  ...
+# Subtest: eventos de branch e versões desconhecidas são rejeitados
+ok 49 - eventos de branch e versões desconhecidas são rejeitados
+  ---
+  duration_ms: 0.5957
+  type: 'test'
+  ...
+# Subtest: tag leve resolve diretamente para commit
+ok 50 - tag leve resolve diretamente para commit
+  ---
+  duration_ms: 0.8747
+  type: 'test'
+  ...
+# Subtest: tag anotada é dereferenciada até o commit
+ok 51 - tag anotada é dereferenciada até o commit
+  ---
+  duration_ms: 0.9211
+  type: 'test'
+  ...
+# Subtest: somente feature/<spec>-issue-<n>-<slug> vincula spec e Issue
+ok 52 - somente feature/<spec>-issue-<n>-<slug> vincula spec e Issue
+  ---
+  duration_ms: 6.3081
+  type: 'test'
+  ...
+# Subtest: status vem do cabeçalho e ignora comentário
+ok 53 - status vem do cabeçalho e ignora comentário
+  ---
+  duration_ms: 1.7036
+  type: 'test'
+  ...
+# Subtest: spec.md grande demais para a API de conteúdo é ilegível, sem falhar
+ok 54 - spec.md grande demais para a API de conteúdo é ilegível, sem falhar
+  ---
+  duration_ms: 2.5535
+  type: 'test'
+  ...
+# Subtest: cabeçalho ausente ou status inválido tornam a spec ilegível
+ok 55 - cabeçalho ausente ou status inválido tornam a spec ilegível
+  ---
+  duration_ms: 18.4119
+  type: 'test'
+  ...
+# Subtest: push só conta quando altera a spec da própria branch
+ok 56 - push só conta quando altera a spec da própria branch
+  ---
+  duration_ms: 3.4539
+  type: 'test'
+  ...
+# Subtest: Issue fica pronta quando ao menos uma branch tem a spec pronta
+ok 57 - Issue fica pronta quando ao menos uma branch tem a spec pronta
+  ---
+  duration_ms: 3.0276
+  type: 'test'
+  ...
+# Subtest: branch sem pasta ou sem spec.md fica fora de Ready sem aviso
+ok 58 - branch sem pasta ou sem spec.md fica fora de Ready sem aviso
+  ---
+  duration_ms: 1.3495
+  type: 'test'
+  ...
+# Subtest: spec ilegível ou pasta ambígua gera aviso com branch e motivo
+ok 59 - spec ilegível ou pasta ambígua gera aviso com branch e motivo
+  ---
+  duration_ms: 2.1836
+  type: 'test'
+  ...
+# Subtest: leitura usa o SHA atual da branch, não o do evento
+ok 60 - leitura usa o SHA atual da branch, não o do evento
+  ---
+  duration_ms: 2.0446
+  type: 'test'
+  ...
+# Subtest: reexecução de evento antigo usa a base atual da PR e é idempotente
+ok 61 - reexecução de evento antigo usa a base atual da PR e é idempotente
+  ---
+  duration_ms: 7.2404
+  type: 'test'
+  ...
+# Subtest: Issue fechada resolve PR vinculada pelo instante do fechamento e branch padrão
+ok 62 - Issue fechada resolve PR vinculada pelo instante do fechamento e branch padrão
+  ---
+  duration_ms: 2.0963
+  type: 'test'
+  ...
+# Subtest: Issue fechada por PR com evento registrado 1 s depois de closed_at vai para Develop
+ok 63 - Issue fechada por PR com evento registrado 1 s depois de closed_at vai para Develop
+  ---
+  duration_ms: 1.3066
+  type: 'test'
+  ...
+# Subtest: Issue reaberta e fechada manualmente não herda a PR de um fechamento anterior
+ok 64 - Issue reaberta e fechada manualmente não herda a PR de um fechamento anterior
+  ---
+  duration_ms: 0.9259
+  type: 'test'
+  ...
+# Subtest: fechamento manual 30 s depois de um merge usa o evento mais recente, não o da PR
+ok 65 - fechamento manual 30 s depois de um merge usa o evento mais recente, não o da PR
+  ---
+  duration_ms: 1.0862
+  type: 'test'
+  ...
+# Subtest: Issue cujo fechamento mais recente está distante de closed_at não é atribuída à PR
+ok 66 - Issue cujo fechamento mais recente está distante de closed_at não é atribuída à PR
+  ---
+  duration_ms: 0.9573
+  type: 'test'
+  ...
+# Subtest: fechamento a 60 s de closed_at é aceito e a 61 s não
+ok 67 - fechamento a 60 s de closed_at é aceito e a 61 s não
+  ---
+  duration_ms: 2.1924
+  type: 'test'
+  ...
+# Subtest: closed_at ausente ou inválido não atribui o fechamento à PR
+ok 68 - closed_at ausente ou inválido não atribui o fechamento à PR
+  ---
+  duration_ms: 1.5152
+  type: 'test'
+  ...
+# Subtest: Issue não planejada retorna a Backlog e informa falta de Canceled
+ok 69 - Issue não planejada retorna a Backlog e informa falta de Canceled
+  ---
+  duration_ms: 1.7861
+  type: 'test'
+  ...
+# Subtest: base aposentada main falha antes de alterar o Project
+ok 70 - base aposentada main falha antes de alterar o Project
+  ---
+  duration_ms: 5.6101
+  type: 'test'
+  ...
+# Subtest: branch-base não suportada falha antes de descobrir ou alterar o Project
+ok 71 - branch-base não suportada falha antes de descobrir ou alterar o Project
+  ---
+  duration_ms: 1.0507
+  type: 'test'
+  ...
+# Subtest: status exigido ausente falha antes de adicionar item
+ok 72 - status exigido ausente falha antes de adicionar item
+  ---
+  duration_ms: 0.7677
+  type: 'test'
+  ...
+# Subtest: ausência da credencial é informativa e não declara sucesso de sincronização
+ok 73 - ausência da credencial é informativa e não declara sucesso de sincronização
+  ---
+  duration_ms: 0.5378
+  type: 'test'
+  ...
+# Subtest: push que torna a spec pronta leva a Issue da branch a Ready
+ok 74 - push que torna a spec pronta leva a Issue da branch a Ready
+  ---
+  duration_ms: 8.3147
+  type: 'test'
+  ...
+# Subtest: push que tira a spec de pronta devolve a Issue a Backlog
+ok 75 - push que tira a spec de pronta devolve a Issue a Backlog
+  ---
+  duration_ms: 3.4288
+  type: 'test'
+  ...
+# Subtest: responsável tem precedência sobre spec pronta
+ok 76 - responsável tem precedência sobre spec pronta
+  ---
+  duration_ms: 1.7745
+  type: 'test'
+  ...
+# Subtest: evento de Issue e reconciliação manual consideram a spec da branch
+ok 77 - evento de Issue e reconciliação manual consideram a spec da branch
+  ---
+  duration_ms: 2.4885
+  type: 'test'
+  ...
+# Subtest: branch recém-criada sem spec mantém Backlog sem aviso
+ok 78 - branch recém-criada sem spec mantém Backlog sem aviso
+  ---
+  duration_ms: 1.5387
+  type: 'test'
+  ...
+# Subtest: spec ilegível mantém Backlog, avisa no resumo e não falha
+ok 79 - spec ilegível mantém Backlog, avisa no resumo e não falha
+  ---
+  duration_ms: 1.7786
+  type: 'test'
+  ...
+# Subtest: Issue fechada ignora a spec da branch
+ok 80 - Issue fechada ignora a spec da branch
+  ---
+  duration_ms: 0.5161
+  type: 'test'
+  ...
+# Subtest: push fora do padrão ou sem alterar a spec da branch não altera o Project
+ok 81 - push fora do padrão ou sem alterar a spec da branch não altera o Project
+  ---
+  duration_ms: 0.9749
+  type: 'test'
+  ...
+# Subtest: force-push é tratado como alteração da spec, mesmo com diff vazio
+ok 82 - force-push é tratado como alteração da spec, mesmo com diff vazio
+  ---
+  duration_ms: 1.5255
+  type: 'test'
+  ...
+# Subtest: remoção de branch não sincroniza nem falha
+ok 83 - remoção de branch não sincroniza nem falha
+  ---
+  duration_ms: 0.7066
+  type: 'test'
+  ...
+# Subtest: primeiro push da branch é tratado como alteração da spec
+ok 84 - primeiro push da branch é tratado como alteração da spec
+  ---
+  duration_ms: 1.1734
+  type: 'test'
+  ...
+# Subtest: push que aponta Issue inexistente ou PR não altera o Project e não falha
+ok 85 - push que aponta Issue inexistente ou PR não altera o Project e não falha
+  ---
+  duration_ms: 1.1207
+  type: 'test'
+  ...
+1..85
+# tests 85
+# suites 0
+# pass 85
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 672.979
+
+▶ automation:harness (.): node .agents/scripts/sync.mjs --check && node .agents/scripts/diagnose.mjs
+MCP:
+  = .mcp.json
+  = opencode.json
+  = .cursor/mcp.json
+Projeções em dia.
+aviso: pasta sem worktree registrada: ~/learning/bestprice/.worktrees/feature-0050-issue-275-landing-publica-nova — conferir o conteúdo e remover manualmente
+aviso: pasta sem worktree registrada: ~/learning/bestprice/.worktrees/feature-0069-issue-403-leitor-de-tela-stream — conferir o conteúdo e remover manualmente
+Harness válido: ~\Learning\bestprice\.worktrees\feature-0071-issue-409-evidencias-visuais-leves
+
+▶ automation:images (.): node .agents/scripts/image-budget.mjs --all
+
+Resumo dos portões:
+  ✔ automation:test        0.9s
+  ✔ automation:harness     4.3s
+  ✔ automation:images      0.4s

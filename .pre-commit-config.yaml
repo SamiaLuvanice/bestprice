@@ -12,6 +12,12 @@ repos:
         language: system
         stages: [commit-msg]
         pass_filenames: true
+      # Peso das imagens versionadas (harness.yaml → images; spec 0071).
+      - id: image-budget
+        name: imagens dentro do limite (spec 0071)
+        entry: node .agents/scripts/image-budget.mjs
+        language: system
+        files: '(?i)\.(png|jpe?g|webp|gif)$'
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1

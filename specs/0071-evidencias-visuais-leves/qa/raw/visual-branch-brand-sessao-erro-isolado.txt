@@ -1,0 +1,146 @@
+
+Running 4 tests using 4 workers
+
+  ✘  2 [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem (9.1s)
+  ✘  1 [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem (9.1s)
+  ✘  4 [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem (9.0s)
+  ✘  3 [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem (9.1s)
+
+
+  1) [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('alert')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      55 |     await page.goto(path, { waitUntil: 'domcontentloaded' })
+      56 |     if (state === 'loading') await expect(page.getByRole('status')).toHaveText('Carregando sua conta…')
+    > 57 |     else if (state === 'error') await expect(page.getByRole('alert')).toBeVisible()
+         |                                                                       ^
+      58 |     else await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      59 |     await page.locator('img[src*="logo-bestprice"]').first().waitFor({ state: 'attached' })
+      60 |     await page.waitForFunction(() => Array.from(document.images).filter((image) => image.src.includes('logo-bestprice')).every((image) => image.complete))
+        at ~\Learning\bestprice\.worktrees\feature-0071-issue-409-evidencias-visuais-leves\frontend\tests\visual\brand.spec.ts:57:71
+
+    Error Context: ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch-iso\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-390\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch-iso\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-390\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch-iso\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-390\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('alert')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      55 |     await page.goto(path, { waitUntil: 'domcontentloaded' })
+      56 |     if (state === 'loading') await expect(page.getByRole('status')).toHaveText('Carregando sua conta…')
+    > 57 |     else if (state === 'error') await expect(page.getByRole('alert')).toBeVisible()
+         |                                                                       ^
+      58 |     else await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      59 |     await page.locator('img[src*="logo-bestprice"]').first().waitFor({ state: 'attached' })
+      60 |     await page.waitForFunction(() => Array.from(document.images).filter((image) => image.src.includes('logo-bestprice')).every((image) => image.complete))
+        at ~\Learning\bestprice\.worktrees\feature-0071-issue-409-evidencias-visuais-leves\frontend\tests\visual\brand.spec.ts:57:71
+
+    Error Context: ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch-iso\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-320\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch-iso\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-320\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch-iso\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-320\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('alert')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      55 |     await page.goto(path, { waitUntil: 'domcontentloaded' })
+      56 |     if (state === 'loading') await expect(page.getByRole('status')).toHaveText('Carregando sua conta…')
+    > 57 |     else if (state === 'error') await expect(page.getByRole('alert')).toBeVisible()
+         |                                                                       ^
+      58 |     else await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      59 |     await page.locator('img[src*="logo-bestprice"]').first().waitFor({ state: 'attached' })
+      60 |     await page.waitForFunction(() => Array.from(document.images).filter((image) => image.src.includes('logo-bestprice')).every((image) => image.complete))
+        at ~\Learning\bestprice\.worktrees\feature-0071-issue-409-evidencias-visuais-leves\frontend\tests\visual\brand.spec.ts:57:71
+
+    Error Context: ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch-iso\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-768\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch-iso\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-768\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch-iso\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-768\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('alert')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      55 |     await page.goto(path, { waitUntil: 'domcontentloaded' })
+      56 |     if (state === 'loading') await expect(page.getByRole('status')).toHaveText('Carregando sua conta…')
+    > 57 |     else if (state === 'error') await expect(page.getByRole('alert')).toBeVisible()
+         |                                                                       ^
+      58 |     else await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      59 |     await page.locator('img[src*="logo-bestprice"]').first().waitFor({ state: 'attached' })
+      60 |     await page.waitForFunction(() => Array.from(document.images).filter((image) => image.src.includes('logo-bestprice')).every((image) => image.complete))
+        at ~\Learning\bestprice\.worktrees\feature-0071-issue-409-evidencias-visuais-leves\frontend\tests\visual\brand.spec.ts:57:71
+
+    Error Context: ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch-iso\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-1280\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch-iso\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-1280\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch-iso\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-1280\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+    [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+    [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+    [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem

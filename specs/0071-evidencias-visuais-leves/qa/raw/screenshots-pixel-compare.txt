@@ -1,0 +1,1 @@
+referencias=42 pixel_identicas=42 diferentes=0

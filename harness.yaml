@@ -34,6 +34,14 @@ quality:
   frontend_build_command: npm run build:check
   automation_test_command: node --test .github/scripts/*.test.cjs .agents/scripts/*.test.mjs
   automation_harness_command: node .agents/scripts/sync.mjs --check && node .agents/scripts/diagnose.mjs
+  automation_images_command: node .agents/scripts/image-budget.mjs --all
+# Lido por .agents/scripts/image-budget.mjs (spec 0071).
+images:
+  max_kb: 500
+  extensions: [png, jpg, jpeg, webp, gif]
+  # Só compactação sem perda; ver .agents/rules/evidencia.md.
+  exempt:
+    - "frontend/tests/visual/__screenshots__/**"
 # Lido por .agents/scripts/diagnose.mjs.
 diagnose:
   # Identificadores de outros projetos/clientes que não podem vazar para este repositório.

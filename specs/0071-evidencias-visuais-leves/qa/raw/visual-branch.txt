@@ -1,0 +1,1281 @@
+
+> bestprice-frontend@0.1.0 test:visual
+> playwright test --workers=4 --output ~/AppData/Local/Temp/claude/s/359968163599/scratchpad/pw-branch
+
+
+Running 813 tests using 4 workers
+
+  ✓    1 [viewport-390] › tests\visual\assistant-hero.spec.ts:5:1 › assistente: mascote dentro do halo e sem cobrir título e subtítulo (3.7s)
+  ✓    3 [viewport-390] › tests\visual\assistant.spec.ts:110:3 › estado empty: escrita e lista independentes (3.8s)
+  ✓    5 [viewport-390] › tests\visual\assistant.spec.ts:110:3 › estado disabled: escrita e lista independentes (2.8s)
+  ✓    2 [viewport-390] › tests\visual\assistant.spec.ts:85:1 › conversa: retomada, texto longo e escrita móvel alcançável (6.7s)
+  ✓    6 [viewport-390] › tests\visual\assistant.spec.ts:110:3 › estado error: escrita e lista independentes (2.8s)
+  ✓    4 [viewport-390] › tests\visual\assistant.spec.ts:36:1 › inicial: composição, imagem original, navegação e acessibilidade (8.9s)
+  ✓    8 [viewport-390] › tests\visual\assistant.spec.ts:126:1 › títulos e mensagens sem espaços não criam rolagem horizontal (2.9s)
+  ✓    7 [viewport-390] › tests\visual\assistant.spec.ts:110:3 › estado loading: escrita e lista independentes (3.1s)
+  ✓    9 [viewport-390] › tests\visual\assistant.spec.ts:137:1 › shell: teclado desktop e página única do monitoramento (3.2s)
+  ✓   11 [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca login: identidade e logo persistem (7.6s)
+  ✓   13 [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca produtos: identidade e logo persistem (7.7s)
+  ✓   12 [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca inicio: identidade e logo persistem (8.5s)
+  ✓   10 [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca landing: identidade e logo persistem (12.0s)
+  ✓   15 [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca alertas: identidade e logo persistem (6.8s)
+  ✓   14 [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca detalhe-erro: identidade e logo persistem (7.5s)
+  ✓   16 [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca nao-encontrada: identidade e logo persistem (6.6s)
+  ✓   17 [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca sessao-carregando: identidade e logo persistem (6.1s)
+  ✓   21 [viewport-390] › tests\visual\catalog.spec.ts:71:1 › catálogo: Button sm tem 36 px visíveis e alvo de toque de 44 px (4.3s)
+  -   22 [viewport-390] › tests\visual\ds-measures.spec.ts:37:1 › AC04/AC12: estilos calculados e contraste de borda e foco no catálogo
+  -   23 [viewport-390] › tests\visual\ds-measures.spec.ts:108:3 › AC09: destino ativo usa o rosa do token (1280 px)
+  ✘   18 [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem (7.5s)
+  -   24 [viewport-390] › tests\visual\ds-measures.spec.ts:108:3 › AC09: destino ativo usa o rosa do token (390 px)
+  -   25 [viewport-390] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (390 px)
+  -   26 [viewport-390] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (768 px)
+  -   27 [viewport-390] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (1280 px)
+  -   28 [viewport-390] › tests\visual\evidence-0049.spec.ts:117:5 › evidência 0049 (lista A × Figma) › entrar · desktop
+  -   29 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-1 · desktop
+  -   30 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-2 · desktop
+  -   31 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-3 · desktop
+  -   32 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-4 · desktop
+  -   33 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-5 · desktop
+  -   34 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-6 · desktop
+  -   35 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-7 · desktop
+  -   36 [viewport-390] › tests\visual\evidence-0049.spec.ts:175:5 › evidência 0049 (lista A × Figma) › assistente-inicio · desktop
+  -   37 [viewport-390] › tests\visual\evidence-0049.spec.ts:184:5 › evidência 0049 (lista A × Figma) › assistente-conversa · desktop
+  -   38 [viewport-390] › tests\visual\evidence-0049.spec.ts:193:5 › evidência 0049 (lista A × Figma) › historico · desktop
+  -   39 [viewport-390] › tests\visual\evidence-0049.spec.ts:203:5 › evidência 0049 (lista A × Figma) › monitoramento-vazio · desktop
+  -   40 [viewport-390] › tests\visual\evidence-0049.spec.ts:217:5 › evidência 0049 (lista A × Figma) › monitoramento-produtos · desktop
+  -   41 [viewport-390] › tests\visual\evidence-0049.spec.ts:117:5 › evidência 0049 (lista A × Figma) › entrar · mobile
+  -   42 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-1 · mobile
+  -   43 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-2 · mobile
+  -   44 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-3 · mobile
+  -   45 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-4 · mobile
+  -   46 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-5 · mobile
+  -   47 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-6 · mobile
+  -   48 [viewport-390] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-7 · mobile
+  -   49 [viewport-390] › tests\visual\evidence-0049.spec.ts:175:5 › evidência 0049 (lista A × Figma) › assistente-inicio · mobile
+  -   50 [viewport-390] › tests\visual\evidence-0049.spec.ts:184:5 › evidência 0049 (lista A × Figma) › assistente-conversa · mobile
+  -   51 [viewport-390] › tests\visual\evidence-0049.spec.ts:193:5 › evidência 0049 (lista A × Figma) › historico · mobile
+  -   52 [viewport-390] › tests\visual\evidence-0049.spec.ts:203:5 › evidência 0049 (lista A × Figma) › monitoramento-vazio · mobile
+  -   53 [viewport-390] › tests\visual\evidence-0049.spec.ts:217:5 › evidência 0049 (lista A × Figma) › monitoramento-produtos · mobile
+  -   54 [viewport-390] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · carregando-conversas
+  -   55 [viewport-390] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · historico-vazio
+  -   56 [viewport-390] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · falha-lista
+  -   57 [viewport-390] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · envio-em-andamento
+  -   58 [viewport-390] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · falha-envio
+  -   59 [viewport-390] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · ia-indisponivel
+  -   60 [viewport-390] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · carregando
+  -   61 [viewport-390] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · primeiro-preco
+  -   62 [viewport-390] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · falha
+  ✓   20 [viewport-390] › tests\visual\catalog.spec.ts:36:1 › catálogo: estados abertos por teclado (select, menu, tooltip, diálogo e toast) (9.6s)
+  -   63 [viewport-390] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · atualizacao-indisponivel
+  -   64 [viewport-390] › tests\visual\evidence-0049.spec.ts:311:3 › evidência 0049 (lista A × Figma) › estados-mobile · conversas-recentes
+  -   65 [viewport-390] › tests\visual\evidence-0049.spec.ts:321:3 › evidência 0049 (lista A × Figma) › estados-mobile · falha-envio
+  -   66 [viewport-390] › tests\visual\evidence-0050.spec.ts:44:5 › evidência 0050 › seções · mobile
+  -   67 [viewport-390] › tests\visual\evidence-0050.spec.ts:44:5 › evidência 0050 › seções · desktop
+  -   68 [viewport-390] › tests\visual\evidence-0050.spec.ts:55:3 › evidência 0050 › barra fixa e menu aberto · mobile
+  -   70 [viewport-390] › tests\visual\grounding.spec.ts:62:1 › chip de sugestão do Google abre em nova página sem navegar o iframe nem enviar referrer
+  -   69 [viewport-390] › tests\visual\grounding.spec.ts:34:1 › bloco de pesquisa na web cabe e é acessível em 320/390/768/1280/1440 px
+  -   73 [viewport-390] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (320 px)
+  ✓   72 [viewport-390] › tests\visual\history.spec.ts:70:3 › estado empty preserva busca e prazo de guarda (4.2s)
+  ✓   74 [viewport-390] › tests\visual\history.spec.ts:70:3 › estado error preserva busca e prazo de guarda (4.2s)
+  ✓   19 [viewport-390] › tests\visual\catalog.spec.ts:16:1 › catálogo do design system: seções, fonte local e acessibilidade (15.5s)
+  ✓   71 [viewport-390] › tests\visual\history.spec.ts:30:1 › histórico: cards, ações, busca por teclado e acessibilidade (7.3s)
+  ✓   76 [viewport-390] › tests\visual\history.spec.ts:84:1 › títulos sem espaços não criam overflow (2.2s)
+  -   79 [viewport-390] › tests\visual\landing-metrics.spec.ts:30:3 › tipografia do quadro desktop (1440 px) igual à do Figma
+  -   80 [viewport-390] › tests\visual\landing-metrics.spec.ts:30:3 › tipografia do quadro mobile (390 px) igual à do Figma
+[WebServer] 11:32:48 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:32:48 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓   75 [viewport-390] › tests\visual\history.spec.ts:70:3 › estado loading preserva busca e prazo de guarda (4.2s)
+  -   81 [viewport-390] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro ligado
+  -   82 [viewport-390] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro carregando
+  -   83 [viewport-390] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro desligado
+  -   84 [viewport-390] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro com falha
+[WebServer] 11:32:49 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:32:49 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -   85 [viewport-390] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sessão em verificação, cadastro ligado
+  -   86 [viewport-390] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sessão com falha na verificação, cadastro ligado
+  -   87 [viewport-390] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › com sessão
+  -   88 [viewport-390] › tests\visual\landing.spec.ts:118:3 › AC03 — destinos das ações › âncoras rolam até a seção sem sair da página
+  -   89 [viewport-390] › tests\visual\landing.spec.ts:127:3 › AC03 — destinos das ações › depois de concluir Entrar, "Entrar" leva ao destino padrão
+  ✓   78 [viewport-390] › tests\visual\interaction.spec.ts:51:1 › movimento reduzido mantém o controle de senha e foco visível (2.2s)
+  -   90 [viewport-390] › tests\visual\landing.spec.ts:140:3 › AC04/AC05/AC07 — link do hero até o monitoramento › sem sessão: recarregar, alternar Entrar ↔ Criar conta e voltar não perdem o link; Entrar leva ao monitoramento
+  -   91 [viewport-390] › tests\visual\landing.spec.ts:170:3 › AC04/AC05/AC07 — link do hero até o monitoramento › sem sessão e cadastro ligado: concluir Criar conta leva ao monitoramento com o link
+  -   92 [viewport-390] › tests\visual\landing.spec.ts:185:3 › AC04/AC05/AC07 — link do hero até o monitoramento › com sessão: o hero leva direto ao monitoramento com o link, sem criar acompanhamento
+  -   93 [viewport-390] › tests\visual\landing.spec.ts:203:3 › AC04/AC05/AC07 — link do hero até o monitoramento › outra aba não recebe o link e um novo envio substitui o anterior
+  -   94 [viewport-390] › tests\visual\landing.spec.ts:223:3 › AC04/AC05/AC07 — link do hero até o monitoramento › campo vazio mostra a mensagem associada e não sai da página
+  -   95 [viewport-390] › tests\visual\landing.spec.ts:236:3 › AC08/AC09 — movimento › progresso ligado à rolagem acompanha os dois sentidos
+  -   96 [viewport-390] › tests\visual\landing.spec.ts:258:3 › AC08/AC09 — movimento › durações, atrasos e curvas declarados são os das notas do Figma
+  -   98 [viewport-390] › tests\visual\landing.spec.ts:305:3 › AC08/AC09 — movimento › movimento reduzido: nada roda e tudo aparece no estado final
+  -   97 [viewport-390] › tests\visual\landing.spec.ts:291:3 › AC08/AC09 — movimento › assistente: a mensagem aparece, "Preparando…" e a resposta 1,2 s depois
+  -   99 [viewport-390] › tests\visual\landing.spec.ts:333:5 › AC10 — companheiro de rolagem › em 768 px mostra a frase da seção, some no hero e no CTA e não cobre ações
+  -  100 [viewport-390] › tests\visual\landing.spec.ts:333:5 › AC10 — companheiro de rolagem › em 1280 px mostra a frase da seção, some no hero e no CTA e não cobre ações
+  -  101 [viewport-390] › tests\visual\landing.spec.ts:333:5 › AC10 — companheiro de rolagem › em 1440 px mostra a frase da seção, some no hero e no CTA e não cobre ações
+  -  102 [viewport-390] › tests\visual\landing.spec.ts:370:5 › AC10 — companheiro de rolagem › em 320 px não aparece
+  -  103 [viewport-390] › tests\visual\landing.spec.ts:370:5 › AC10 — companheiro de rolagem › em 390 px não aparece
+  -  104 [viewport-390] › tests\visual\landing.spec.ts:382:1 › AC11 — cada pergunta abre e fecha pelo teclado e anuncia o estado
+  -  107 [viewport-390] › tests\visual\landing.spec.ts:463:5 › AC13 — percurso só com teclado › em 390 px cada foco é visível e está na tela
+  -  108 [viewport-390] › tests\visual\landing.spec.ts:504:5 › AC13 — percurso só com teclado › em 390 px o campo do hero leva a "Monitorar preço" só com teclado
+  ✓   77 [viewport-390] › tests\visual\interaction.spec.ts:12:1 › navegação pública recupera o foco por teclado (6.1s)
+  -  109 [viewport-390] › tests\visual\landing.spec.ts:463:5 › AC13 — percurso só com teclado › em 1280 px cada foco é visível e está na tela
+  -  110 [viewport-390] › tests\visual\landing.spec.ts:527:1 › A1 — selo "menor preço" da Demonstração inteiro dentro do painel
+  -  111 [viewport-390] › tests\visual\landing.spec.ts:504:5 › AC13 — percurso só com teclado › em 1280 px o campo do hero leva a "Monitorar preço" só com teclado
+  -  112 [viewport-390] › tests\visual\landing.spec.ts:558:5 › AC15 — carregamento estável › em 1440 px: hero utilizável antes das animações, CLS ≤ 0,1 e sem fontes externas
+  -  113 [viewport-390] › tests\visual\landing.spec.ts:558:5 › AC15 — carregamento estável › em 390 px: hero utilizável antes das animações, CLS ≤ 0,1 e sem fontes externas
+  -  114 [viewport-390] › tests\visual\landing.spec.ts:607:1 › o link "Pular para o conteúdo" só aparece quando focado
+  -  115 [viewport-390] › tests\visual\landing.spec.ts:624:1 › mobile: cenas do Problema em carrossel rolável pelo teclado, com indicadores e sem rolagem da página
+  -  117 [viewport-390] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1024 px (preço de 5 dígitos e nome longo)
+  -  118 [viewport-390] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1100 px (preço de 5 dígitos e nome longo)
+  -  119 [viewport-390] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1200 px (preço de 5 dígitos e nome longo)
+  -  120 [viewport-390] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1280 px (preço de 5 dígitos e nome longo)
+  -  121 [viewport-390] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1440 px (preço de 5 dígitos e nome longo)
+  -  122 [viewport-390] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1024 px (preço de 5 dígitos e nome longo)
+[WebServer] 11:32:54 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:32:54 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -  123 [viewport-390] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1100 px (preço de 5 dígitos e nome longo)
+  ✓  116 [viewport-390] › tests\visual\login-footer.spec.ts:3:1 › login ocupa o viewport sem reservar espaço para o rodapé (2.1s)
+  -  124 [viewport-390] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1200 px (preço de 5 dígitos e nome longo)
+  -  126 [viewport-390] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1440 px (preço de 5 dígitos e nome longo)
+  -  125 [viewport-390] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1280 px (preço de 5 dígitos e nome longo)
+  -  127 [viewport-390] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 320 px
+  -  128 [viewport-390] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 390 px
+  -  129 [viewport-390] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 768 px
+  -  130 [viewport-390] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 1024 px
+  -  131 [viewport-390] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 1280 px
+  -  132 [viewport-390] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 1440 px
+  -  133 [viewport-390] › tests\visual\monitoring-single-page.spec.ts:64:1 › no celular cada produto é um item empilhado com os dados essenciais e alvos de 44 px
+  -  134 [viewport-390] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única populated sem violações axe a 390 px
+  -  135 [viewport-390] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única populated sem violações axe a 1280 px
+  -  136 [viewport-390] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única empty sem violações axe a 390 px
+  -  137 [viewport-390] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única empty sem violações axe a 1280 px
+  -  138 [viewport-390] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única error sem violações axe a 390 px
+  -  139 [viewport-390] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única error sem violações axe a 1280 px
+[WebServer] 11:32:58 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:32:58 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  106 [viewport-390] › tests\visual\landing.spec.ts:428:1 › AC13 — axe WCAG 2.2 AA, alvos de 44 px e sem rolagem lateral (8.1s)
+  ✓  141 [viewport-390] › tests\visual\public-pages.spec.ts:50:5 › tema light › login (2.5s)
+  ✓  105 [viewport-390] › tests\visual\landing.spec.ts:398:1 › AC12 — menu mobile: itens do quadro, foco preso, Esc, fechar e âncora devolvem o foco (9.4s)
+[WebServer] 11:33:00 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:33:00 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  142 [viewport-390] › tests\visual\public-pages.spec.ts:57:5 › tema light › página não encontrada (2.2s)
+  ✓  140 [viewport-390] › tests\visual\public-pages.spec.ts:34:5 › tema light › landing pública (4.9s)
+[WebServer] 11:33:02 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:33:02 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  144 [viewport-390] › tests\visual\public-pages.spec.ts:50:5 › tema dark › login (2.4s)
+[WebServer] 11:33:03 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:33:03 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  145 [viewport-390] › tests\visual\public-pages.spec.ts:57:5 › tema dark › página não encontrada (2.4s)
+  ✓  143 [viewport-390] › tests\visual\public-pages.spec.ts:34:5 › tema dark › landing pública (5.1s)
+  ✓  147 [viewport-390] › tests\visual\redesign.spec.ts:33:3 › redesign login: responsivo e recuperável (4.1s)
+  ✓  148 [viewport-390] › tests\visual\redesign.spec.ts:33:3 › redesign inicio: responsivo e recuperável (5.5s)
+  ✓  146 [viewport-390] › tests\visual\redesign.spec.ts:33:3 › redesign landing: responsivo e recuperável (8.1s)
+  ✓  149 [viewport-390] › tests\visual\redesign.spec.ts:33:3 › redesign produtos: responsivo e recuperável (5.4s)
+  ✓  150 [viewport-390] › tests\visual\redesign.spec.ts:33:3 › redesign detalhe: responsivo e recuperável (6.0s)
+  ✓  152 [viewport-390] › tests\visual\redesign.spec.ts:33:3 › redesign nao-encontrada: responsivo e recuperável (3.8s)
+  ✓  151 [viewport-390] › tests\visual\redesign.spec.ts:33:3 › redesign alertas: responsivo e recuperável (4.5s)
+  ✓  153 [viewport-390] › tests\visual\redesign.spec.ts:33:3 › redesign vazio: responsivo e recuperável (4.7s)
+  ✓  156 [viewport-390] › tests\visual\redesign.spec.ts:111:1 › tokens: bg-primary, text-primary, text-muted, text-muted-foreground e bg-muted (2.1s)
+  ✓  157 [viewport-390] › tests\visual\redesign.spec.ts:146:3 › detalhe com título longo mantém a imagem em 320px (2.7s)
+  ✓  154 [viewport-390] › tests\visual\redesign.spec.ts:33:3 › redesign erro: responsivo e recuperável (4.4s)
+  ✓  155 [viewport-390] › tests\visual\redesign.spec.ts:33:3 › redesign carregando: responsivo e recuperável (4.5s)
+  ✓  158 [viewport-390] › tests\visual\redesign.spec.ts:146:3 › detalhe com título longo mantém a imagem em 390px (2.5s)
+  ✓  160 [viewport-390] › tests\visual\redesign.spec.ts:203:1 › Alertas vazios em 390px alinham a mensagem à margem do conteúdo (2.7s)
+  ✓  159 [viewport-390] › tests\visual\redesign.spec.ts:170:1 › Produtos em 390px usa linha compacta que abre o detalhe (3.1s)
+[WebServer] 11:33:20 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:33:20 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -  164 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › padrao · desktop
+  -  165 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › foco · desktop
+[WebServer] 11:33:21 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:33:21 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -  166 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › enviando · desktop
+  ✓  161 [viewport-390] › tests\visual\review-corrections.spec.ts:11:1 › imagem da landing preserva a arte original sem recorte (3.5s)
+  -  167 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › erros-campos · desktop
+  -  168 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › email-ja-cadastrado · desktop
+  -  169 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › limite · desktop
+  ✓  162 [viewport-390] › tests\visual\review-corrections.spec.ts:30:1 › rodapé da landing tem fundo preto e texto claro (3.3s)
+[WebServer] 11:33:21 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:33:21 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -  170 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › falha-de-rede · desktop
+  -  171 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › padrao · mobile
+  -  172 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › foco · mobile
+  -  173 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › enviando · mobile
+  ✓  163 [viewport-390] › tests\visual\review-corrections.spec.ts:45:1 › marca do login fica no formulário à direita, com fundo transparente (2.0s)
+  -  174 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › erros-campos · mobile
+  -  175 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › email-ja-cadastrado · mobile
+  -  176 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › limite · mobile
+  -  178 [viewport-390] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › falha-de-rede · mobile
+  -  177 [viewport-390] › tests\visual\signup.spec.ts:140:3 › quadros do cadastro (1440 e 390 px) › login com Criar conta · desktop e mobile
+  -  179 [viewport-390] › tests\visual\signup.spec.ts:154:3 › quadros do cadastro (1440 e 390 px) › landing com cadastro ligado · desktop e menu mobile
+  -  182 [viewport-390] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Entrar
+  -  183 [viewport-390] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Criar conta
+  -  185 [viewport-390] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Conversa
+  -  184 [viewport-390] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Assistente
+  -  186 [viewport-390] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Histórico
+  -  187 [viewport-390] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Monitoramento
+  -  188 [viewport-390] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Produtos
+  -  189 [viewport-390] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Detalhe
+  -  191 [viewport-390] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Alertas
+  -  190 [viewport-390] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Comparador
+  -  192 [viewport-390] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Landing
+  -  193 [viewport-390] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Não encontrada
+  ✓  194 [viewport-320] › tests\visual\assistant-hero.spec.ts:5:1 › assistente: mascote dentro do halo e sem cobrir título e subtítulo (2.6s)
+  ✓  181 [viewport-390] › tests\visual\signup.spec.ts:220:3 › Criar conta no login e na landing em todas as larguras › sem rolagem horizontal e com alvos de 44 px (8.6s)
+  ✓  180 [viewport-390] › tests\visual\signup.spec.ts:176:3 › cadastro em todas as larguras › sem rolagem horizontal, alvos de 44 px, foco visível e axe sem violações (9.0s)
+  ✓  195 [viewport-320] › tests\visual\assistant.spec.ts:36:1 › inicial: composição, imagem original, navegação e acessibilidade (7.6s)
+  ✓  196 [viewport-320] › tests\visual\assistant.spec.ts:85:1 › conversa: retomada, texto longo e escrita móvel alcançável (5.5s)
+  ✓  197 [viewport-320] › tests\visual\assistant.spec.ts:110:3 › estado empty: escrita e lista independentes (3.4s)
+  ✓  199 [viewport-320] › tests\visual\assistant.spec.ts:110:3 › estado disabled: escrita e lista independentes (3.1s)
+  ✓  198 [viewport-320] › tests\visual\assistant.spec.ts:110:3 › estado error: escrita e lista independentes (3.5s)
+  ✓  200 [viewport-320] › tests\visual\assistant.spec.ts:110:3 › estado loading: escrita e lista independentes (3.2s)
+  ✓  201 [viewport-320] › tests\visual\assistant.spec.ts:126:1 › títulos e mensagens sem espaços não criam rolagem horizontal (2.6s)
+  ✓  202 [viewport-320] › tests\visual\assistant.spec.ts:137:1 › shell: teclado desktop e página única do monitoramento (3.1s)
+  ✓  204 [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca login: identidade e logo persistem (6.6s)
+  ✓  205 [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca inicio: identidade e logo persistem (7.2s)
+  ✓  206 [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca produtos: identidade e logo persistem (7.8s)
+  ✓  203 [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca landing: identidade e logo persistem (12.4s)
+  ✓  207 [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca detalhe-erro: identidade e logo persistem (6.8s)
+  ✓  208 [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca alertas: identidade e logo persistem (6.6s)
+  ✓  209 [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca nao-encontrada: identidade e logo persistem (5.7s)
+  ✓  210 [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca sessao-carregando: identidade e logo persistem (5.7s)
+  ✘  211 [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem (7.0s)
+  ✓  214 [viewport-320] › tests\visual\catalog.spec.ts:71:1 › catálogo: Button sm tem 36 px visíveis e alvo de toque de 44 px (4.1s)
+  -  215 [viewport-320] › tests\visual\ds-measures.spec.ts:108:3 › AC09: destino ativo usa o rosa do token (1280 px)
+  -  216 [viewport-320] › tests\visual\ds-measures.spec.ts:108:3 › AC09: destino ativo usa o rosa do token (390 px)
+  -  217 [viewport-320] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (320 px)
+  -  218 [viewport-320] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (390 px)
+  -  219 [viewport-320] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (768 px)
+  -  220 [viewport-320] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (1280 px)
+  -  221 [viewport-320] › tests\visual\evidence-0049.spec.ts:117:5 › evidência 0049 (lista A × Figma) › entrar · desktop
+  -  222 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-1 · desktop
+  -  223 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-2 · desktop
+  -  224 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-3 · desktop
+  -  225 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-4 · desktop
+  -  226 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-5 · desktop
+  -  227 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-6 · desktop
+  -  228 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-7 · desktop
+  -  229 [viewport-320] › tests\visual\evidence-0049.spec.ts:175:5 › evidência 0049 (lista A × Figma) › assistente-inicio · desktop
+  -  230 [viewport-320] › tests\visual\evidence-0049.spec.ts:184:5 › evidência 0049 (lista A × Figma) › assistente-conversa · desktop
+  -  231 [viewport-320] › tests\visual\evidence-0049.spec.ts:193:5 › evidência 0049 (lista A × Figma) › historico · desktop
+  -  232 [viewport-320] › tests\visual\evidence-0049.spec.ts:203:5 › evidência 0049 (lista A × Figma) › monitoramento-vazio · desktop
+  -  233 [viewport-320] › tests\visual\evidence-0049.spec.ts:217:5 › evidência 0049 (lista A × Figma) › monitoramento-produtos · desktop
+  -  234 [viewport-320] › tests\visual\evidence-0049.spec.ts:117:5 › evidência 0049 (lista A × Figma) › entrar · mobile
+  -  235 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-1 · mobile
+  -  237 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-2 · mobile
+  -  238 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-3 · mobile
+  -  239 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-4 · mobile
+  -  240 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-5 · mobile
+  -  241 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-6 · mobile
+  -  242 [viewport-320] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-7 · mobile
+  -  243 [viewport-320] › tests\visual\evidence-0049.spec.ts:175:5 › evidência 0049 (lista A × Figma) › assistente-inicio · mobile
+  -  244 [viewport-320] › tests\visual\evidence-0049.spec.ts:184:5 › evidência 0049 (lista A × Figma) › assistente-conversa · mobile
+  -  245 [viewport-320] › tests\visual\evidence-0049.spec.ts:193:5 › evidência 0049 (lista A × Figma) › historico · mobile
+  -  246 [viewport-320] › tests\visual\evidence-0049.spec.ts:203:5 › evidência 0049 (lista A × Figma) › monitoramento-vazio · mobile
+  -  247 [viewport-320] › tests\visual\evidence-0049.spec.ts:217:5 › evidência 0049 (lista A × Figma) › monitoramento-produtos · mobile
+  -  248 [viewport-320] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · carregando-conversas
+  -  249 [viewport-320] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · historico-vazio
+  -  250 [viewport-320] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · falha-lista
+  -  251 [viewport-320] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · envio-em-andamento
+  -  252 [viewport-320] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · falha-envio
+  -  236 [viewport-320] › tests\visual\ds-measures.spec.ts:37:1 › AC04/AC12: estilos calculados e contraste de borda e foco no catálogo
+  -  253 [viewport-320] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · ia-indisponivel
+  -  254 [viewport-320] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · primeiro-preco
+  -  255 [viewport-320] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · falha
+  -  256 [viewport-320] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · atualizacao-indisponivel
+  -  257 [viewport-320] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · carregando
+  -  258 [viewport-320] › tests\visual\evidence-0049.spec.ts:311:3 › evidência 0049 (lista A × Figma) › estados-mobile · conversas-recentes
+  -  259 [viewport-320] › tests\visual\evidence-0049.spec.ts:321:3 › evidência 0049 (lista A × Figma) › estados-mobile · falha-envio
+  -  260 [viewport-320] › tests\visual\evidence-0050.spec.ts:44:5 › evidência 0050 › seções · desktop
+  -  261 [viewport-320] › tests\visual\evidence-0050.spec.ts:44:5 › evidência 0050 › seções · mobile
+  -  262 [viewport-320] › tests\visual\evidence-0050.spec.ts:55:3 › evidência 0050 › barra fixa e menu aberto · mobile
+  ✓  213 [viewport-320] › tests\visual\catalog.spec.ts:36:1 › catálogo: estados abertos por teclado (select, menu, tooltip, diálogo e toast) (9.3s)
+  -  263 [viewport-320] › tests\visual\grounding.spec.ts:62:1 › chip de sugestão do Google abre em nova página sem navegar o iframe nem enviar referrer
+  -  264 [viewport-320] › tests\visual\grounding.spec.ts:34:1 › bloco de pesquisa na web cabe e é acessível em 320/390/768/1280/1440 px
+  ✓  212 [viewport-320] › tests\visual\catalog.spec.ts:16:1 › catálogo do design system: seções, fonte local e acessibilidade (14.1s)
+  ✓  266 [viewport-320] › tests\visual\history.spec.ts:70:3 › estado empty preserva busca e prazo de guarda (4.6s)
+  ✓  267 [viewport-320] › tests\visual\history.spec.ts:70:3 › estado error preserva busca e prazo de guarda (4.9s)
+  ✓  269 [viewport-320] › tests\visual\history.spec.ts:84:1 › títulos sem espaços não criam overflow (2.3s)
+  ✓  265 [viewport-320] › tests\visual\history.spec.ts:30:1 › histórico: cards, ações, busca por teclado e acessibilidade (7.5s)
+  -  272 [viewport-320] › tests\visual\landing-metrics.spec.ts:30:3 › tipografia do quadro desktop (1440 px) igual à do Figma
+[WebServer] 11:34:12 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:34:12 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -  273 [viewport-320] › tests\visual\landing-metrics.spec.ts:30:3 › tipografia do quadro mobile (390 px) igual à do Figma
+  ✓  268 [viewport-320] › tests\visual\history.spec.ts:70:3 › estado loading preserva busca e prazo de guarda (4.3s)
+  -  274 [viewport-320] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro ligado
+  -  275 [viewport-320] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro desligado
+  -  276 [viewport-320] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro carregando
+[WebServer] 11:34:13 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:34:13 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -  277 [viewport-320] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro com falha
+  -  278 [viewport-320] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sessão em verificação, cadastro ligado
+  -  279 [viewport-320] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sessão com falha na verificação, cadastro ligado
+  -  280 [viewport-320] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › com sessão
+  ✓  271 [viewport-320] › tests\visual\interaction.spec.ts:51:1 › movimento reduzido mantém o controle de senha e foco visível (2.3s)
+  -  282 [viewport-320] › tests\visual\landing.spec.ts:127:3 › AC03 — destinos das ações › depois de concluir Entrar, "Entrar" leva ao destino padrão
+  -  281 [viewport-320] › tests\visual\landing.spec.ts:118:3 › AC03 — destinos das ações › âncoras rolam até a seção sem sair da página
+  -  283 [viewport-320] › tests\visual\landing.spec.ts:140:3 › AC04/AC05/AC07 — link do hero até o monitoramento › sem sessão: recarregar, alternar Entrar ↔ Criar conta e voltar não perdem o link; Entrar leva ao monitoramento
+  -  284 [viewport-320] › tests\visual\landing.spec.ts:170:3 › AC04/AC05/AC07 — link do hero até o monitoramento › sem sessão e cadastro ligado: concluir Criar conta leva ao monitoramento com o link
+  -  285 [viewport-320] › tests\visual\landing.spec.ts:185:3 › AC04/AC05/AC07 — link do hero até o monitoramento › com sessão: o hero leva direto ao monitoramento com o link, sem criar acompanhamento
+  -  286 [viewport-320] › tests\visual\landing.spec.ts:203:3 › AC04/AC05/AC07 — link do hero até o monitoramento › outra aba não recebe o link e um novo envio substitui o anterior
+  -  287 [viewport-320] › tests\visual\landing.spec.ts:223:3 › AC04/AC05/AC07 — link do hero até o monitoramento › campo vazio mostra a mensagem associada e não sai da página
+  -  288 [viewport-320] › tests\visual\landing.spec.ts:236:3 › AC08/AC09 — movimento › progresso ligado à rolagem acompanha os dois sentidos
+  -  291 [viewport-320] › tests\visual\landing.spec.ts:305:3 › AC08/AC09 — movimento › movimento reduzido: nada roda e tudo aparece no estado final
+  -  289 [viewport-320] › tests\visual\landing.spec.ts:258:3 › AC08/AC09 — movimento › durações, atrasos e curvas declarados são os das notas do Figma
+  -  290 [viewport-320] › tests\visual\landing.spec.ts:291:3 › AC08/AC09 — movimento › assistente: a mensagem aparece, "Preparando…" e a resposta 1,2 s depois
+  -  292 [viewport-320] › tests\visual\landing.spec.ts:333:5 › AC10 — companheiro de rolagem › em 768 px mostra a frase da seção, some no hero e no CTA e não cobre ações
+  -  293 [viewport-320] › tests\visual\landing.spec.ts:333:5 › AC10 — companheiro de rolagem › em 1280 px mostra a frase da seção, some no hero e no CTA e não cobre ações
+  -  294 [viewport-320] › tests\visual\landing.spec.ts:333:5 › AC10 — companheiro de rolagem › em 1440 px mostra a frase da seção, some no hero e no CTA e não cobre ações
+  -  295 [viewport-320] › tests\visual\landing.spec.ts:370:5 › AC10 — companheiro de rolagem › em 320 px não aparece
+  -  296 [viewport-320] › tests\visual\landing.spec.ts:370:5 › AC10 — companheiro de rolagem › em 390 px não aparece
+  -  297 [viewport-320] › tests\visual\landing.spec.ts:382:1 › AC11 — cada pergunta abre e fecha pelo teclado e anuncia o estado
+  -  300 [viewport-320] › tests\visual\landing.spec.ts:463:5 › AC13 — percurso só com teclado › em 390 px cada foco é visível e está na tela
+  -  301 [viewport-320] › tests\visual\landing.spec.ts:504:5 › AC13 — percurso só com teclado › em 390 px o campo do hero leva a "Monitorar preço" só com teclado
+  -  302 [viewport-320] › tests\visual\landing.spec.ts:463:5 › AC13 — percurso só com teclado › em 1280 px cada foco é visível e está na tela
+  ✓  270 [viewport-320] › tests\visual\interaction.spec.ts:12:1 › navegação pública recupera o foco por teclado (6.6s)
+  -  303 [viewport-320] › tests\visual\landing.spec.ts:504:5 › AC13 — percurso só com teclado › em 1280 px o campo do hero leva a "Monitorar preço" só com teclado
+  -  304 [viewport-320] › tests\visual\landing.spec.ts:558:5 › AC15 — carregamento estável › em 1440 px: hero utilizável antes das animações, CLS ≤ 0,1 e sem fontes externas
+  -  305 [viewport-320] › tests\visual\landing.spec.ts:527:1 › A1 — selo "menor preço" da Demonstração inteiro dentro do painel
+  -  306 [viewport-320] › tests\visual\landing.spec.ts:558:5 › AC15 — carregamento estável › em 390 px: hero utilizável antes das animações, CLS ≤ 0,1 e sem fontes externas
+  -  307 [viewport-320] › tests\visual\landing.spec.ts:607:1 › o link "Pular para o conteúdo" só aparece quando focado
+  -  308 [viewport-320] › tests\visual\landing.spec.ts:624:1 › mobile: cenas do Problema em carrossel rolável pelo teclado, com indicadores e sem rolagem da página
+  -  310 [viewport-320] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1024 px (preço de 5 dígitos e nome longo)
+  -  311 [viewport-320] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1100 px (preço de 5 dígitos e nome longo)
+  -  312 [viewport-320] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1200 px (preço de 5 dígitos e nome longo)
+  -  313 [viewport-320] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1280 px (preço de 5 dígitos e nome longo)
+  -  314 [viewport-320] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1440 px (preço de 5 dígitos e nome longo)
+  -  315 [viewport-320] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1024 px (preço de 5 dígitos e nome longo)
+[WebServer] 11:34:18 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:34:18 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -  316 [viewport-320] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1100 px (preço de 5 dígitos e nome longo)
+  -  317 [viewport-320] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1200 px (preço de 5 dígitos e nome longo)
+  ✓  309 [viewport-320] › tests\visual\login-footer.spec.ts:3:1 › login ocupa o viewport sem reservar espaço para o rodapé (2.2s)
+  -  318 [viewport-320] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1280 px (preço de 5 dígitos e nome longo)
+  -  319 [viewport-320] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1440 px (preço de 5 dígitos e nome longo)
+  -  320 [viewport-320] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 320 px
+  -  321 [viewport-320] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 390 px
+  -  322 [viewport-320] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 768 px
+  -  323 [viewport-320] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 1024 px
+  -  324 [viewport-320] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 1280 px
+  -  325 [viewport-320] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 1440 px
+  -  326 [viewport-320] › tests\visual\monitoring-single-page.spec.ts:64:1 › no celular cada produto é um item empilhado com os dados essenciais e alvos de 44 px
+  -  327 [viewport-320] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única populated sem violações axe a 390 px
+  -  328 [viewport-320] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única populated sem violações axe a 1280 px
+  -  329 [viewport-320] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única empty sem violações axe a 390 px
+  -  330 [viewport-320] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única empty sem violações axe a 1280 px
+  -  331 [viewport-320] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única error sem violações axe a 390 px
+  -  332 [viewport-320] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única error sem violações axe a 1280 px
+[WebServer] 11:34:23 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:34:23 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  299 [viewport-320] › tests\visual\landing.spec.ts:428:1 › AC13 — axe WCAG 2.2 AA, alvos de 44 px e sem rolagem lateral (8.1s)
+  ✓  333 [viewport-320] › tests\visual\public-pages.spec.ts:50:5 › tema light › login (2.4s)
+  ✓  298 [viewport-320] › tests\visual\landing.spec.ts:398:1 › AC12 — menu mobile: itens do quadro, foco preso, Esc, fechar e âncora devolvem o foco (9.5s)
+[WebServer] 11:34:25 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:34:25 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  334 [viewport-320] › tests\visual\public-pages.spec.ts:34:5 › tema light › landing pública (4.9s)
+  ✓  335 [viewport-320] › tests\visual\public-pages.spec.ts:57:5 › tema light › página não encontrada (2.6s)
+[WebServer] 11:34:26 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:34:26 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  337 [viewport-320] › tests\visual\public-pages.spec.ts:50:5 › tema dark › login (2.4s)
+[WebServer] 11:34:27 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:34:27 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  338 [viewport-320] › tests\visual\public-pages.spec.ts:57:5 › tema dark › página não encontrada (2.2s)
+  ✓  336 [viewport-320] › tests\visual\public-pages.spec.ts:34:5 › tema dark › landing pública (4.9s)
+  ✓  340 [viewport-320] › tests\visual\redesign.spec.ts:33:3 › redesign login: responsivo e recuperável (4.1s)
+  ✓  341 [viewport-320] › tests\visual\redesign.spec.ts:33:3 › redesign inicio: responsivo e recuperável (4.8s)
+  ✓  342 [viewport-320] › tests\visual\redesign.spec.ts:33:3 › redesign produtos: responsivo e recuperável (4.8s)
+  ✓  339 [viewport-320] › tests\visual\redesign.spec.ts:33:3 › redesign landing: responsivo e recuperável (7.3s)
+  ✓  343 [viewport-320] › tests\visual\redesign.spec.ts:33:3 › redesign detalhe: responsivo e recuperável (5.4s)
+  ✓  345 [viewport-320] › tests\visual\redesign.spec.ts:33:3 › redesign nao-encontrada: responsivo e recuperável (3.8s)
+  ✓  344 [viewport-320] › tests\visual\redesign.spec.ts:33:3 › redesign alertas: responsivo e recuperável (4.3s)
+  ✓  346 [viewport-320] › tests\visual\redesign.spec.ts:33:3 › redesign vazio: responsivo e recuperável (4.5s)
+  ✓  349 [viewport-320] › tests\visual\redesign.spec.ts:111:1 › tokens: bg-primary, text-primary, text-muted, text-muted-foreground e bg-muted (2.2s)
+  ✓  350 [viewport-320] › tests\visual\redesign.spec.ts:146:3 › detalhe com título longo mantém a imagem em 320px (2.3s)
+  ✓  347 [viewport-320] › tests\visual\redesign.spec.ts:33:3 › redesign erro: responsivo e recuperável (4.2s)
+  ✓  348 [viewport-320] › tests\visual\redesign.spec.ts:33:3 › redesign carregando: responsivo e recuperável (4.4s)
+  ✓  351 [viewport-320] › tests\visual\redesign.spec.ts:146:3 › detalhe com título longo mantém a imagem em 390px (2.3s)
+  ✓  352 [viewport-320] › tests\visual\redesign.spec.ts:170:1 › Produtos em 390px usa linha compacta que abre o detalhe (3.1s)
+  ✓  353 [viewport-320] › tests\visual\redesign.spec.ts:203:1 › Alertas vazios em 390px alinham a mensagem à margem do conteúdo (2.6s)
+  -  357 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › padrao · desktop
+  -  358 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › foco · desktop
+  -  359 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › enviando · desktop
+[WebServer] 11:34:44 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:34:44 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:34:44 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:34:44 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -  360 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › erros-campos · desktop
+  -  361 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › email-ja-cadastrado · desktop
+  ✓  355 [viewport-320] › tests\visual\review-corrections.spec.ts:30:1 › rodapé da landing tem fundo preto e texto claro (3.1s)
+  ✓  354 [viewport-320] › tests\visual\review-corrections.spec.ts:11:1 › imagem da landing preserva a arte original sem recorte (3.6s)
+  -  362 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › limite · desktop
+  -  363 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › falha-de-rede · desktop
+  -  364 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › foco · mobile
+  -  365 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › padrao · mobile
+  -  366 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › enviando · mobile
+[WebServer] 11:34:45 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:34:45 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -  367 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › erros-campos · mobile
+  -  368 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › email-ja-cadastrado · mobile
+  -  369 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › limite · mobile
+  -  370 [viewport-320] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › falha-de-rede · mobile
+  -  371 [viewport-320] › tests\visual\signup.spec.ts:140:3 › quadros do cadastro (1440 e 390 px) › login com Criar conta · desktop e mobile
+  ✓  356 [viewport-320] › tests\visual\review-corrections.spec.ts:45:1 › marca do login fica no formulário à direita, com fundo transparente (2.5s)
+  -  372 [viewport-320] › tests\visual\signup.spec.ts:154:3 › quadros do cadastro (1440 e 390 px) › landing com cadastro ligado · desktop e menu mobile
+  ✓  375 [viewport-320] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Entrar (2.6s)
+  ✓  376 [viewport-320] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Criar conta (2.8s)
+  ✓  377 [viewport-320] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Assistente (2.1s)
+  ✓  378 [viewport-320] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Conversa (2.2s)
+  ✓  379 [viewport-320] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Histórico (2.2s)
+  ✓  380 [viewport-320] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Monitoramento (2.5s)
+  ✓  373 [viewport-320] › tests\visual\signup.spec.ts:176:3 › cadastro em todas as larguras › sem rolagem horizontal, alvos de 44 px, foco visível e axe sem violações (8.6s)
+  ✓  374 [viewport-320] › tests\visual\signup.spec.ts:220:3 › Criar conta no login e na landing em todas as larguras › sem rolagem horizontal e com alvos de 44 px (9.0s)
+  ✓  381 [viewport-320] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Produtos (2.4s)
+  ✓  382 [viewport-320] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Detalhe (2.4s)
+  ✓  383 [viewport-320] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Alertas (2.5s)
+  ✓  384 [viewport-320] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Comparador (2.8s)
+  ✓  386 [viewport-320] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Não encontrada (2.5s)
+  ✓  385 [viewport-320] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Landing (3.6s)
+  ✓  387 [viewport-768] › tests\visual\assistant-hero.spec.ts:5:1 › assistente: mascote dentro do halo e sem cobrir título e subtítulo (2.5s)
+  ✓  390 [viewport-768] › tests\visual\assistant.spec.ts:110:3 › estado empty: escrita e lista independentes (2.9s)
+  ✓  391 [viewport-768] › tests\visual\assistant.spec.ts:110:3 › estado error: escrita e lista independentes (3.0s)
+  ✓  389 [viewport-768] › tests\visual\assistant.spec.ts:85:1 › conversa: retomada, texto longo e escrita móvel alcançável (6.1s)
+  ✓  388 [viewport-768] › tests\visual\assistant.spec.ts:36:1 › inicial: composição, imagem original, navegação e acessibilidade (7.4s)
+  ✓  392 [viewport-768] › tests\visual\assistant.spec.ts:110:3 › estado disabled: escrita e lista independentes (3.1s)
+  ✓  393 [viewport-768] › tests\visual\assistant.spec.ts:110:3 › estado loading: escrita e lista independentes (3.0s)
+  ✓  394 [viewport-768] › tests\visual\assistant.spec.ts:126:1 › títulos e mensagens sem espaços não criam rolagem horizontal (2.8s)
+  ✓  395 [viewport-768] › tests\visual\assistant.spec.ts:137:1 › shell: teclado desktop e página única do monitoramento (3.6s)
+  ✓  397 [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca login: identidade e logo persistem (4.8s)
+  ✓  398 [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca inicio: identidade e logo persistem (4.9s)
+  ✓  399 [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca produtos: identidade e logo persistem (4.9s)
+  ✓  396 [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca landing: identidade e logo persistem (9.5s)
+  ✓  400 [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca detalhe-erro: identidade e logo persistem (4.5s)
+  ✓  401 [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca alertas: identidade e logo persistem (4.3s)
+  ✓  402 [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca nao-encontrada: identidade e logo persistem (3.9s)
+  ✓  403 [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca sessao-carregando: identidade e logo persistem (3.7s)
+  ✓  407 [viewport-768] › tests\visual\catalog.spec.ts:71:1 › catálogo: Button sm tem 36 px visíveis e alvo de toque de 44 px (4.1s)
+  ✘  404 [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem (7.0s)
+  -  408 [viewport-768] › tests\visual\ds-measures.spec.ts:37:1 › AC04/AC12: estilos calculados e contraste de borda e foco no catálogo
+  -  409 [viewport-768] › tests\visual\ds-measures.spec.ts:108:3 › AC09: destino ativo usa o rosa do token (390 px)
+  -  410 [viewport-768] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (320 px)
+  -  411 [viewport-768] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (390 px)
+  -  412 [viewport-768] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (768 px)
+  -  413 [viewport-768] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (1280 px)
+  -  414 [viewport-768] › tests\visual\evidence-0049.spec.ts:117:5 › evidência 0049 (lista A × Figma) › entrar · desktop
+  -  415 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-1 · desktop
+  -  416 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-2 · desktop
+  -  417 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-3 · desktop
+  -  418 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-4 · desktop
+  -  419 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-5 · desktop
+  -  420 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-6 · desktop
+  -  421 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-7 · desktop
+  -  422 [viewport-768] › tests\visual\evidence-0049.spec.ts:175:5 › evidência 0049 (lista A × Figma) › assistente-inicio · desktop
+  -  423 [viewport-768] › tests\visual\evidence-0049.spec.ts:184:5 › evidência 0049 (lista A × Figma) › assistente-conversa · desktop
+  -  424 [viewport-768] › tests\visual\evidence-0049.spec.ts:193:5 › evidência 0049 (lista A × Figma) › historico · desktop
+  -  425 [viewport-768] › tests\visual\evidence-0049.spec.ts:203:5 › evidência 0049 (lista A × Figma) › monitoramento-vazio · desktop
+  -  426 [viewport-768] › tests\visual\evidence-0049.spec.ts:217:5 › evidência 0049 (lista A × Figma) › monitoramento-produtos · desktop
+  -  427 [viewport-768] › tests\visual\evidence-0049.spec.ts:117:5 › evidência 0049 (lista A × Figma) › entrar · mobile
+  -  428 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-1 · mobile
+  -  429 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-2 · mobile
+  -  430 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-3 · mobile
+  -  431 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-4 · mobile
+  -  432 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-5 · mobile
+  -  433 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-6 · mobile
+  -  434 [viewport-768] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-7 · mobile
+  -  435 [viewport-768] › tests\visual\evidence-0049.spec.ts:175:5 › evidência 0049 (lista A × Figma) › assistente-inicio · mobile
+  -  436 [viewport-768] › tests\visual\evidence-0049.spec.ts:184:5 › evidência 0049 (lista A × Figma) › assistente-conversa · mobile
+  -  437 [viewport-768] › tests\visual\evidence-0049.spec.ts:193:5 › evidência 0049 (lista A × Figma) › historico · mobile
+  -  438 [viewport-768] › tests\visual\evidence-0049.spec.ts:203:5 › evidência 0049 (lista A × Figma) › monitoramento-vazio · mobile
+  -  439 [viewport-768] › tests\visual\evidence-0049.spec.ts:217:5 › evidência 0049 (lista A × Figma) › monitoramento-produtos · mobile
+  -  440 [viewport-768] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · carregando-conversas
+  -  441 [viewport-768] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · historico-vazio
+  -  442 [viewport-768] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · falha-lista
+  -  443 [viewport-768] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · envio-em-andamento
+  -  444 [viewport-768] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · falha-envio
+  -  445 [viewport-768] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · ia-indisponivel
+  -  446 [viewport-768] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · carregando
+  -  447 [viewport-768] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · primeiro-preco
+  -  448 [viewport-768] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · falha
+  -  449 [viewport-768] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · atualizacao-indisponivel
+  -  450 [viewport-768] › tests\visual\evidence-0049.spec.ts:311:3 › evidência 0049 (lista A × Figma) › estados-mobile · conversas-recentes
+  -  451 [viewport-768] › tests\visual\evidence-0049.spec.ts:321:3 › evidência 0049 (lista A × Figma) › estados-mobile · falha-envio
+  -  452 [viewport-768] › tests\visual\evidence-0050.spec.ts:44:5 › evidência 0050 › seções · desktop
+  -  453 [viewport-768] › tests\visual\evidence-0050.spec.ts:44:5 › evidência 0050 › seções · mobile
+  -  455 [viewport-768] › tests\visual\evidence-0050.spec.ts:55:3 › evidência 0050 › barra fixa e menu aberto · mobile
+  -  456 [viewport-768] › tests\visual\grounding.spec.ts:34:1 › bloco de pesquisa na web cabe e é acessível em 320/390/768/1280/1440 px
+  -  457 [viewport-768] › tests\visual\grounding.spec.ts:62:1 › chip de sugestão do Google abre em nova página sem navegar o iframe nem enviar referrer
+  ✓  406 [viewport-768] › tests\visual\catalog.spec.ts:36:1 › catálogo: estados abertos por teclado (select, menu, tooltip, diálogo e toast) (8.9s)
+  -  454 [viewport-768] › tests\visual\ds-measures.spec.ts:108:3 › AC09: destino ativo usa o rosa do token (1280 px)
+  ✓  459 [viewport-768] › tests\visual\history.spec.ts:70:3 › estado empty preserva busca e prazo de guarda (4.4s)
+  ✓  460 [viewport-768] › tests\visual\history.spec.ts:70:3 › estado error preserva busca e prazo de guarda (4.8s)
+  ✓  405 [viewport-768] › tests\visual\catalog.spec.ts:16:1 › catálogo do design system: seções, fonte local e acessibilidade (15.5s)
+  ✓  458 [viewport-768] › tests\visual\history.spec.ts:30:1 › histórico: cards, ações, busca por teclado e acessibilidade (7.5s)
+  ✓  462 [viewport-768] › tests\visual\history.spec.ts:84:1 › títulos sem espaços não criam overflow (2.5s)
+  -  465 [viewport-768] › tests\visual\landing-metrics.spec.ts:30:3 › tipografia do quadro desktop (1440 px) igual à do Figma
+[WebServer] 11:35:38 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:35:38 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -  466 [viewport-768] › tests\visual\landing-metrics.spec.ts:30:3 › tipografia do quadro mobile (390 px) igual à do Figma
+  -  467 [viewport-768] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro ligado
+  ✓  461 [viewport-768] › tests\visual\history.spec.ts:70:3 › estado loading preserva busca e prazo de guarda (4.2s)
+  -  468 [viewport-768] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro desligado
+  -  469 [viewport-768] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro com falha
+[WebServer] 11:35:39 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:35:39 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -  470 [viewport-768] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro carregando
+  -  471 [viewport-768] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sessão em verificação, cadastro ligado
+  -  472 [viewport-768] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sessão com falha na verificação, cadastro ligado
+  -  473 [viewport-768] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › com sessão
+  -  474 [viewport-768] › tests\visual\landing.spec.ts:118:3 › AC03 — destinos das ações › âncoras rolam até a seção sem sair da página
+  ✓  464 [viewport-768] › tests\visual\interaction.spec.ts:51:1 › movimento reduzido mantém o controle de senha e foco visível (2.3s)
+  -  475 [viewport-768] › tests\visual\landing.spec.ts:127:3 › AC03 — destinos das ações › depois de concluir Entrar, "Entrar" leva ao destino padrão
+  -  476 [viewport-768] › tests\visual\landing.spec.ts:140:3 › AC04/AC05/AC07 — link do hero até o monitoramento › sem sessão: recarregar, alternar Entrar ↔ Criar conta e voltar não perdem o link; Entrar leva ao monitoramento
+  -  477 [viewport-768] › tests\visual\landing.spec.ts:170:3 › AC04/AC05/AC07 — link do hero até o monitoramento › sem sessão e cadastro ligado: concluir Criar conta leva ao monitoramento com o link
+  -  478 [viewport-768] › tests\visual\landing.spec.ts:185:3 › AC04/AC05/AC07 — link do hero até o monitoramento › com sessão: o hero leva direto ao monitoramento com o link, sem criar acompanhamento
+  -  479 [viewport-768] › tests\visual\landing.spec.ts:203:3 › AC04/AC05/AC07 — link do hero até o monitoramento › outra aba não recebe o link e um novo envio substitui o anterior
+  -  480 [viewport-768] › tests\visual\landing.spec.ts:223:3 › AC04/AC05/AC07 — link do hero até o monitoramento › campo vazio mostra a mensagem associada e não sai da página
+  -  481 [viewport-768] › tests\visual\landing.spec.ts:236:3 › AC08/AC09 — movimento › progresso ligado à rolagem acompanha os dois sentidos
+  -  482 [viewport-768] › tests\visual\landing.spec.ts:258:3 › AC08/AC09 — movimento › durações, atrasos e curvas declarados são os das notas do Figma
+  -  484 [viewport-768] › tests\visual\landing.spec.ts:305:3 › AC08/AC09 — movimento › movimento reduzido: nada roda e tudo aparece no estado final
+  -  483 [viewport-768] › tests\visual\landing.spec.ts:291:3 › AC08/AC09 — movimento › assistente: a mensagem aparece, "Preparando…" e a resposta 1,2 s depois
+  -  485 [viewport-768] › tests\visual\landing.spec.ts:333:5 › AC10 — companheiro de rolagem › em 768 px mostra a frase da seção, some no hero e no CTA e não cobre ações
+  -  486 [viewport-768] › tests\visual\landing.spec.ts:333:5 › AC10 — companheiro de rolagem › em 1280 px mostra a frase da seção, some no hero e no CTA e não cobre ações
+  -  487 [viewport-768] › tests\visual\landing.spec.ts:333:5 › AC10 — companheiro de rolagem › em 1440 px mostra a frase da seção, some no hero e no CTA e não cobre ações
+  -  488 [viewport-768] › tests\visual\landing.spec.ts:370:5 › AC10 — companheiro de rolagem › em 320 px não aparece
+  -  489 [viewport-768] › tests\visual\landing.spec.ts:370:5 › AC10 — companheiro de rolagem › em 390 px não aparece
+  -  490 [viewport-768] › tests\visual\landing.spec.ts:382:1 › AC11 — cada pergunta abre e fecha pelo teclado e anuncia o estado
+  -  493 [viewport-768] › tests\visual\landing.spec.ts:463:5 › AC13 — percurso só com teclado › em 390 px cada foco é visível e está na tela
+  -  494 [viewport-768] › tests\visual\landing.spec.ts:504:5 › AC13 — percurso só com teclado › em 390 px o campo do hero leva a "Monitorar preço" só com teclado
+  ✓  463 [viewport-768] › tests\visual\interaction.spec.ts:12:1 › navegação pública recupera o foco por teclado (6.3s)
+  -  495 [viewport-768] › tests\visual\landing.spec.ts:463:5 › AC13 — percurso só com teclado › em 1280 px cada foco é visível e está na tela
+  -  496 [viewport-768] › tests\visual\landing.spec.ts:527:1 › A1 — selo "menor preço" da Demonstração inteiro dentro do painel
+  -  497 [viewport-768] › tests\visual\landing.spec.ts:504:5 › AC13 — percurso só com teclado › em 1280 px o campo do hero leva a "Monitorar preço" só com teclado
+  -  498 [viewport-768] › tests\visual\landing.spec.ts:558:5 › AC15 — carregamento estável › em 1440 px: hero utilizável antes das animações, CLS ≤ 0,1 e sem fontes externas
+  -  499 [viewport-768] › tests\visual\landing.spec.ts:558:5 › AC15 — carregamento estável › em 390 px: hero utilizável antes das animações, CLS ≤ 0,1 e sem fontes externas
+  -  500 [viewport-768] › tests\visual\landing.spec.ts:607:1 › o link "Pular para o conteúdo" só aparece quando focado
+  -  501 [viewport-768] › tests\visual\landing.spec.ts:624:1 › mobile: cenas do Problema em carrossel rolável pelo teclado, com indicadores e sem rolagem da página
+  -  503 [viewport-768] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1024 px (preço de 5 dígitos e nome longo)
+  -  504 [viewport-768] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1100 px (preço de 5 dígitos e nome longo)
+  -  505 [viewport-768] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1200 px (preço de 5 dígitos e nome longo)
+  -  506 [viewport-768] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1280 px (preço de 5 dígitos e nome longo)
+  -  507 [viewport-768] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1440 px (preço de 5 dígitos e nome longo)
+  -  508 [viewport-768] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1024 px (preço de 5 dígitos e nome longo)
+[WebServer] 11:35:44 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:35:44 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -  509 [viewport-768] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1100 px (preço de 5 dígitos e nome longo)
+  -  510 [viewport-768] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1200 px (preço de 5 dígitos e nome longo)
+  ✓  502 [viewport-768] › tests\visual\login-footer.spec.ts:3:1 › login ocupa o viewport sem reservar espaço para o rodapé (2.2s)
+  -  511 [viewport-768] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1280 px (preço de 5 dígitos e nome longo)
+  -  512 [viewport-768] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1440 px (preço de 5 dígitos e nome longo)
+  -  513 [viewport-768] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 320 px
+  -  514 [viewport-768] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 390 px
+  -  515 [viewport-768] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 768 px
+  -  516 [viewport-768] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 1024 px
+  -  517 [viewport-768] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 1280 px
+  -  518 [viewport-768] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 1440 px
+  -  519 [viewport-768] › tests\visual\monitoring-single-page.spec.ts:64:1 › no celular cada produto é um item empilhado com os dados essenciais e alvos de 44 px
+  -  520 [viewport-768] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única populated sem violações axe a 390 px
+  -  521 [viewport-768] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única populated sem violações axe a 1280 px
+  -  522 [viewport-768] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única empty sem violações axe a 390 px
+  -  523 [viewport-768] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única empty sem violações axe a 1280 px
+  -  524 [viewport-768] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única error sem violações axe a 390 px
+  -  525 [viewport-768] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única error sem violações axe a 1280 px
+[WebServer] 11:35:48 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:35:48 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  527 [viewport-768] › tests\visual\public-pages.spec.ts:50:5 › tema light › login (2.3s)
+  ✓  492 [viewport-768] › tests\visual\landing.spec.ts:428:1 › AC13 — axe WCAG 2.2 AA, alvos de 44 px e sem rolagem lateral (8.3s)
+  ✓  491 [viewport-768] › tests\visual\landing.spec.ts:398:1 › AC12 — menu mobile: itens do quadro, foco preso, Esc, fechar e âncora devolvem o foco (9.6s)
+[WebServer] 11:35:51 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:35:51 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  528 [viewport-768] › tests\visual\public-pages.spec.ts:57:5 › tema light › página não encontrada (2.6s)
+[WebServer] 11:35:52 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:35:52 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  530 [viewport-768] › tests\visual\public-pages.spec.ts:50:5 › tema dark › login (2.5s)
+[WebServer] 11:35:53 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:35:53 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  531 [viewport-768] › tests\visual\public-pages.spec.ts:57:5 › tema dark › página não encontrada (2.1s)
+  ✓  526 [viewport-768] › tests\visual\public-pages.spec.ts:34:5 › tema light › landing pública (7.7s)
+  ✓  529 [viewport-768] › tests\visual\public-pages.spec.ts:34:5 › tema dark › landing pública (8.0s)
+  ✓  533 [viewport-768] › tests\visual\redesign.spec.ts:33:3 › redesign login: responsivo e recuperável (3.8s)
+  ✓  534 [viewport-768] › tests\visual\redesign.spec.ts:33:3 › redesign inicio: responsivo e recuperável (5.1s)
+  ✓  532 [viewport-768] › tests\visual\redesign.spec.ts:33:3 › redesign landing: responsivo e recuperável (7.9s)
+  ✓  535 [viewport-768] › tests\visual\redesign.spec.ts:33:3 › redesign produtos: responsivo e recuperável (4.5s)
+  ✓  536 [viewport-768] › tests\visual\redesign.spec.ts:33:3 › redesign detalhe: responsivo e recuperável (5.8s)
+  ✓  537 [viewport-768] › tests\visual\redesign.spec.ts:33:3 › redesign alertas: responsivo e recuperável (4.3s)
+  ✓  538 [viewport-768] › tests\visual\redesign.spec.ts:33:3 › redesign nao-encontrada: responsivo e recuperável (3.7s)
+  ✓  539 [viewport-768] › tests\visual\redesign.spec.ts:33:3 › redesign vazio: responsivo e recuperável (4.5s)
+  ✓  542 [viewport-768] › tests\visual\redesign.spec.ts:111:1 › tokens: bg-primary, text-primary, text-muted, text-muted-foreground e bg-muted (2.0s)
+  ✓  540 [viewport-768] › tests\visual\redesign.spec.ts:33:3 › redesign erro: responsivo e recuperável (4.7s)
+  ✓  541 [viewport-768] › tests\visual\redesign.spec.ts:33:3 › redesign carregando: responsivo e recuperável (5.3s)
+  ✓  543 [viewport-768] › tests\visual\redesign.spec.ts:146:3 › detalhe com título longo mantém a imagem em 320px (2.9s)
+  ✓  544 [viewport-768] › tests\visual\redesign.spec.ts:146:3 › detalhe com título longo mantém a imagem em 390px (2.7s)
+  ✓  545 [viewport-768] › tests\visual\redesign.spec.ts:170:1 › Produtos em 390px usa linha compacta que abre o detalhe (3.2s)
+[WebServer] 11:36:12 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:36:12 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:36:12 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:36:12 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  546 [viewport-768] › tests\visual\redesign.spec.ts:203:1 › Alertas vazios em 390px alinham a mensagem à margem do conteúdo (3.4s)
+  -  550 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › padrao · desktop
+  ✓  547 [viewport-768] › tests\visual\review-corrections.spec.ts:11:1 › imagem da landing preserva a arte original sem recorte (3.8s)
+  -  551 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › foco · desktop
+  ✓  548 [viewport-768] › tests\visual\review-corrections.spec.ts:30:1 › rodapé da landing tem fundo preto e texto claro (3.9s)
+  -  552 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › enviando · desktop
+  -  553 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › erros-campos · desktop
+  -  554 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › limite · desktop
+  -  555 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › email-ja-cadastrado · desktop
+  -  556 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › falha-de-rede · desktop
+[WebServer] 11:36:14 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:36:14 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  -  557 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › padrao · mobile
+  -  558 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › foco · mobile
+  -  559 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › enviando · mobile
+  -  560 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › erros-campos · mobile
+  -  561 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › email-ja-cadastrado · mobile
+  ✓  549 [viewport-768] › tests\visual\review-corrections.spec.ts:45:1 › marca do login fica no formulário à direita, com fundo transparente (2.6s)
+  -  562 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › limite · mobile
+  -  563 [viewport-768] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › falha-de-rede · mobile
+  -  564 [viewport-768] › tests\visual\signup.spec.ts:140:3 › quadros do cadastro (1440 e 390 px) › login com Criar conta · desktop e mobile
+  -  565 [viewport-768] › tests\visual\signup.spec.ts:154:3 › quadros do cadastro (1440 e 390 px) › landing com cadastro ligado · desktop e menu mobile
+  -  568 [viewport-768] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Entrar
+  -  569 [viewport-768] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Criar conta
+  -  570 [viewport-768] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Assistente
+  -  571 [viewport-768] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Conversa
+  -  572 [viewport-768] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Histórico
+  -  573 [viewport-768] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Monitoramento
+  -  574 [viewport-768] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Produtos
+  -  575 [viewport-768] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Detalhe
+  -  576 [viewport-768] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Alertas
+  -  577 [viewport-768] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Comparador
+  -  578 [viewport-768] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Landing
+  -  579 [viewport-768] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Não encontrada
+  ✓  567 [viewport-768] › tests\visual\signup.spec.ts:220:3 › Criar conta no login e na landing em todas as larguras › sem rolagem horizontal e com alvos de 44 px (9.3s)
+  ✓  566 [viewport-768] › tests\visual\signup.spec.ts:176:3 › cadastro em todas as larguras › sem rolagem horizontal, alvos de 44 px, foco visível e axe sem violações (9.6s)
+  -  583 [viewport-1440] › tests\visual\evidence-0049.spec.ts:117:5 › evidência 0049 (lista A × Figma) › entrar · desktop
+  -  584 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-1 · desktop
+  -  585 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-2 · desktop
+  -  586 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-3 · desktop
+  -  587 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-4 · desktop
+  -  588 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-5 · desktop
+  -  589 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-6 · desktop
+  -  590 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-7 · desktop
+  -  591 [viewport-1440] › tests\visual\evidence-0049.spec.ts:175:5 › evidência 0049 (lista A × Figma) › assistente-inicio · desktop
+  -  592 [viewport-1440] › tests\visual\evidence-0049.spec.ts:184:5 › evidência 0049 (lista A × Figma) › assistente-conversa · desktop
+  -  593 [viewport-1440] › tests\visual\evidence-0049.spec.ts:193:5 › evidência 0049 (lista A × Figma) › historico · desktop
+  -  594 [viewport-1440] › tests\visual\evidence-0049.spec.ts:203:5 › evidência 0049 (lista A × Figma) › monitoramento-vazio · desktop
+  -  595 [viewport-1440] › tests\visual\evidence-0049.spec.ts:217:5 › evidência 0049 (lista A × Figma) › monitoramento-produtos · desktop
+  -  596 [viewport-1440] › tests\visual\evidence-0049.spec.ts:117:5 › evidência 0049 (lista A × Figma) › entrar · mobile
+  -  597 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-1 · mobile
+  -  598 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-2 · mobile
+  -  599 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-3 · mobile
+  -  600 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-4 · mobile
+  -  601 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-5 · mobile
+  -  602 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-6 · mobile
+  -  603 [viewport-1440] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-7 · mobile
+  -  604 [viewport-1440] › tests\visual\evidence-0049.spec.ts:175:5 › evidência 0049 (lista A × Figma) › assistente-inicio · mobile
+  -  605 [viewport-1440] › tests\visual\evidence-0049.spec.ts:184:5 › evidência 0049 (lista A × Figma) › assistente-conversa · mobile
+  -  606 [viewport-1440] › tests\visual\evidence-0049.spec.ts:193:5 › evidência 0049 (lista A × Figma) › historico · mobile
+  -  607 [viewport-1440] › tests\visual\evidence-0049.spec.ts:203:5 › evidência 0049 (lista A × Figma) › monitoramento-vazio · mobile
+  -  608 [viewport-1440] › tests\visual\evidence-0049.spec.ts:217:5 › evidência 0049 (lista A × Figma) › monitoramento-produtos · mobile
+  -  609 [viewport-1440] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · carregando-conversas
+  -  610 [viewport-1440] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · historico-vazio
+  -  611 [viewport-1440] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · falha-lista
+  -  612 [viewport-1440] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · envio-em-andamento
+  -  613 [viewport-1440] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · falha-envio
+  -  614 [viewport-1440] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · ia-indisponivel
+  -  615 [viewport-1440] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · carregando
+  -  616 [viewport-1440] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · primeiro-preco
+  -  617 [viewport-1440] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · falha
+  -  618 [viewport-1440] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · atualizacao-indisponivel
+  -  619 [viewport-1440] › tests\visual\evidence-0049.spec.ts:311:3 › evidência 0049 (lista A × Figma) › estados-mobile · conversas-recentes
+  -  620 [viewport-1440] › tests\visual\evidence-0049.spec.ts:321:3 › evidência 0049 (lista A × Figma) › estados-mobile · falha-envio
+  ✓  581 [viewport-1440] › tests\visual\catalog.spec.ts:36:1 › catálogo: estados abertos por teclado (select, menu, tooltip, diálogo e toast) (11.4s)
+  ✓  582 [viewport-1440] › tests\visual\catalog.spec.ts:71:1 › catálogo: Button sm tem 36 px visíveis e alvo de toque de 44 px (5.1s)
+  ✓  621 [viewport-1280] › tests\visual\assistant-hero.spec.ts:5:1 › assistente: mascote dentro do halo e sem cobrir título e subtítulo (2.4s)
+  ✓  580 [viewport-1440] › tests\visual\catalog.spec.ts:16:1 › catálogo do design system: seções, fonte local e acessibilidade (17.9s)
+  ✓  624 [viewport-1280] › tests\visual\assistant.spec.ts:110:3 › estado empty: escrita e lista independentes (3.4s)
+  ✓  625 [viewport-1280] › tests\visual\assistant.spec.ts:110:3 › estado disabled: escrita e lista independentes (2.6s)
+  ✓  623 [viewport-1280] › tests\visual\assistant.spec.ts:85:1 › conversa: retomada, texto longo e escrita móvel alcançável (6.1s)
+  ✓  622 [viewport-1280] › tests\visual\assistant.spec.ts:36:1 › inicial: composição, imagem original, navegação e acessibilidade (7.6s)
+  ✓  627 [viewport-1280] › tests\visual\assistant.spec.ts:110:3 › estado loading: escrita e lista independentes (3.0s)
+  ✓  626 [viewport-1280] › tests\visual\assistant.spec.ts:110:3 › estado error: escrita e lista independentes (3.4s)
+  ✓  628 [viewport-1280] › tests\visual\assistant.spec.ts:126:1 › títulos e mensagens sem espaços não criam rolagem horizontal (2.8s)
+  ✓  629 [viewport-1280] › tests\visual\assistant.spec.ts:137:1 › shell: teclado desktop e página única do monitoramento (5.4s)
+  ✓  631 [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca login: identidade e logo persistem (5.1s)
+  ✓  632 [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca inicio: identidade e logo persistem (5.4s)
+  ✓  633 [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca produtos: identidade e logo persistem (4.9s)
+  ✓  634 [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca detalhe-erro: identidade e logo persistem (4.4s)
+  ✓  630 [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca landing: identidade e logo persistem (9.7s)
+  ✓  635 [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca alertas: identidade e logo persistem (4.6s)
+  ✓  636 [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca nao-encontrada: identidade e logo persistem (4.1s)
+  ✓  637 [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca sessao-carregando: identidade e logo persistem (3.9s)
+  ✘  638 [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem (7.4s)
+  ✓  641 [viewport-1280] › tests\visual\catalog.spec.ts:71:1 › catálogo: Button sm tem 36 px visíveis e alvo de toque de 44 px (4.3s)
+  ✓  642 [viewport-1280] › tests\visual\ds-measures.spec.ts:108:3 › AC09: destino ativo usa o rosa do token (1280 px) (2.3s)
+  ✓  640 [viewport-1280] › tests\visual\catalog.spec.ts:36:1 › catálogo: estados abertos por teclado (select, menu, tooltip, diálogo e toast) (9.7s)
+  ✓  643 [viewport-1280] › tests\visual\ds-measures.spec.ts:108:3 › AC09: destino ativo usa o rosa do token (390 px) (2.7s)
+  ✓  639 [viewport-1280] › tests\visual\catalog.spec.ts:16:1 › catálogo do design system: seções, fonte local e acessibilidade (16.9s)
+  ✓  645 [viewport-1280] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (320 px) (4.6s)
+  ✓  646 [viewport-1280] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (390 px) (4.7s)
+  -  649 [viewport-1280] › tests\visual\evidence-0049.spec.ts:117:5 › evidência 0049 (lista A × Figma) › entrar · desktop
+  -  650 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-1 · desktop
+  -  651 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-2 · desktop
+  -  652 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-3 · desktop
+  -  653 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-4 · desktop
+  -  654 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-5 · desktop
+  -  655 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-6 · desktop
+  -  656 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-7 · desktop
+  -  657 [viewport-1280] › tests\visual\evidence-0049.spec.ts:175:5 › evidência 0049 (lista A × Figma) › assistente-inicio · desktop
+  -  658 [viewport-1280] › tests\visual\evidence-0049.spec.ts:184:5 › evidência 0049 (lista A × Figma) › assistente-conversa · desktop
+  -  659 [viewport-1280] › tests\visual\evidence-0049.spec.ts:193:5 › evidência 0049 (lista A × Figma) › historico · desktop
+  -  660 [viewport-1280] › tests\visual\evidence-0049.spec.ts:203:5 › evidência 0049 (lista A × Figma) › monitoramento-vazio · desktop
+  -  661 [viewport-1280] › tests\visual\evidence-0049.spec.ts:217:5 › evidência 0049 (lista A × Figma) › monitoramento-produtos · desktop
+  -  662 [viewport-1280] › tests\visual\evidence-0049.spec.ts:117:5 › evidência 0049 (lista A × Figma) › entrar · mobile
+  -  663 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-1 · mobile
+  -  664 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-2 · mobile
+  ✓  644 [viewport-1280] › tests\visual\ds-measures.spec.ts:37:1 › AC04/AC12: estilos calculados e contraste de borda e foco no catálogo (7.1s)
+  -  665 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-3 · mobile
+  -  666 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-5 · mobile
+  -  667 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-4 · mobile
+  -  668 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-6 · mobile
+  -  669 [viewport-1280] › tests\visual\evidence-0049.spec.ts:175:5 › evidência 0049 (lista A × Figma) › assistente-inicio · mobile
+  -  670 [viewport-1280] › tests\visual\evidence-0049.spec.ts:156:7 › evidência 0049 (lista A × Figma) › cadastro-7 · mobile
+  -  671 [viewport-1280] › tests\visual\evidence-0049.spec.ts:184:5 › evidência 0049 (lista A × Figma) › assistente-conversa · mobile
+  -  672 [viewport-1280] › tests\visual\evidence-0049.spec.ts:193:5 › evidência 0049 (lista A × Figma) › historico · mobile
+  -  673 [viewport-1280] › tests\visual\evidence-0049.spec.ts:203:5 › evidência 0049 (lista A × Figma) › monitoramento-vazio · mobile
+  -  674 [viewport-1280] › tests\visual\evidence-0049.spec.ts:217:5 › evidência 0049 (lista A × Figma) › monitoramento-produtos · mobile
+  -  675 [viewport-1280] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · carregando-conversas
+  -  676 [viewport-1280] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · historico-vazio
+  -  678 [viewport-1280] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · envio-em-andamento
+  -  677 [viewport-1280] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · falha-lista
+  -  679 [viewport-1280] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · ia-indisponivel
+  -  680 [viewport-1280] › tests\visual\evidence-0049.spec.ts:268:5 › evidência 0049 (lista A × Figma) › estados-desktop-a · falha-envio
+  -  681 [viewport-1280] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · carregando
+  -  682 [viewport-1280] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · primeiro-preco
+  -  683 [viewport-1280] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · falha
+  -  684 [viewport-1280] › tests\visual\evidence-0049.spec.ts:299:5 › evidência 0049 (lista A × Figma) › estados-desktop-b · atualizacao-indisponivel
+  -  686 [viewport-1280] › tests\visual\evidence-0049.spec.ts:321:3 › evidência 0049 (lista A × Figma) › estados-mobile · falha-envio
+  -  685 [viewport-1280] › tests\visual\evidence-0049.spec.ts:311:3 › evidência 0049 (lista A × Figma) › estados-mobile · conversas-recentes
+  -  688 [viewport-1280] › tests\visual\evidence-0050.spec.ts:44:5 › evidência 0050 › seções · mobile
+  -  687 [viewport-1280] › tests\visual\evidence-0050.spec.ts:44:5 › evidência 0050 › seções · desktop
+  -  689 [viewport-1280] › tests\visual\evidence-0050.spec.ts:55:3 › evidência 0050 › barra fixa e menu aberto · mobile
+  ✓  647 [viewport-1280] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (768 px) (4.2s)
+  ✓  648 [viewport-1280] › tests\visual\ds-measures.spec.ts:129:3 › AC12: comparador com axe e alvos de 44 px (1280 px) (4.4s)
+  ✓  691 [viewport-1280] › tests\visual\grounding.spec.ts:62:1 › chip de sugestão do Google abre em nova página sem navegar o iframe nem enviar referrer (2.8s)
+  ✓  693 [viewport-1280] › tests\visual\history.spec.ts:70:3 › estado empty preserva busca e prazo de guarda (4.3s)
+  ✓  694 [viewport-1280] › tests\visual\history.spec.ts:70:3 › estado error preserva busca e prazo de guarda (4.3s)
+  ✓  690 [viewport-1280] › tests\visual\grounding.spec.ts:34:1 › bloco de pesquisa na web cabe e é acessível em 320/390/768/1280/1440 px (7.7s)
+  ✓  692 [viewport-1280] › tests\visual\history.spec.ts:30:1 › histórico: cards, ações, busca por teclado e acessibilidade (7.8s)
+  ✓  696 [viewport-1280] › tests\visual\history.spec.ts:84:1 › títulos sem espaços não criam overflow (2.5s)
+[WebServer] 11:37:25 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:37:25 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  695 [viewport-1280] › tests\visual\history.spec.ts:70:3 › estado loading preserva busca e prazo de guarda (4.6s)
+  ✓  697 [viewport-1280] › tests\visual\interaction.spec.ts:12:1 › navegação pública recupera o foco por teclado (3.4s)
+[WebServer] 11:37:27 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:37:27 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  698 [viewport-1280] › tests\visual\interaction.spec.ts:51:1 › movimento reduzido mantém o controle de senha e foco visível (3.0s)
+  ✓  699 [viewport-1280] › tests\visual\landing-metrics.spec.ts:30:3 › tipografia do quadro desktop (1440 px) igual à do Figma (3.9s)
+  ✓  700 [viewport-1280] › tests\visual\landing-metrics.spec.ts:30:3 › tipografia do quadro mobile (390 px) igual à do Figma (3.4s)
+  ✓  701 [viewport-1280] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro ligado (4.1s)
+  ✓  702 [viewport-1280] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro desligado (3.6s)
+  ✓  703 [viewport-1280] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro carregando (3.7s)
+  ✓  704 [viewport-1280] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sem sessão, cadastro com falha (3.8s)
+  ✓  705 [viewport-1280] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sessão em verificação, cadastro ligado (3.7s)
+  ✓  706 [viewport-1280] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › sessão com falha na verificação, cadastro ligado (3.7s)
+  ✓  707 [viewport-1280] › tests\visual\landing.spec.ts:96:5 › AC03 — destinos das ações › com sessão (4.1s)
+  ✓  708 [viewport-1280] › tests\visual\landing.spec.ts:118:3 › AC03 — destinos das ações › âncoras rolam até a seção sem sair da página (4.8s)
+  ✓  709 [viewport-1280] › tests\visual\landing.spec.ts:127:3 › AC03 — destinos das ações › depois de concluir Entrar, "Entrar" leva ao destino padrão (4.6s)
+  ✓  711 [viewport-1280] › tests\visual\landing.spec.ts:170:3 › AC04/AC05/AC07 — link do hero até o monitoramento › sem sessão e cadastro ligado: concluir Criar conta leva ao monitoramento com o link (4.8s)
+  ✓  710 [viewport-1280] › tests\visual\landing.spec.ts:140:3 › AC04/AC05/AC07 — link do hero até o monitoramento › sem sessão: recarregar, alternar Entrar ↔ Criar conta e voltar não perdem o link; Entrar leva ao monitoramento (8.4s)
+  ✓  712 [viewport-1280] › tests\visual\landing.spec.ts:185:3 › AC04/AC05/AC07 — link do hero até o monitoramento › com sessão: o hero leva direto ao monitoramento com o link, sem criar acompanhamento (6.4s)
+  ✓  714 [viewport-1280] › tests\visual\landing.spec.ts:223:3 › AC04/AC05/AC07 — link do hero até o monitoramento › campo vazio mostra a mensagem associada e não sai da página (4.3s)
+  ✓  713 [viewport-1280] › tests\visual\landing.spec.ts:203:3 › AC04/AC05/AC07 — link do hero até o monitoramento › outra aba não recebe o link e um novo envio substitui o anterior (7.7s)
+  ✓  716 [viewport-1280] › tests\visual\landing.spec.ts:258:3 › AC08/AC09 — movimento › durações, atrasos e curvas declarados são os das notas do Figma (3.9s)
+  ✓  715 [viewport-1280] › tests\visual\landing.spec.ts:236:3 › AC08/AC09 — movimento › progresso ligado à rolagem acompanha os dois sentidos (5.4s)
+  ✓  717 [viewport-1280] › tests\visual\landing.spec.ts:291:3 › AC08/AC09 — movimento › assistente: a mensagem aparece, "Preparando…" e a resposta 1,2 s depois (5.1s)
+  ✓  718 [viewport-1280] › tests\visual\landing.spec.ts:305:3 › AC08/AC09 — movimento › movimento reduzido: nada roda e tudo aparece no estado final (4.7s)
+  ✓  722 [viewport-1280] › tests\visual\landing.spec.ts:370:5 › AC10 — companheiro de rolagem › em 320 px não aparece (5.0s)
+  ✓  720 [viewport-1280] › tests\visual\landing.spec.ts:333:5 › AC10 — companheiro de rolagem › em 1280 px mostra a frase da seção, some no hero e no CTA e não cobre ações (11.1s)
+  ✓  719 [viewport-1280] › tests\visual\landing.spec.ts:333:5 › AC10 — companheiro de rolagem › em 768 px mostra a frase da seção, some no hero e no CTA e não cobre ações (11.2s)
+  ✓  721 [viewport-1280] › tests\visual\landing.spec.ts:333:5 › AC10 — companheiro de rolagem › em 1440 px mostra a frase da seção, some no hero e no CTA e não cobre ações (10.8s)
+  ✓  723 [viewport-1280] › tests\visual\landing.spec.ts:370:5 › AC10 — companheiro de rolagem › em 390 px não aparece (5.8s)
+  -  725 [viewport-1280] › tests\visual\landing.spec.ts:398:1 › AC12 — menu mobile: itens do quadro, foco preso, Esc, fechar e âncora devolvem o foco
+  ✓  724 [viewport-1280] › tests\visual\landing.spec.ts:382:1 › AC11 — cada pergunta abre e fecha pelo teclado e anuncia o estado (6.7s)
+  ✓  726 [viewport-1280] › tests\visual\landing.spec.ts:428:1 › AC13 — axe WCAG 2.2 AA, alvos de 44 px e sem rolagem lateral (7.9s)
+  ✓  728 [viewport-1280] › tests\visual\landing.spec.ts:504:5 › AC13 — percurso só com teclado › em 390 px o campo do hero leva a "Monitorar preço" só com teclado (7.5s)
+  ✓  727 [viewport-1280] › tests\visual\landing.spec.ts:463:5 › AC13 — percurso só com teclado › em 390 px cada foco é visível e está na tela (9.9s)
+  ✓  729 [viewport-1280] › tests\visual\landing.spec.ts:463:5 › AC13 — percurso só com teclado › em 1280 px cada foco é visível e está na tela (10.3s)
+  ✓  730 [viewport-1280] › tests\visual\landing.spec.ts:504:5 › AC13 — percurso só com teclado › em 1280 px o campo do hero leva a "Monitorar preço" só com teclado (7.7s)
+  ✓  731 [viewport-1280] › tests\visual\landing.spec.ts:527:1 › A1 — selo "menor preço" da Demonstração inteiro dentro do painel (5.9s)
+  ✓  732 [viewport-1280] › tests\visual\landing.spec.ts:558:5 › AC15 — carregamento estável › em 1440 px: hero utilizável antes das animações, CLS ≤ 0,1 e sem fontes externas (9.1s)
+  ✓  734 [viewport-1280] › tests\visual\landing.spec.ts:607:1 › o link "Pular para o conteúdo" só aparece quando focado (4.5s)
+  ✓  735 [viewport-1280] › tests\visual\landing.spec.ts:624:1 › mobile: cenas do Problema em carrossel rolável pelo teclado, com indicadores e sem rolagem da página (6.0s)
+[WebServer] 11:38:24 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:38:24 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  733 [viewport-1280] › tests\visual\landing.spec.ts:558:5 › AC15 — carregamento estável › em 390 px: hero utilizável antes das animações, CLS ≤ 0,1 e sem fontes externas (7.1s)
+  ✓  736 [viewport-1280] › tests\visual\login-footer.spec.ts:3:1 › login ocupa o viewport sem reservar espaço para o rodapé (3.3s)
+  ✓  737 [viewport-1280] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1024 px (preço de 5 dígitos e nome longo) (3.0s)
+  ✓  738 [viewport-1280] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1100 px (preço de 5 dígitos e nome longo) (3.0s)
+  ✓  739 [viewport-1280] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1200 px (preço de 5 dígitos e nome longo) (3.1s)
+  ✓  740 [viewport-1280] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1280 px (preço de 5 dígitos e nome longo) (3.4s)
+  ✓  741 [viewport-1280] › tests\visual\monitoring-overflow.spec.ts:24:3 › /app/monitoring sem rolagem horizontal a 1440 px (preço de 5 dígitos e nome longo) (3.5s)
+  ✓  742 [viewport-1280] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1024 px (preço de 5 dígitos e nome longo) (3.5s)
+  ✓  743 [viewport-1280] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1100 px (preço de 5 dígitos e nome longo) (3.0s)
+  ✓  745 [viewport-1280] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1280 px (preço de 5 dígitos e nome longo) (3.2s)
+  ✓  744 [viewport-1280] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1200 px (preço de 5 dígitos e nome longo) (3.5s)
+  ✓  746 [viewport-1280] › tests\visual\monitoring-overflow.spec.ts:24:3 › /produtos sem rolagem horizontal a 1440 px (preço de 5 dígitos e nome longo) (3.0s)
+  ✓  747 [viewport-1280] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 320 px (3.0s)
+  ✓  748 [viewport-1280] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 390 px (2.9s)
+  ✓  749 [viewport-1280] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 768 px (3.4s)
+  ✓  750 [viewport-1280] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 1024 px (2.9s)
+  ✓  751 [viewport-1280] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 1280 px (3.1s)
+  ✓  752 [viewport-1280] › tests\visual\monitoring-single-page.spec.ts:55:3 › página única sem rolagem horizontal a 1440 px (3.2s)
+  ✓  753 [viewport-1280] › tests\visual\monitoring-single-page.spec.ts:64:1 › no celular cada produto é um item empilhado com os dados essenciais e alvos de 44 px (3.5s)
+  ✓  754 [viewport-1280] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única populated sem violações axe a 390 px (5.7s)
+  ✓  756 [viewport-1280] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única empty sem violações axe a 390 px (4.2s)
+  ✓  755 [viewport-1280] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única populated sem violações axe a 1280 px (6.1s)
+  ✓  757 [viewport-1280] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única empty sem violações axe a 1280 px (4.4s)
+[WebServer] 11:38:45 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:38:45 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  761 [viewport-1280] › tests\visual\public-pages.spec.ts:50:5 › tema light › login (3.0s)
+  ✓  758 [viewport-1280] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única error sem violações axe a 390 px (4.7s)
+  ✓  759 [viewport-1280] › tests\visual\monitoring-single-page.spec.ts:81:3 › página única error sem violações axe a 1280 px (4.5s)
+[WebServer] 11:38:48 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:38:48 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  762 [viewport-1280] › tests\visual\public-pages.spec.ts:57:5 › tema light › página não encontrada (2.6s)
+[WebServer] 11:38:49 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:38:49 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  764 [viewport-1280] › tests\visual\public-pages.spec.ts:50:5 › tema dark › login (3.3s)
+[WebServer] 11:38:51 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:38:51 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  765 [viewport-1280] › tests\visual\public-pages.spec.ts:57:5 › tema dark › página não encontrada (2.6s)
+  ✓  760 [viewport-1280] › tests\visual\public-pages.spec.ts:34:5 › tema light › landing pública (9.0s)
+  ✓  763 [viewport-1280] › tests\visual\public-pages.spec.ts:34:5 › tema dark › landing pública (9.2s)
+  ✓  767 [viewport-1280] › tests\visual\redesign.spec.ts:33:3 › redesign login: responsivo e recuperável (5.0s)
+  ✓  768 [viewport-1280] › tests\visual\redesign.spec.ts:33:3 › redesign inicio: responsivo e recuperável (6.2s)
+  ✓  766 [viewport-1280] › tests\visual\redesign.spec.ts:33:3 › redesign landing: responsivo e recuperável (9.4s)
+  ✓  769 [viewport-1280] › tests\visual\redesign.spec.ts:33:3 › redesign produtos: responsivo e recuperável (5.6s)
+  ✓  771 [viewport-1280] › tests\visual\redesign.spec.ts:33:3 › redesign alertas: responsivo e recuperável (4.3s)
+  ✓  770 [viewport-1280] › tests\visual\redesign.spec.ts:33:3 › redesign detalhe: responsivo e recuperável (6.4s)
+  ✓  772 [viewport-1280] › tests\visual\redesign.spec.ts:33:3 › redesign nao-encontrada: responsivo e recuperável (3.5s)
+  ✓  776 [viewport-1280] › tests\visual\redesign.spec.ts:111:1 › tokens: bg-primary, text-primary, text-muted, text-muted-foreground e bg-muted (2.2s)
+  ✓  773 [viewport-1280] › tests\visual\redesign.spec.ts:33:3 › redesign vazio: responsivo e recuperável (4.0s)
+  ✓  774 [viewport-1280] › tests\visual\redesign.spec.ts:33:3 › redesign erro: responsivo e recuperável (4.6s)
+  ✓  777 [viewport-1280] › tests\visual\redesign.spec.ts:146:3 › detalhe com título longo mantém a imagem em 320px (2.5s)
+  ✓  775 [viewport-1280] › tests\visual\redesign.spec.ts:33:3 › redesign carregando: responsivo e recuperável (5.4s)
+  ✓  778 [viewport-1280] › tests\visual\redesign.spec.ts:146:3 › detalhe com título longo mantém a imagem em 390px (2.9s)
+  ✓  779 [viewport-1280] › tests\visual\redesign.spec.ts:170:1 › Produtos em 390px usa linha compacta que abre o detalhe (3.4s)
+  ✓  780 [viewport-1280] › tests\visual\redesign.spec.ts:203:1 › Alertas vazios em 390px alinham a mensagem à margem do conteúdo (2.9s)
+[WebServer] 11:39:12 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:39:12 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:39:12 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:39:12 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  781 [viewport-1280] › tests\visual\review-corrections.spec.ts:11:1 › imagem da landing preserva a arte original sem recorte (4.3s)
+  ✓  782 [viewport-1280] › tests\visual\review-corrections.spec.ts:30:1 › rodapé da landing tem fundo preto e texto claro (4.3s)
+[WebServer] 11:39:13 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+[WebServer] 11:39:13 [vite] http proxy error: /api/auth/signup
+[WebServer] AggregateError [ECONNREFUSED]:
+[WebServer]     at internalConnectMultiple (node:net:1134:18)
+[WebServer]     at afterConnectMultiple (node:net:1715:7)
+  ✓  783 [viewport-1280] › tests\visual\review-corrections.spec.ts:45:1 › marca do login fica no formulário à direita, com fundo transparente (2.8s)
+  ✓  784 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › padrao · desktop (3.8s)
+  ✓  785 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › foco · desktop (3.1s)
+  ✓  786 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › enviando · desktop (3.4s)
+  ✓  787 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › erros-campos · desktop (3.7s)
+  ✓  788 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › email-ja-cadastrado · desktop (3.7s)
+  ✓  789 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › limite · desktop (4.3s)
+  ✓  791 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › padrao · mobile (3.3s)
+  ✓  790 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › falha-de-rede · desktop (4.6s)
+  ✓  792 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › foco · mobile (3.0s)
+  ✓  793 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › enviando · mobile (3.1s)
+  ✓  794 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › erros-campos · mobile (3.2s)
+  ✓  795 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › email-ja-cadastrado · mobile (3.7s)
+  ✓  796 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › limite · mobile (3.2s)
+  ✓  797 [viewport-1280] › tests\visual\signup.spec.ts:129:7 › quadros do cadastro (1440 e 390 px) › falha-de-rede · mobile (3.4s)
+  ✓  798 [viewport-1280] › tests\visual\signup.spec.ts:140:3 › quadros do cadastro (1440 e 390 px) › login com Criar conta · desktop e mobile (5.4s)
+  -  802 [viewport-1280] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Entrar
+  ✓  799 [viewport-1280] › tests\visual\signup.spec.ts:154:3 › quadros do cadastro (1440 e 390 px) › landing com cadastro ligado · desktop e menu mobile (4.9s)
+  -  803 [viewport-1280] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Criar conta
+  -  804 [viewport-1280] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Assistente
+  -  805 [viewport-1280] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Conversa
+  -  806 [viewport-1280] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Histórico
+  -  807 [viewport-1280] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: A · Monitoramento
+  -  808 [viewport-1280] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Produtos
+  -  809 [viewport-1280] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Detalhe
+  -  810 [viewport-1280] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Alertas
+  -  811 [viewport-1280] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Comparador
+  -  812 [viewport-1280] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Landing
+  -  813 [viewport-1280] › tests\visual\wide-titles.spec.ts:47:3 › títulos largos não criam rolagem horizontal a 320 px: B · Não encontrada
+  ✓  800 [viewport-1280] › tests\visual\signup.spec.ts:176:3 › cadastro em todas as larguras › sem rolagem horizontal, alvos de 44 px, foco visível e axe sem violações (8.4s)
+  ✓  801 [viewport-1280] › tests\visual\signup.spec.ts:220:3 › Criar conta no login e na landing em todas as larguras › sem rolagem horizontal e com alvos de 44 px (8.3s)
+
+
+  1) [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('alert')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      55 |     await page.goto(path, { waitUntil: 'domcontentloaded' })
+      56 |     if (state === 'loading') await expect(page.getByRole('status')).toHaveText('Carregando sua conta…')
+    > 57 |     else if (state === 'error') await expect(page.getByRole('alert')).toBeVisible()
+         |                                                                       ^
+      58 |     else await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      59 |     await page.locator('img[src*="logo-bestprice"]').first().waitFor({ state: 'attached' })
+      60 |     await page.waitForFunction(() => Array.from(document.images).filter((image) => image.src.includes('logo-bestprice')).every((image) => image.complete))
+        at ~\Learning\bestprice\.worktrees\feature-0071-issue-409-evidencias-visuais-leves\frontend\tests\visual\brand.spec.ts:57:71
+
+    Error Context: ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-390\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-390\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-390\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('alert')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      55 |     await page.goto(path, { waitUntil: 'domcontentloaded' })
+      56 |     if (state === 'loading') await expect(page.getByRole('status')).toHaveText('Carregando sua conta…')
+    > 57 |     else if (state === 'error') await expect(page.getByRole('alert')).toBeVisible()
+         |                                                                       ^
+      58 |     else await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      59 |     await page.locator('img[src*="logo-bestprice"]').first().waitFor({ state: 'attached' })
+      60 |     await page.waitForFunction(() => Array.from(document.images).filter((image) => image.src.includes('logo-bestprice')).every((image) => image.complete))
+        at ~\Learning\bestprice\.worktrees\feature-0071-issue-409-evidencias-visuais-leves\frontend\tests\visual\brand.spec.ts:57:71
+
+    Error Context: ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-320\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-320\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-320\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('alert')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      55 |     await page.goto(path, { waitUntil: 'domcontentloaded' })
+      56 |     if (state === 'loading') await expect(page.getByRole('status')).toHaveText('Carregando sua conta…')
+    > 57 |     else if (state === 'error') await expect(page.getByRole('alert')).toBeVisible()
+         |                                                                       ^
+      58 |     else await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      59 |     await page.locator('img[src*="logo-bestprice"]').first().waitFor({ state: 'attached' })
+      60 |     await page.waitForFunction(() => Array.from(document.images).filter((image) => image.src.includes('logo-bestprice')).every((image) => image.complete))
+        at ~\Learning\bestprice\.worktrees\feature-0071-issue-409-evidencias-visuais-leves\frontend\tests\visual\brand.spec.ts:57:71
+
+    Error Context: ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-768\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-768\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-768\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('alert')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      55 |     await page.goto(path, { waitUntil: 'domcontentloaded' })
+      56 |     if (state === 'loading') await expect(page.getByRole('status')).toHaveText('Carregando sua conta…')
+    > 57 |     else if (state === 'error') await expect(page.getByRole('alert')).toBeVisible()
+         |                                                                       ^
+      58 |     else await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      59 |     await page.locator('img[src*="logo-bestprice"]').first().waitFor({ state: 'attached' })
+      60 |     await page.waitForFunction(() => Array.from(document.images).filter((image) => image.src.includes('logo-bestprice')).every((image) => image.complete))
+        at ~\Learning\bestprice\.worktrees\feature-0071-issue-409-evidencias-visuais-leves\frontend\tests\visual\brand.spec.ts:57:71
+
+    Error Context: ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-1280\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-1280\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\..\..\AppData\Local\Temp\claude\s\359968163599\scratchpad\pw-branch\brand-marca-sessao-erro-identidade-e-logo-persistem-viewport-1280\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [viewport-390] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+    [viewport-320] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+    [viewport-768] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+    [viewport-1280] › tests\visual\brand.spec.ts:46:3 › marca sessao-erro: identidade e logo persistem
+  488 skipped
+  321 passed (7.7m)

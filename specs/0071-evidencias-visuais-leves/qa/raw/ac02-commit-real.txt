@@ -1,0 +1,24 @@
+[WARNING] Unstaged files detected.
+[INFO] Stashing unstaged files to ~\.cache\pre-commit\patch1796480585-27112.
+imagens dentro do limite (spec 0071).....................................Failed
+- hook id: image-budget
+- exit code: 1
+
+Imagens acima do limite de 500 KB por arquivo (spec 0071):
+  - specs/0071-evidencias-visuais-leves/qa-grande.png: 587 KB (limite 500 KB)
+
+Alternativas:
+  - anexe a evidência ao PR, ou registre o nó e a versão do Figma no verification.md da spec;
+  - se a imagem precisar ficar no repositório, otimize antes do commit com
+    node frontend/scripts/optimize-images.mjs <arquivo>
+
+Detect hardcoded secrets.................................................Passed
+trim trailing whitespace.............................(no files to check)Skipped
+fix end of files.....................................(no files to check)Skipped
+check yaml...........................................(no files to check)Skipped
+check json...........................................(no files to check)Skipped
+check for merge conflicts............................(no files to check)Skipped
+check for added large files..............................................Passed
+detect private key...................................(no files to check)Skipped
+[INFO] Restored changes from ~\.cache\pre-commit\patch1796480585-27112.
+exit=1

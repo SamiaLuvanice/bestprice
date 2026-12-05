@@ -9,7 +9,7 @@ Toda configuração de agentes vive em .agents/, a fonte única de verdade (ver 
 - Fluxo: /spec → /plan → /implement (TDD para comportamento) → /verify
 - Orquestração de trabalho delegado: .agents/skills/agent-orchestration/SKILL.md
 - Documentação: regra única em .agents/rules/task-done-criteria.md (`node .agents/scripts/docs-impact.mjs` decide se o agente doc-sync-onboarding roda).
-- Scripts do núcleo em .agents/scripts/ (Node, sem dependências), configurados por harness.yaml: `gates.mjs` (portões), `diagnose.mjs`, `docs-impact.mjs`, `commit-msg.mjs` (hook) e `sync.mjs`.
+- Scripts do núcleo em .agents/scripts/ (Node, sem dependências), configurados por harness.yaml: `gates.mjs` (portões), `diagnose.mjs`, `docs-impact.mjs`, `commit-msg.mjs` (hook), `image-budget.mjs` (limite de imagens, spec 0071) e `sync.mjs`.
 - Após integrar em develop, aplique .agents/skills/task-cleanup/SKILL.md.
 - Use apenas papéis, regras, skills e comandos listados no perfil ativo de .agents/.
 

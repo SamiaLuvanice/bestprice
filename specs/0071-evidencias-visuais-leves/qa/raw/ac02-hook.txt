@@ -1,0 +1,20 @@
+===== CASO: specs/0071-evidencias-visuais-leves/qa-grande.png
+imagens dentro do limite (spec 0071).....................................Failed
+- hook id: image-budget
+- exit code: 1
+
+Imagens acima do limite de 500 KB por arquivo (spec 0071):
+  - specs/0071-evidencias-visuais-leves/qa-grande.png: 587 KB (limite 500 KB)
+
+Alternativas:
+  - anexe a evidência ao PR, ou registre o nó e a versão do Figma no verification.md da spec;
+  - se a imagem precisar ficar no repositório, otimize antes do commit com
+    node frontend/scripts/optimize-images.mjs <arquivo>
+
+exit=1
+===== CASO: specs/0071-evidencias-visuais-leves/qa-pequena.png
+imagens dentro do limite (spec 0071).....................................Passed
+exit=0
+===== CASO: frontend/tests/visual/__screenshots__/viewport-1280/public-pages.spec.ts/landing-dark.png
+imagens dentro do limite (spec 0071).....................................Passed
+exit=0
