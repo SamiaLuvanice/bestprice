@@ -2,7 +2,7 @@
 
 ## 0070 — Quadros Figma do Monitoramento fiéis à página única
 
-**05/12/2026 — telas aprovadas pela responsável; aguarda integração do PR #408.**
+**05/12/2026 — implementada.** Telas aprovadas pela responsável; PR #408 integrado em `develop`.
 [Issue #355](https://github.com/SamiaLuvanice/bestprice/issues/355), branch
 `feature/0070-issue-355-figma-monitoramento-pagina-unica`. Entrega só de design, sem código.
 O arquivo BestPrice IA ganhou estes quadros "0070 · Monitoramento", fiéis à 0063:
