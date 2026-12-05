@@ -94,6 +94,8 @@ jobs:
         run: node .agents/scripts/sync.mjs --check
       - name: Diagnóstico do harness
         run: node .agents/scripts/diagnose.mjs
+      - name: Imagens dentro do limite
+        run: node .agents/scripts/image-budget.mjs --all
       - name: Validar workflows
         run: |
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
