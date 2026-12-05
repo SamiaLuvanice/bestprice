@@ -100,7 +100,7 @@ async function encode(input, extension, { lossless, maxWidth, quality }) {
     const { depth, icc } = await sharp(input).metadata()
     // Acima de 8 bits por canal a reescrita não seria sem perda.
     if (depth !== 'uchar') return null
-    // Com perfil ICC, o sharp converteria a cor para sRGB e mudaria os pixels.
+    // Com perfil ICC, a regravação descartaria o perfil e a imagem passaria a ser lida como sRGB.
     if (icc) return { skipped: 'tem perfil ICC; --lossless não regrava para não converter a cor' }
     return sharp(input).png({ compressionLevel: 9, adaptiveFiltering: true, palette: false }).toBuffer()
   }
