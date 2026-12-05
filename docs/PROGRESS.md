@@ -2,7 +2,7 @@
 
 ## 0071 — Evidências visuais leves no repositório
 
-**05/12/2026 — implementação entregue; aguarda revisão do PR.**
+**05/12/2026 — implementada.** PR #411 integrado em `develop`; pendências em #412 e #413.
 [Issue #409](https://github.com/SamiaLuvanice/bestprice/issues/409), branch
 `feature/0071-issue-409-evidencias-visuais-leves`.
 
