@@ -865,7 +865,11 @@ As rotas `/produtos`, `/produtos/:id` e `/alertas` mantêm o cabeçalho próprio
 “Início” desse cabeçalho aponta para `/app/monitoring/overview` e, portanto, leva à
 página única. O quadro Figma 0041 (nó 151-11) e o estado vazio (quadro 06, nó 59-254)
 guiaram a estrutura. Anel de situação, busca, filtros, gráfico agregado, coluna Loja
-e indicador “Sem estoque” ficaram fora porque a API não fornece esses dados. A
+e indicador “Sem estoque” ficaram fora porque a API não fornece esses dados. Desde a
+spec 0070, a referência Figma da página são os quadros “0070 · Monitoramento” (desktop
+com produtos, nó 325-1395; vazio, erro e carregamento; mobile, nó 325-2837). O 0041
+virou “Proposta futura —” e o 06, “Legado —”; ver
+[verificação da 0070](../../specs/0070-figma-monitoramento-pagina-unica/verification.md). A
 cobertura visual está em `tests/visual/monitoring-single-page.spec.ts`: sem rolagem
 lateral de 320 a 1440 px, alvos de 44 px e axe. Ver
 [verificação](../../specs/0063-monitoramento-pagina-unica/verification.md).
