@@ -13,14 +13,19 @@
 // para a imagem que ainda passar do limite; --lossless as recusa.
 // --lossless: só PNG, compressionLevel 9 com adaptiveFiltering, sem paleta e sem redimensionar.
 // É o único modo aceito em __screenshots__ (referências de teste visual): o modo com perda
-// recusa esses caminhos e sai com 1. Só grava quando o resultado é menor; pula arquivos abaixo
-// de --min-kb (padrão 150).
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { extname, join } from 'node:path'
+// recusa um arquivo de __screenshots__ passado diretamente (sai com 1) e, numa pasta, pula
+// esses arquivos com aviso. No --lossless, PNG com perfil ICC é pulado com aviso, porque a
+// conversão de cor mudaria os pixels. GIF e outras imagens não tratadas geram aviso.
+// Só grava quando o resultado é menor, por arquivo temporário renomeado sobre o original;
+// pula arquivos abaixo de --min-kb (padrão 150).
+import { readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { basename, dirname, extname, join } from 'node:path'
 import sharp from 'sharp'
 
 const KB = 1024
 const EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp'])
+// Imagens que o otimizador não recomprime: avisa em vez de ignorar em silêncio.
+const UNSUPPORTED = new Set(['.gif', '.avif', '.bmp', '.tif', '.tiff'])
 const SKIPPED_DIRS = new Set(['.git', 'node_modules', 'dist', '.worktrees', 'test-results', 'playwright-report'])
 const SCREENSHOTS = /(^|[\\/])__screenshots__([\\/]|$)/
 
@@ -58,25 +63,45 @@ function parseArgs(argv) {
   return options
 }
 
-function collect(target, files) {
+// Reúne as imagens; `explicit` indica arquivo passado diretamente, e não achado numa pasta.
+function collect(target, found, explicit = true) {
   const stat = statSync(target)
   if (stat.isDirectory()) {
     for (const entry of readdirSync(target, { withFileTypes: true })) {
       if (entry.isDirectory() && SKIPPED_DIRS.has(entry.name)) continue
-      collect(join(target, entry.name), files)
+      collect(join(target, entry.name), found, false)
     }
-  } else if (stat.isFile() && EXTENSIONS.has(extname(target).toLowerCase())) {
-    files.push(target)
+    return found
   }
-  return files
+  if (!stat.isFile()) return found
+  const extension = extname(target).toLowerCase()
+  if (EXTENSIONS.has(extension)) found.push({ file: target, explicit })
+  else if (UNSUPPORTED.has(extension)) {
+    console.warn(`aviso: ${target}: ${extension.slice(1).toUpperCase()} não é recomprimido; converta para WebP ou anexe a imagem ao PR`)
+  }
+  return found
+}
+
+// Troca atômica: grava ao lado do original e renomeia por cima.
+function replaceFile(file, content) {
+  const temporary = join(dirname(file), `.${basename(file)}.${process.pid}.tmp`)
+  try {
+    writeFileSync(temporary, content)
+    renameSync(temporary, file)
+  } catch (error) {
+    rmSync(temporary, { force: true })
+    throw error
+  }
 }
 
 async function encode(input, extension, { lossless, maxWidth, quality }) {
   if (lossless) {
     if (extension !== '.png') return null
-    const { depth } = await sharp(input).metadata()
+    const { depth, icc } = await sharp(input).metadata()
     // Acima de 8 bits por canal a reescrita não seria sem perda.
     if (depth !== 'uchar') return null
+    // Com perfil ICC, o sharp converteria a cor para sRGB e mudaria os pixels.
+    if (icc) return { skipped: 'tem perfil ICC; --lossless não regrava para não converter a cor' }
     return sharp(input).png({ compressionLevel: 9, adaptiveFiltering: true, palette: false }).toBuffer()
   }
   const image = sharp(input).rotate().resize({ width: maxWidth, withoutEnlargement: true })
@@ -91,14 +116,21 @@ function kb(bytes) {
 
 async function main(argv) {
   const options = parseArgs(argv)
-  const files = options.targets.flatMap((target) => collect(target, []))
+  const found = options.targets.flatMap((target) => collect(target, []))
+  let files = found.map((item) => item.file)
   if (!options.lossless) {
-    const protectedFiles = files.filter((file) => SCREENSHOTS.test(file))
-    if (protectedFiles.length > 0) {
+    const isScreenshot = (item) => SCREENSHOTS.test(item.file)
+    const refused = found.filter((item) => isScreenshot(item) && item.explicit)
+    if (refused.length > 0) {
       console.error('Referências de teste visual (__screenshots__) só aceitam --lossless. Recusado:')
-      for (const file of protectedFiles) console.error(`  - ${file}`)
+      for (const { file } of refused) console.error(`  - ${file}`)
       return 1
     }
+    const skipped = found.filter(isScreenshot)
+    if (skipped.length > 0) {
+      console.warn(`aviso: ${skipped.length} referências de teste visual (__screenshots__) puladas; use --lossless nelas`)
+    }
+    files = found.filter((item) => !isScreenshot(item)).map((item) => item.file)
   }
 
   let before = 0
@@ -109,8 +141,11 @@ async function main(argv) {
     if (input.length < options.minKb * KB) continue
     const output = await encode(input, extname(file).toLowerCase(), options)
     before += input.length
-    if (output && output.length < input.length) {
-      writeFileSync(file, output)
+    if (output?.skipped) {
+      after += input.length
+      console.warn(`aviso: ${file}: ${output.skipped}`)
+    } else if (output && output.length < input.length) {
+      replaceFile(file, output)
       after += output.length
       changed += 1
       console.log(`${file}: ${kb(input.length)} → ${kb(output.length)}`)
