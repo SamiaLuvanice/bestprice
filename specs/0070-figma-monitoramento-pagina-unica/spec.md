@@ -102,7 +102,7 @@ implementado.
   criado ou alterado. A tabela informa também o que aconteceu com os nós 151-11 e
   59-254: substituídos, atualizados ou arquivados.
 - **AC05** — Uma versão nomeada "0070 — Monitoramento página única" foi salva no
-  histórico do arquivo. Há exportações PNG "antes" e "depois" em
+  histórico do arquivo. Há capturas "antes" e "depois", em formato leve como JPEG, em
   `specs/0070-figma-monitoramento-pagina-unica/`.
 
 ## Fora de escopo

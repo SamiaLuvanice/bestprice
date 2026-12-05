@@ -81,8 +81,8 @@ agregado, os filtros e o aviso do robô só existem nos quadros "Proposta futura
 - `before/` tem 0041 desktop, 06 desktop e o par 06/0041 mobile.
 - `after/` tem desktop, vazio, erro, carregamento, a proposta futura com rótulo e o mobile.
 
-As capturas são do canvas, em JPEG, e não são exportações nativas do Figma. Exportar PNG
-exigiria um download no navegador, que não foi feito.
+As capturas são do canvas, em JPEG, com 516 KB no total. Em 05/12/2026 a responsável
+trocou a exigência de PNG exportado por capturas leves, alinhada à issue #409 (spec 0071).
 
 ## Revisão e limites
 
