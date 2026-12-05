@@ -89,5 +89,11 @@ trocou a exigência de PNG exportado por capturas leves, alinhada à issue #409 
 - A entrega é só de design e não altera código. Lint, testes e build não se aplicam.
 - `docs-impact.mjs`: ver o handoff.
 - O arquivo continua estático: não comprova interação, teclado ou leitor de tela.
-- Validação visual: a responsável aprovou as telas em 05/12/2026 (T8). A spec passa a
-  **implementada** depois que o PR #408 for integrado em `develop`.
+- Validação visual: a responsável aprovou as telas em 05/12/2026 (T8).
+
+## Encerramento
+
+O PR [#408](https://github.com/SamiaLuvanice/bestprice/pull/408) foi integrado em `develop`
+em 05/12/2026 (merge `818a9dd`). Todos os critérios de aceite estão comprovados acima, e a
+validação visual da responsável serviu de revisão. A spec passa a **implementada**. A worktree
+e a branch da tarefa foram removidas.

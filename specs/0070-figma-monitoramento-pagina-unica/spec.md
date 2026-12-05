@@ -3,7 +3,7 @@ numero: 0070
 titulo: Quadros Figma do Monitoramento fiéis à página única
 tipo: melhoria
 prioridade: P3
-status: rascunho
+status: implementada
 toca: [design]
 depende_de: [0063]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/355
