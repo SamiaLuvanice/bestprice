@@ -132,3 +132,17 @@ O `arch-reviewer` fez duas rodadas.
 - **SVG** continua fora do verificador (M3). Os protótipos de `designsystem/` têm SVGs de 650 a
   735 KB.
 - **Histórico do Git**: o peso antigo continua, porque reescrever o histórico estava fora do escopo.
+
+## Encerramento
+
+O PR [#411](https://github.com/SamiaLuvanice/bestprice/pull/411) foi integrado em `develop` em
+05/12/2026 (merge `fc412ff`). Ele passou em todos os checks obrigatórios, inclusive no job
+Automation, que foi a primeira execução dos testes do verificador em Linux. Os critérios de aceite
+estão comprovados acima, e a revisão independente foi concluída. A spec passa a **implementada**.
+A worktree e a branch da tarefa foram removidas.
+
+As pendências viraram issues:
+
+- [#412](https://github.com/SamiaLuvanice/bestprice/issues/412): a falha antiga de
+  `brand.spec.ts` "marca sessao-erro";
+- [#413](https://github.com/SamiaLuvanice/bestprice/issues/413): o SVG fora do verificador.

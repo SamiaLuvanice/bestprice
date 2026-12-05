@@ -3,7 +3,7 @@ numero: 0071
 titulo: Evidências visuais leves no repositório
 tipo: melhoria
 prioridade: P2
-status: rascunho
+status: implementada
 toca: [harness, docs, frontend]
 depende_de: []
 issue: https://github.com/SamiaLuvanice/bestprice/issues/409
