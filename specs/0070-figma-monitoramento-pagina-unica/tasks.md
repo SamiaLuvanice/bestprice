@@ -7,4 +7,4 @@
 - [x] T5 0041 vira "Proposta futura —" e 06 vira "Legado —", com rótulo (AC02).
 - [x] T6 Busca dos termos e registro (AC02).
 - [x] T7 Tabela de nós e versão nomeada (AC04, AC05).
-- [ ] T8 Validação visual da responsável no Figma.
+- [x] T8 Validação visual da responsável no Figma (aprovada em 05/12/2026).

@@ -89,4 +89,5 @@ exigiria um download no navegador, que não foi feito.
 - A entrega é só de design e não altera código. Lint, testes e build não se aplicam.
 - `docs-impact.mjs`: ver o handoff.
 - O arquivo continua estático: não comprova interação, teclado ou leitor de tela.
-- Falta a validação visual da responsável (T8). Até lá, a spec fica em **rascunho**.
+- Validação visual: a responsável aprovou as telas em 05/12/2026 (T8). A spec passa a
+  **implementada** depois que o PR #408 for integrado em `develop`.
