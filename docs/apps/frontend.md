@@ -968,10 +968,11 @@ Com a integração Mercado Livre desligada, o backend ainda valida a URL, inform
   seção (1440 e 390 px) e o menu aberto em `specs/0050-landing-publica-nova/evidence/app/`. É
   pulado sem a variável e fora do projeto `viewport-1280`; para regravar:
   `EVIDENCE_0050=1 npx playwright test tests/visual/evidence-0050.spec.ts --project=viewport-1280`.
-- **Capturas regravadas (0049 e 0050):** esses specs gravam PNG em tamanho cheio. Antes do commit,
-  rode `node scripts/optimize-images.mjs <pasta>` a partir de `frontend/`; o hook `image-budget`
-  recusa imagem acima de 500 KB (spec 0071). Evidência nova vai anexada ao PR, conforme
-  `docs/github-workflow.md`.
+- **Capturas regravadas (0049 e 0050):** esses specs gravam PNG em tamanho cheio. Evidência nova
+  vai anexada ao PR, conforme `docs/github-workflow.md`; não substitua as capturas versionadas. Se
+  for preciso versioná-las, rode `node scripts/optimize-images.mjs <pasta>` a partir de `frontend/`
+  (páginas inteiras: `--max-width 1000 --quality 60`), porque o hook `image-budget` recusa imagem
+  acima de 500 KB (spec 0071).
 - **Outros specs da 0049:**
   - `catalog.spec.ts` captura as seções do catálogo;
   - `ds-measures.spec.ts` mede estilos calculados, cor do destino ativo, contraste 3:1 e axe/44 px

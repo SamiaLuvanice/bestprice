@@ -165,3 +165,21 @@ O script usa o `sharp`. Para rodar da raiz é preciso ter feito `npm ci` em `fro
 
 O verificador e a documentação podem andar em paralelo, porque não mexem nos mesmos arquivos.
 A otimização em massa só começa depois que o otimizador existir.
+
+## Ajustes durante a execução
+
+1. **`--max-width` e `--quality` no otimizador.** Com os valores padrão (1600 e 80), três capturas
+   de página inteira, das specs 0023 e 0050, ficavam acima de 500 KB. Elas receberam
+   `--max-width 1000 --quality 60`, partindo do original, e a legibilidade foi conferida.
+2. **`--min-kb 0` nas evidências.** Com o padrão de 150 KB, o total ficava em 57,4 MiB, acima da
+   meta de 52,9 MiB (metade dos 105,9 MiB medidos pelo `--report`). Os mesmos parâmetros foram
+   aplicados às evidências menores.
+3. **Assets do produto e da marca ficam sem perda** (revisão I1):
+   - `designsystem/logo-bestprice.png`, `frontend/scripts/assets/`, `frontend/public/` e
+     `frontend/src/assets/` voltaram ao original e só recebem `--lossless`;
+   - a exceção é `frontend/src/assets/research/assistant-robot.png`, que tinha 1075 KB e foi
+     recomprimido com perda para 161 KB. A spec passa a tocar `frontend`, e a QA confere a
+     imagem visualmente.
+4. **SVG fica fora do verificador** (revisão M3). Os protótipos em
+   `designsystem/prototypes/` têm SVGs de 650 a 735 KB, e o otimizador não trata SVG. Fica
+   registrado como pendência.

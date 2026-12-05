@@ -24,4 +24,12 @@ Formatos aceitos: PNG, JPEG, WebP e GIF; prefira JPEG ou WebP para capturas. O l
 `images.max_kb` de `harness.yaml`; `node .agents/scripts/image-budget.mjs` o verifica no
 pre-commit e no CI, com isenção só para `images.exempt`. Para reduzir uma imagem que precisa
 ficar, rode `node frontend/scripts/optimize-images.mjs <arquivo>` (`--lossless` nas referências
-de teste visual). Não aumente o limite nem contorne o hook para fazer caber uma evidência.
+de teste visual). Captura de página inteira costuma precisar de `--max-width 1000 --quality 60`;
+rode o modo com perda uma vez, sobre o original. Assets do produto e da marca (`frontend/src/assets`,
+`frontend/public`, logo original) só recebem `--lossless`, salvo decisão registrada em spec com
+conferência visual. Não aumente o limite nem contorne o hook para fazer caber uma evidência.
+
+O repositório é público: anexo de PR e imagem versionada ficam acessíveis a qualquer pessoa e não
+se apagam de forma prática. Nunca capture dados pessoais de usuários reais, tokens, cookies ou
+cabeçalhos de autenticação, `.env`, consoles de provedor nem URLs internas do Stage. Use dados
+fictícios ou de seed e recorte ou borre o que sobrar antes de anexar.
