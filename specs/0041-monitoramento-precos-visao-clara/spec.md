@@ -3,7 +3,7 @@ numero: 0041
 titulo: Monitoramento de preços com visão clara
 tipo: melhoria
 prioridade: P2
-status: rascunho
+status: implementada
 toca: [design]
 depende_de: [0013, 0039, 0040]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/221
@@ -89,8 +89,9 @@ editáveis; apenas a logo e o robô são imagens.
 ## Critérios de aceite
 
 Nesta etapa só de design, `[x]` indica evidência visual/documental em
-[verification.md](verification.md); a spec segue `rascunho` até a validação da
-pessoa responsável.
+[verification.md](verification.md). A proposta foi adotada como referência visual da
+[0063](../0063-monitoramento-pagina-unica/spec.md), que implementou a página; por isso
+a spec está `implementada` (ver o encerramento em [verification.md](verification.md)).
 
 - [x] **AC01 — Propostas:** há quadros desktop e mobile editáveis no arquivo BestPrice IA, com links e prévias registrados para validação antes de implementação.
 - [x] **AC02 — Identidade:** header, navegação, marca com IA elevada e robô preservam a direção da 0040 e o material oficial fornecido; as demais páginas não são redesenhadas.
@@ -100,7 +101,7 @@ pessoa responsável.
 - [x] **AC06 — Lista:** a proposta mostra busca, filtros, adição por URL, preço, variação com base explícita, disponibilidade, data e ações; somente Mercado Livre Brasil é representado.
 - [x] **AC07 — Recuperação:** os estados de carregamento, vazio, erro e fonte indisponível com dados salvos são distintos e apresentam uma ação ou orientação apropriada, sem simular atualização.
 - [x] **AC08 — Mobile:** a proposta de 390 px usa itens empilhados, preserva os dados essenciais e mantém header e navegação inferior sem sobrepor o conteúdo.
-- [ ] **AC09 — Legibilidade:** ações têm alvos mínimos de 44 × 44 px e estados usam rótulos além de cor; o gráfico e o conteúdo não dependem somente de imagens rasterizadas.
+- [x] **AC09 — Legibilidade:** ações têm alvos mínimos de 44 × 44 px e estados usam rótulos além de cor; o gráfico e o conteúdo não dependem somente de imagens rasterizadas. *Conferência parcial no Figma; alvos de 44 × 44 px, situação em rótulo de texto e ausência de violações axe WCAG 2.2 AA foram comprovados na página implementada pela 0063 (AC12).*
 - [x] **AC10 — Escopo:** não há alteração de código, contrato, integração, banco ou implantação; limitações de validação funcional e de publicação da Issue ficam registradas.
 
 ## Fora de escopo

@@ -551,6 +551,16 @@ aprovado em `f9674b1` (backend, frontend, automações, política e agregador).
 Conferir o check do SHA atual antes de integrar. Integração pendente. Não houve limpeza da worktree
 porque a implementação continua em revisão.
 
+## 0041 — Monitoramento de preços com visão clara
+
+**05/12/2026 — spec `implementada`; Issue #221 fechada.** O design no Figma (quadros
+`151:11`, `152:312` e `152:535`) entrou pela PR [#261](https://github.com/SamiaLuvanice/bestprice/pull/261)
+e foi a referência visual da [0063](#0063--monitoramento-em-página-única), que implementou a
+página (PR [#351](https://github.com/SamiaLuvanice/bestprice/pull/351)). O AC09 foi comprovado
+pelo AC12 da 0063. Os elementos do quadro sem dados que os sustentem exigem spec própria;
+a atualização dos quadros segue na Issue #355.
+Ver [verificação](../specs/0041-monitoramento-precos-visao-clara/verification.md).
+
 ## 0040 — Assistente IA com robô e conversas recentes
 
 **Atualização de 02/11/2026: implementação entregue; aguarda revisão no [PR #226](https://github.com/SamiaLuvanice/bestprice/pull/226), em rascunho para develop.**
