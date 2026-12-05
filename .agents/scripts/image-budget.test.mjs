@@ -1,7 +1,7 @@
 // Testes do verificador de peso de imagens (spec 0071): node --test .agents/scripts/
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { join } from "node:path";
+import { join, parse } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { findOversized, formatFailure, toRepoPath } from "./image-budget.mjs";
@@ -9,6 +9,8 @@ import { findOversized, formatFailure, toRepoPath } from "./image-budget.mjs";
 const SCRIPT = fileURLToPath(new URL("./image-budget.mjs", import.meta.url));
 
 const KB = 1024;
+// Raiz absoluta válida em qualquer sistema: "C:\repo" no Windows, "/repo" no Linux do CI.
+const ROOT_FIXTURE = join(parse(process.cwd()).root, "repo");
 const config = {
   maxKb: 500,
   extensions: ["png", "jpg", "jpeg", "webp", "gif"],
@@ -71,7 +73,7 @@ test("a mensagem de falha cita arquivo, tamanho, limite e as alternativas", () =
 });
 
 test("toRepoPath converte caminho relativo ao diretório atual e absoluto em caminho do repositório", () => {
-  const root = join("C:", "repo");
+  const root = ROOT_FIXTURE;
   const cwd = join(root, "frontend");
   assert.equal(toRepoPath("tests/visual/__screenshots__/a.png", { cwd, root }), "frontend/tests/visual/__screenshots__/a.png");
   assert.equal(toRepoPath(join(root, "specs", "x.png"), { cwd, root }), "specs/x.png");
@@ -79,7 +81,7 @@ test("toRepoPath converte caminho relativo ao diretório atual e absoluto em cam
 });
 
 test("isenção vale para caminho passado a partir de uma subpasta", () => {
-  const root = join("C:", "repo");
+  const root = ROOT_FIXTURE;
   const file = toRepoPath("tests/visual/__screenshots__/a.png", { cwd: join(root, "frontend"), root });
   const sizeOf = sizes({ [file]: 900 * KB });
   assert.deepEqual(findOversized([file], { ...config, sizeOf }), []);
