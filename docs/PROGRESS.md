@@ -1,5 +1,25 @@
 # Progresso das specs
 
+## 0071 — Evidências visuais leves no repositório
+
+**05/12/2026 — implementação entregue; aguarda revisão do PR.**
+[Issue #409](https://github.com/SamiaLuvanice/bestprice/issues/409), branch
+`feature/0071-issue-409-evidencias-visuais-leves`.
+
+- **Regra:** a evidência visual vai anexada ao PR ou como link do Figma. Isso está em
+  `.agents/rules/evidencia.md` e em `docs/github-workflow.md`, com o aviso de que o repositório é
+  público.
+- **Verificador:** `image-budget.mjs` recusa imagem acima de 500 KB no pre-commit, no CI e no
+  `gates.mjs`. As referências de teste visual são a única isenção.
+- **Otimizador:** `frontend/scripts/optimize-images.mjs`, com o `sharp`, recomprimiu as imagens sem
+  mudar nome nem formato. O total foi de 105,9 para 46,6 MiB, sem link quebrado e com as referências
+  visuais idênticas pixel a pixel.
+- **Testes:** 29 testes do núcleo passaram. Os testes visuais tiveram 321 aprovados, e as 4 falhas de
+  `brand.spec.ts` também ocorrem em `develop`.
+- **Revisão:** o `arch-reviewer` fez duas rodadas, sem bloqueador pendente.
+
+Ver [verificação](../specs/0071-evidencias-visuais-leves/verification.md).
+
 ## 0070 — Quadros Figma do Monitoramento fiéis à página única
 
 **05/12/2026 — implementada.** Telas aprovadas pela responsável; PR #408 integrado em `develop`.

@@ -1,0 +1,42 @@
+HEAD testado: 558a254
+===== CASO: specs/0071-evidencias-visuais-leves/qa-grande.png (600648 bytes)
+imagens dentro do limite (spec 0071).....................................Failed
+- hook id: image-budget
+- exit code: 1
+
+Imagens acima do limite de 500 KB por arquivo (spec 0071):
+  - specs/0071-evidencias-visuais-leves/qa-grande.png: 587 KB (limite 500 KB)
+
+Alternativas:
+  - anexe a evidência ao PR, ou registre o nó e a versão do Figma no verification.md da spec;
+  - se a imagem precisar ficar no repositório, otimize antes do commit com
+    node frontend/scripts/optimize-images.mjs <arquivo>
+
+exit=1
+===== CASO: specs/0071-evidencias-visuais-leves/qa-pequena.png (90243 bytes)
+imagens dentro do limite (spec 0071).....................................Passed
+exit=0
+===== CASO: frontend/tests/visual/__screenshots__/viewport-1280/public-pages.spec.ts/landing-dark.png (768698 bytes)
+imagens dentro do limite (spec 0071).....................................Passed
+exit=0
+===== --all com qa-grande.png staged (simulação do passo de CI)
+Imagens acima do limite de 500 KB por arquivo (spec 0071):
+  - specs/0071-evidencias-visuais-leves/qa-grande.png: 587 KB (limite 500 KB)
+
+Alternativas:
+  - anexe a evidência ao PR, ou registre o nó e a versão do Figma no verification.md da spec;
+  - se a imagem precisar ficar no repositório, otimize antes do commit com
+    node frontend/scripts/optimize-images.mjs <arquivo>
+exit=1
+===== --report
+Imagens versionadas (spec 0071):
+  specs: 349 imagens, 23,9 MB
+  frontend: 50 imagens, 14,3 MB
+  .agents: 114 imagens, 6,7 MB
+  designsystem: 5 imagens, 1,6 MB
+Total com isenções: 518 imagens, 46,5 MB
+Isentas (só compactação sem perda): 42 imagens, 13,6 MB
+Total sem isenções: 476 imagens, 32,9 MB
+Acima de 500 KB fora das isenções: 1
+===== --all no estado limpo de HEAD
+exit=0

@@ -1,0 +1,10 @@
+Imagens versionadas (spec 0071):
+  specs: 347 imagens, 72,3 MB
+  frontend: 50 imagens, 16,8 MB
+  .agents: 114 imagens, 10,4 MB
+  designsystem: 5 imagens, 6,4 MB
+Total com isenções: 516 imagens, 105,9 MB
+Isentas (só compactação sem perda): 42 imagens, 15,1 MB
+Total sem isenções: 474 imagens, 90,8 MB
+Acima de 500 KB fora das isenções: 59
+exit=0

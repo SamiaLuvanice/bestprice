@@ -1,0 +1,8 @@
+markdown_files=494 local_image_links=51 external_image_links=32 broken=7
+.agents/skills/huashu-design/references/animation-pitfalls.md	img-src	png/x.png
+.agents/skills/huashu-design/references/editable-pptx.md	img-src	illustration.png
+.agents/skills/huashu-design/references/editable-pptx.md	img-src	trend.png
+.agents/skills/impeccable/reference/adapt.md	img-src	fallback.jpg
+.agents/skills/impeccable/reference/adapt.md	img-src	hero-800.jpg
+.agents/skills/impeccable/reference/document.md	img-src	...
+.agents/skills/impeccable/reference/optimize.md	img-src	hero.webp
