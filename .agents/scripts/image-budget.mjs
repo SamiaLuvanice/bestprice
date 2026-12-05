@@ -7,9 +7,11 @@
 //   node .agents/scripts/image-budget.mjs --report        # quantidade e peso total, sai com 0
 //
 // Ignora o que não tem extensão de imagem, o que casa com `exempt` e o que não existe
-// (um arquivo removido no commit, por exemplo).
+// (um arquivo removido no commit, por exemplo). Caminhos podem ser absolutos ou relativos ao
+// diretório atual; `exempt` casa com o caminho relativo à raiz do repositório.
+// Opção desconhecida sai com 2.
 import { statSync } from "node:fs";
-import { join } from "node:path";
+import { relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT, asList, git, globToRegExp, loadHarness } from "./lib.mjs";
 
@@ -17,6 +19,11 @@ const KB = 1024;
 
 function normalize(file) {
   return String(file).replace(/\\/g, "/").replace(/^\.\//, "");
+}
+
+/** Caminho do repositório (relativo a `root`, com "/") para um arquivo absoluto ou relativo a `cwd`. */
+export function toRepoPath(file, { cwd = process.cwd(), root = ROOT } = {}) {
+  return normalize(relative(root, resolve(cwd, String(file))));
 }
 
 function extensionOf(file) {
@@ -62,7 +69,7 @@ export function formatFailure(oversized, maxKb) {
 function fileSize(root) {
   return (file) => {
     try {
-      const stat = statSync(join(root, file));
+      const stat = statSync(resolve(root, file)); // resolve aceita caminho absoluto (outra unidade)
       return stat.isFile() ? stat.size : null;
     } catch {
       return null;
@@ -120,9 +127,14 @@ function main(argv) {
     exempt: asList(config.exempt),
     sizeOf: fileSize(ROOT),
   };
+  const unknown = argv.filter((arg) => arg.startsWith("--") && arg !== "--all" && arg !== "--report");
+  if (unknown.length > 0) {
+    console.error(`image-budget: opção desconhecida: ${unknown.join(", ")} (use arquivos, --all ou --report)`);
+    return 2;
+  }
   const all = argv.includes("--all");
   const report = argv.includes("--report");
-  const files = all || report ? trackedFiles(ROOT) : argv.filter((arg) => !arg.startsWith("--"));
+  const files = all || report ? trackedFiles(ROOT) : argv.map((arg) => toRepoPath(arg));
 
   if (report) {
     console.log(buildReport(files, options));
