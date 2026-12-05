@@ -74,8 +74,8 @@ mostram a página implementada pela 0063. A referência são as capturas em
   o botão "Monitorar preço" e a dica "Copie o link do anúncio no Mercado Livre e cole
   aqui." O estado vazio não mostra cartões de indicador zerados nem a tabela.
 - **Erro ao carregar:** o cabeçalho, a mensagem "Não foi possível carregar o painel."
-  com a ação "Tentar novamente" e o campo de link. O estado de erro não mostra
-  cartões nem a tabela.
+  com a ação "Tentar novamente" e a ação compacta "Adicionar anúncio +", que abre o
+  campo de link. O estado de erro não mostra cartões nem a tabela.
 - **Carregamento:** o cabeçalho e marcadores de carregamento no lugar dos cartões, da
   lista e das atualizações. O campo de link não aparece durante o carregamento.
 

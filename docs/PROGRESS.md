@@ -1,5 +1,21 @@
 # Progresso das specs
 
+## 0070 — Quadros Figma do Monitoramento fiéis à página única
+
+**05/12/2026 — implementação entregue; aguarda revisão e validação visual.**
+[Issue #355](https://github.com/SamiaLuvanice/bestprice/issues/355), branch
+`feature/0070-issue-355-figma-monitoramento-pagina-unica`. Entrega só de design, sem código.
+O arquivo BestPrice IA ganhou estes quadros "0070 · Monitoramento", fiéis à 0063:
+
+- desktop com produtos (nó 325-1395);
+- estados vazio, erro e carregamento;
+- mobile com produtos (nó 325-2837) e mobile vazio.
+
+O 0041 virou "Proposta futura —" e o 06 virou "Legado —", ambos com rótulo visível. A busca
+no arquivo não encontra anel, período, busca, filtros, Loja ou "Sem estoque" fora das
+propostas. Ficaram salvas as versões "0070 — antes…" e "0070 — Monitoramento página única".
+Ver [verificação](../specs/0070-figma-monitoramento-pagina-unica/verification.md).
+
 ## 0069 — Anúncio confiável da resposta em stream para leitores de tela
 
 **04/12/2026 — implementação entregue; aguarda revisão e teste manual com leitor de tela (AC06).**
