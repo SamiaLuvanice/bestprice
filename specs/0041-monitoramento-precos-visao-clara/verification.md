@@ -95,3 +95,23 @@ branco/rosa 5,85:1; queda/fundo verde claro 5,00:1; aviso/fundo amarelo 7,37:1.
 AC01–AC08 e AC10 têm evidência visual/documental nesta entrega. AC09 tem conferência
 parcial, com as pendências acima. A aprovação visual da pessoa responsável e toda
 verificação funcional de eventual implementação são etapas posteriores.
+
+## Encerramento
+
+Data: 05/12/2026. Situação: **spec `implementada`; Issue #221 fechada**.
+
+- O design foi integrado em `develop` pela PR
+  [#261](https://github.com/SamiaLuvanice/bestprice/pull/261).
+- A [0063](../0063-monitoramento-pagina-unica/spec.md) usou o quadro `151:11` como
+  referência visual e implementou a página única de Monitoramento (PR
+  [#351](https://github.com/SamiaLuvanice/bestprice/pull/351), Issue #349 fechada).
+  Essa adoção conta como a validação visual da proposta.
+- O AC09 foi comprovado na aplicação pelo AC12 da 0063: ações com alvo mínimo de
+  44 × 44 px, situação em rótulo de texto e nenhuma violação axe WCAG 2.2 AA em 390 e
+  1280 px ([verificação da 0063](../0063-monitoramento-pagina-unica/verification.md)).
+- O anel de situação, a busca, os filtros com contagem, o gráfico com períodos, o
+  indicador "Sem estoque" e o aviso com o robô ficaram fora da 0063 porque dependem
+  de dados ou contratos inexistentes; cada um exige spec própria.
+- A atualização dos quadros Figma para a página implementada segue na Issue
+  [#355](https://github.com/SamiaLuvanice/bestprice/issues/355).
+- Mudança só de documentação: nenhum código, teste ou portão foi executado nesta etapa.
