@@ -1,7 +1,7 @@
 // Testes do inventário de skills, da varredura do núcleo e das pastas órfãs (spec 0074).
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -225,4 +225,16 @@ test("inspectOrphan nunca dá como limpa pasta com repositório Git próprio (AC
   const result = inspectOrphan(root, orphan);
   assert.equal(result.state, "alterada");
   assert.ok(result.changes.some((change) => change.includes(".git/")), result.changes.join("\n"));
+});
+
+test("inspectOrphan aponta link pessoal dentro de pasta de projeção ignorada (AC08)", (t) => {
+  const { root, orphan } = repoWithProjections();
+  const target = mkdtempSync(join(tmpdir(), "alvo-"));
+  try {
+    symlinkSync(target, join(orphan, ".cursor", "pessoal"), process.platform === "win32" ? "junction" : "dir");
+  } catch {
+    t.skip("sem permissão para criar link neste sistema");
+    return;
+  }
+  assert.deepEqual(inspectOrphan(root, orphan).changes, ["!! .cursor/pessoal (link)"]);
 });

@@ -114,8 +114,12 @@ nome nem pela data.
    confirmar, vendo o caminho exato. Remova apenas essa pasta, a partir da raiz:
 
    ```powershell
-   Remove-Item -Recurse -Force -LiteralPath ".worktrees/<slug>"
+   cmd /c rmdir /s /q ".worktrees\<slug>"
    ```
+
+   No Linux e no macOS, `rm -rf -- ".worktrees/<slug>"`. Os dois removem links e junctions sem
+   apagar o destino; evite `Remove-Item -Recurse` do Windows PowerShell 5.1, que pode seguir
+   junctions.
 
 3. Pasta **com alterações** ou com **branch não encontrada** fica. Mostre a lista ao usuário e
    peça um destino de preservação; não descarte nem mova arquivos por conta própria.

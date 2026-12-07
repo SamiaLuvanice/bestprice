@@ -202,7 +202,11 @@ function expandIgnored(dir, entries) {
     if (REGENERABLE.test(path) || REGENERABLE.test(`${path}/`) || generatedRules.has(path)) return;
     const full = join(dir, path);
     const stat = lstatSync(full);
-    if (stat.isSymbolicLink()) return; // links e junctions são recriados pelo sync
+    if (stat.isSymbolicLink()) {
+      // Os links que o sync recria já saíram pelo REGENERABLE; outro link é escolha pessoal.
+      expanded.push(`!! ${path} (link)`);
+      return;
+    }
     if (!stat.isDirectory()) {
       expanded.push(`!! ${path}`);
       return;
