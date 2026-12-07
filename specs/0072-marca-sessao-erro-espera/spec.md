@@ -3,7 +3,7 @@ numero: 0072
 titulo: Teste visual da marca no erro de sessão respeita a espera da 0061
 tipo: bug
 prioridade: P2
-status: pronta
+status: implementada
 toca: [frontend]
 depende_de: [0061]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/412
