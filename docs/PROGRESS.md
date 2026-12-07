@@ -2,7 +2,7 @@
 
 ## 0073 — Poda e consolidação das skills do harness
 
-**07/12/2026 — implementação entregue; aguarda revisão.**
+**07/12/2026 — implementada.** PR #421 integrado em `develop`; pendências em #420.
 [Issue #419](https://github.com/SamiaLuvanice/bestprice/issues/419), branch
 `feature/0073-issue-419-poda-skills-harness`.
 
