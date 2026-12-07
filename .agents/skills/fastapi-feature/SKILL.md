@@ -33,8 +33,10 @@ falha pela razão esperada antes da implementação.
   Não edite revisão já aplicada.
 - Dinheiro é `NUMERIC` com escala definida, e instante é `timestamptz` (ver
   datetime-pipeline). Use transação quando a regra exigir atomicidade. Trate duplicidade
-  com restrição única no banco e concorrência entre requisições e o worker com a trava
-  advisory existente, não só com verificação no código.
+  com restrição única no banco, não só com verificação no código. Para concorrência,
+  bloqueie a linha com `with_for_update` ou use trava advisory da transação
+  (`pg_advisory_xact_lock`), como nos módulos existentes. O trabalho sobre uma publicação
+  compartilhado entre requisições e worker usa `listing_lock` de `products/locking.py`.
 - Consulta textual só com parâmetros. Nunca use dados de um volume pessoal como fixture.
 
 ## Testes
