@@ -1,5 +1,21 @@
 # Progresso das specs
 
+## 0072 — Teste visual da marca no erro de sessão respeita a espera da 0061
+
+**07/12/2026 — implementação entregue; aguarda revisão.**
+[Issue #412](https://github.com/SamiaLuvanice/bestprice/issues/412), branch
+`feature/0072-issue-412-marca-sessao-erro-espera`.
+
+- **Causa:** o teste "marca sessao-erro" esperava o `role="alert"` logo após o 503. Desde a 0061 a
+  tela espera a API acordar por até 60 s antes de mostrar o erro. O teste estava desatualizado e a
+  tela não regrediu.
+- **Ajuste:** o cenário usa o relógio simulado do Playwright, confere a espera e avança até o erro.
+  Nenhum código de produção mudou.
+- **Testes:** `brand.spec.ts` com 36 aprovados, `sessao-erro` 20/20 com `--repeat-each 5` e os portões
+  do frontend verdes (982 testes Vitest).
+
+Ver [verificação](../specs/0072-marca-sessao-erro-espera/verification.md).
+
 ## 0071 — Evidências visuais leves no repositório
 
 **05/12/2026 — implementada.** PR #411 integrado em `develop`; pendências em #412 e #413.
