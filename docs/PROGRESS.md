@@ -2,7 +2,7 @@
 
 ## 0072 — Teste visual da marca no erro de sessão respeita a espera da 0061
 
-**07/12/2026 — implementação entregue; aguarda revisão.**
+**07/12/2026 — implementada.** PR #415 integrado em `develop`.
 [Issue #412](https://github.com/SamiaLuvanice/bestprice/issues/412), branch
 `feature/0072-issue-412-marca-sessao-erro-espera`.
 

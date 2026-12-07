@@ -74,3 +74,10 @@ Revisão documentada do diff com `frontend.md` e `testing.md`:
 
 Só rodou Chromium headless local (os 4 projetos de viewport do `playwright.config`). Não houve
 revisão independente por outra pessoa; ela fica para o PR.
+
+## Encerramento
+
+07/12/2026: o PR #415 entrou em `develop` (`6d052b4`) com todos os checks obrigatórios verdes
+(CI, PR policy, Commit policy, Secrets, quality Frontend/Backend/Automation). A revisão
+independente e a QA aprovaram. A spec passa a `implementada`. A worktree e as
+branches local e remota da tarefa foram removidas.
