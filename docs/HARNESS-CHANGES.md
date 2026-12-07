@@ -16,3 +16,11 @@ O perfil ativo usa FastAPI, React + TypeScript e PostgreSQL. O processo de spec,
 - Otimizador `frontend/scripts/optimize-images.mjs` (usa `sharp`, exige `npm ci` em `frontend/`).
 - Regra "Evidência visual" em `.agents/rules/evidencia.md`: destino de cada tipo de imagem, limite e privacidade. Processo de anexo no PR em [docs/github-workflow.md](github-workflow.md#evidências-visuais).
 - SVG fica fora do verificador; protótipos SVG grandes em `designsystem/prototypes/` seguem como pendência.
+
+## Poda e consolidação das skills (spec 0073)
+
+- Removidas do perfil em `modules.yaml`: `huashu-design`, `ui-ux-pro-max`, `solid-principles` e `fastapi-templates`; as três de origem externa também saíram de `skills-lock.json`. Os arquivos versionados de `.agents/skills/` caíram de 41,9 MB para 2,4 MB.
+- `fastapi-persistence` e `fastapi-testing` consolidadas em `fastapi-feature`, que passa a cobrir endpoint, persistência PostgreSQL e testes.
+- Fonte única do passo a passo de spec na seção "Criar uma spec" de `spec-driven`; `po-intake` fica com entrevista, Issue, cabeçalho e prompt do implementador; o comando `/spec` e o agente `product-owner` só apontam para elas.
+- Agentes e skills de camada citam os portões por `gates.mjs --scope`.
+- Orientações de design (`designsystem/` e [docs/apps/frontend.md](apps/frontend.md)) citam apenas `frontend-design`, `impeccable` e `shadcn`.

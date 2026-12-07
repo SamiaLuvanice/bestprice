@@ -1,5 +1,23 @@
 # Progresso das specs
 
+## 0073 — Poda e consolidação das skills do harness
+
+**07/12/2026 — implementação entregue; aguarda revisão.**
+[Issue #419](https://github.com/SamiaLuvanice/bestprice/issues/419), branch
+`feature/0073-issue-419-poda-skills-harness`.
+
+- **Poda:** saíram `huashu-design`, `ui-ux-pro-max`, `solid-principles` e `fastapi-templates`. A
+  pasta de skills caiu de 41,9 MB para 2,4 MB versionados.
+- **Consolidação:** `fastapi-persistence` e `fastapi-testing` viraram seções da `fastapi-feature`,
+  agora com SQLAlchemy, Alembic, RLS e os mecanismos reais de concorrência. A base da 0007 saiu das
+  instruções ativas. O passo a passo de spec tem fonte única na `spec-driven`.
+- **Portões:** agentes e skills de camada citam `gates.mjs --scope`. Os portões de automação
+  rodaram 88 testes, todos verdes.
+- **Revisão:** o `arch-reviewer` fez três rodadas e aprovou sem achados abertos. A QA aprovou os
+  AC01 a AC09.
+
+Ver [verificação](../specs/0073-poda-skills-harness/verification.md).
+
 ## 0072 — Teste visual da marca no erro de sessão respeita a espera da 0061
 
 **07/12/2026 — implementada.** PR #415 integrado em `develop`.
