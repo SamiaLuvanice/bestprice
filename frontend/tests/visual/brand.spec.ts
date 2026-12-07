@@ -17,6 +17,14 @@ async function session(page: Page, state: 'guest' | 'ready' | 'loading' | 'error
   })
 }
 
+// 0072: com 503 a 0061 espera a API acordar por até 60 s; o erro (role="alert") só vem ao fim da
+// janela. O relógio simulado atravessa a janela sem espera real.
+async function sessionError(page: Page) {
+  await expect(page.getByRole('status')).toContainText('Não conseguimos falar com o servidor agora.')
+  await page.clock.runFor(60_000)
+  await expect(page.getByRole('alert')).toHaveText(failure.error.message)
+}
+
 // 0050: a landing nova também tem a marca no rodapé (quadro 238:736) e no menu aberto (239:856);
 // a identidade observada é a do cabeçalho ou, com o menu aberto, a do menu que cobre a página.
 async function observe(page: Page, selector = '.brand, .masthead:not(:has(.brand))') {
@@ -52,9 +60,10 @@ for (const [name, path, state] of scenarios) {
     page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
     page.on('response', (response) => { if (response.url().includes('logo-bestprice')) imageResponses.push({ url: response.url(), status: response.status() }) })
     await session(page, state)
+    if (state === 'error') await page.clock.install()
     await page.goto(path, { waitUntil: 'domcontentloaded' })
     if (state === 'loading') await expect(page.getByRole('status')).toHaveText('Carregando sua conta…')
-    else if (state === 'error') await expect(page.getByRole('alert')).toBeVisible()
+    else if (state === 'error') await sessionError(page)
     else await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.locator('img[src*="logo-bestprice"]').first().waitFor({ state: 'attached' })
     await page.waitForFunction(() => Array.from(document.images).filter((image) => image.src.includes('logo-bestprice')).every((image) => image.complete))
@@ -63,7 +72,7 @@ for (const [name, path, state] of scenarios) {
     if ((page.viewportSize()?.width ?? 0) <= 390) {
       await page.reload({ waitUntil: 'domcontentloaded' })
       if (state === 'loading') await expect(page.getByRole('status')).toHaveText('Carregando sua conta…')
-      else if (state === 'error') await expect(page.getByRole('alert')).toBeVisible()
+      else if (state === 'error') await sessionError(page)
       else await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await page.waitForFunction(() => Array.from(document.images).filter((image) => image.src.includes('logo-bestprice')).every((image) => image.complete))
       observations.push(await observe(page, scope))
