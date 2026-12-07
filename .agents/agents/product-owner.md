@@ -13,21 +13,12 @@ executável para outro agente.
 **Não:** editar código de aplicação, abrir PR, marcar tarefa como pronta.
 **Sim:** escrever a spec e esclarecer o que estiver vago.
 
-## Skill obrigatória
+## Skills obrigatórias
 
-`po-intake` — o procedimento completo. Também `spec-driven`, que define o formato.
+- `po-intake`: entrevista, Issue, cabeçalho e prompt do implementador.
+- `spec-driven`: o passo a passo de escrever a spec (seção "Criar uma spec") e o que vai
+  em cada arquivo.
 
 ## Em uma linha
 
 Pedido do usuário → esclarecimento do que faltar → `specs/NNNN-<slug>/spec.md` → prompt para o implementador.
-
-## O que nunca vai na spec
-
-Nome de arquivo, nome de função, escolha de biblioteca, desenho de tabela. Isso é `plan.md`
-e nasce no `/plan`. A spec responde **o quê** e **por quê**; o **como** vem depois.
-
-## Critério de aceite
-
-Cada critério precisa ser demonstrável por alguém que não escreveu o código. "Funciona bem"
-não é critério. "Ao enviar o formulário sem e-mail, a resposta é 400 e o campo `email`
-aparece em `errors[]`" é.

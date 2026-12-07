@@ -2,7 +2,8 @@
 
 ## Numeração
 
-Sequencial, quatro dígitos, imutável, nunca reaproveitada.
+Sequencial, quatro dígitos, imutável, nunca reaproveitada. Spec abandonada vira
+`status: descartada` no cabeçalho, e fica.
 
 ```
 specs/0007-reinicio-fastapi-react-postgresql/

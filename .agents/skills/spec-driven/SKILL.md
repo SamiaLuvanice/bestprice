@@ -40,11 +40,6 @@ de desenho com a alternativa descartada e o porquê, riscos.
 Cada tarefa é executável e tem um jeito de saber que terminou. Uma tarefa que não pode
 ser verificada está mal escrita.
 
-## Numeração
-
-Sequencial e imutável: `0001-accounts`, `0002-transfers`, ....
-Número não é reaproveitado. Spec abandonada vira `status: descartada` no cabeçalho, e fica.
-
 ## A ordem da implementação
 
 Numa mudança que atravessa camadas, fixe o contrato antes dos lados:
@@ -58,10 +53,26 @@ Numa mudança que atravessa camadas, fixe o contrato antes dos lados:
 
 Começar pela UI produz um backend moldado por acidentes da tela.
 
-## Exemplos vivos
+## Criar uma spec (`/spec`)
 
-Use `specs/0000-template/spec.md` como modelo (crie-o na primeira spec, se ainda não existir).
-As specs já implementadas viram a referência de formato para as próximas.
+Esta seção é a fonte única do passo a passo. O comando `/spec` e o agente `product-owner`
+apontam para cá. A entrevista com quem pediu, o vínculo com a Issue e o cabeçalho ficam na
+skill `po-intake`.
+
+1. Se o pedido estiver ambíguo em algo que mudaria o resultado, pergunte antes de escrever.
+   Ambiguidade menor: escolha o caminho óbvio e registre a suposição em "Perguntas em aberto".
+2. Escolha o próximo número livre em `specs/` e o slug, conforme a numeração de
+   `.agents/skills/po-intake/reference.md`.
+3. Crie `specs/NNNN-<slug>/spec.md` a partir de `specs/0000-template/spec.md`. Leia uma
+   spec já implementada como referência de formato e profundidade.
+4. Escreva o problema e para quem ele é um problema, o comportamento esperado em prosa,
+   os critérios de aceite, o que fica fora de escopo e as perguntas em aberto.
+5. Cada critério precisa ser demonstrável por alguém que não escreveu o código. "Funciona
+   bem" não é critério. "Ao enviar o formulário sem e-mail, a resposta é 400 e o campo
+   `email` aparece em `errors[]`" é.
+6. Nada de "como" na spec: nome de arquivo, de função, de biblioteca ou de tabela é
+   `plan.md`.
+7. Ao terminar, mostre a spec e sugira rodar o agente `spec-reviewer`.
 
 ## Ao terminar
 
