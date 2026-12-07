@@ -2,7 +2,7 @@
 
 ## 0074 — Diagnóstico do harness e limite de binários mais rígidos
 
-**07/12/2026 — implementação entregue; aguarda revisão.**
+**07/12/2026 — implementada.** PR #423 integrado em `develop`.
 [Issue #420](https://github.com/SamiaLuvanice/bestprice/issues/420), branch
 `feature/0074-issue-420-endurece-diagnose-binarios`.
 
@@ -13,7 +13,7 @@
   núcleo. `--orphans` classifica pastas órfãs sem alterar nada; a remoção segue a `task-cleanup`.
 - **Cursor:** com `tools.cursor: false`, o sync não gera nem confere `.cursor/mcp.json`, que saiu do Git.
 - **Revisão:** o `arch-reviewer` aprovou na segunda rodada. Os portões de automação rodaram 116
-  testes, todos verdes.
+  testes, todos verdes, e o CI passou de primeira.
 
 Ver [verificação](../specs/0074-endurece-diagnose-binarios-harness/verification.md).
 
