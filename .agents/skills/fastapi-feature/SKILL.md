@@ -21,15 +21,20 @@ falha pela razão esperada antes da implementação.
 
 ## Persistência
 
-- Modelos SQLAlchemy no `models.py` do domínio, com sessão vinda de `app/db.py`. Não
-  abra conexão por fora da sessão.
+- Modelos SQLAlchemy no `models.py` do domínio. Um módulo de modelos novo é importado
+  em `backend/alembic/env.py`, senão a migração não o enxerga.
+- Use a sessão de `app/db.py` (`get_session`). Conexão dedicada só com motivo registrado,
+  sempre com context manager: a trava advisory de `products/locking.py` e o health de
+  `health.py` são os casos existentes.
 - Toda mudança de esquema é uma revisão Alembic nova em `backend/alembic/versions/`, com
-  `revision` e `down_revision` explícitos e `downgrade` implementado. Tabela nova
-  habilita Row Level Security, como as anteriores (ver `docs/database.md`). Não edite
-  revisão já aplicada.
+  `revision` e `down_revision` explícitos e `downgrade` implementado. A exceção é
+  downgrade que reabriria acesso, como o de RLS, que falha de propósito com justificativa.
+  Tabela nova habilita Row Level Security, como as anteriores (ver `docs/database.md`).
+  Não edite revisão já aplicada.
 - Dinheiro é `NUMERIC` com escala definida, e instante é `timestamptz` (ver
-  datetime-pipeline). Use transação quando a regra exigir atomicidade, e trate
-  concorrência e duplicidade com restrição no banco, não só no código.
+  datetime-pipeline). Use transação quando a regra exigir atomicidade. Trate duplicidade
+  com restrição única no banco e concorrência entre requisições e o worker com a trava
+  advisory existente, não só com verificação no código.
 - Consulta textual só com parâmetros. Nunca use dados de um volume pessoal como fixture.
 
 ## Testes
@@ -37,7 +42,8 @@ falha pela razão esperada antes da implementação.
 - `TestClient` para status, headers e JSON do contrato, com sucesso e erro principal. O
   dublê fica na fronteira (banco, relógio, cliente do marketplace) e não no meio da regra.
 - Persistência nova, migração ou regra de concorrência exige um teste de integração com
-  PostgreSQL real, isolado por `TEST_DATABASE_URL`. Sem essa variável o teste é pulado,
+  PostgreSQL real, isolado por `TEST_DATABASE_URL`, cobrindo também a falha controlada de
+  conexão ou consulta quando a rota depende do banco. Sem essa variável o teste é pulado,
   e teste pulado não é evidência: registre o teste executado com a contagem.
 - Rode os portões do escopo com `node .agents/scripts/gates.mjs --scope backend`
   (inclui complexidade; ver skill `quality-gates`) e registre o resultado em

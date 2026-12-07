@@ -28,9 +28,7 @@ Cada passo produz um artefato revisável antes do próximo. Não pule para `impl
 
 ## O que vai em cada arquivo
 
-**`spec.md`** — o quê e por quê. Nunca como.
-Problema, quem é afetado, comportamento esperado, critérios de aceite verificáveis,
-o que está explicitamente fora de escopo. Sem nome de arquivo, sem nome de função.
+**`spec.md`** — o quê e por quê. Nunca como (ver "Criar uma spec").
 
 **`plan.md`** — como.
 Contrato da API (se houver), camadas tocadas, arquivos novos e alterados, decisões
