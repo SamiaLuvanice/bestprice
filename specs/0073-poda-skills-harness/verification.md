@@ -162,3 +162,29 @@ A QA apontou duas ressalvas: o skip silencioso, corrigido em `f3e752c`, e a dupl
 - Os portões de backend e frontend não rodaram, porque nenhum código de aplicação mudou.
 - O CI roda no PR.
 - A lista de skills das sessões abertas no checkout principal só muda depois do merge.
+
+## Encerramento
+
+O PR [#421](https://github.com/SamiaLuvanice/bestprice/pull/421) foi integrado em `develop` em
+07/12/2026 (merge `9661d20`) e passou em todos os checks obrigatórios. Os critérios de aceite estão
+comprovados acima, e a revisão independente foi concluída. A spec passa a **implementada**.
+
+Na primeira execução do CI, o job agregador foi marcado como `cancelled`, mesmo com todos os passos
+em `success` e sem nenhum run mais novo que o substituísse. Rodado de novo, passou. A causa não
+aparece nos registros disponíveis.
+
+Limpeza:
+
+- as branches local e remota da tarefa foram removidas;
+- a worktree saiu do registro do Git, mas a pasta
+  `.worktrees/feature-0073-issue-419-poda-skills-harness/` ficou no disco, porque o Windows
+  recusou apagá-la ("Directory not empty"), provavelmente por um processo com o diretório aberto.
+  O conteúdo é o commit `78b237e`, já integrado, mais as projeções geradas. A pasta pode ser
+  apagada à mão.
+
+Pendências:
+
+- [#420](https://github.com/SamiaLuvanice/bestprice/issues/420): endurecer o diagnóstico, incluindo
+  o achado B5 da revisão;
+- o Project sync tem `startup_failure` em `pull_request_target` em todos os PRs recentes, sem
+  relação com esta spec.

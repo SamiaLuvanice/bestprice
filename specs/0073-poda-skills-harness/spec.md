@@ -3,7 +3,7 @@ numero: 0073
 titulo: Poda e consolidação das skills do harness
 tipo: melhoria
 prioridade: P2
-status: pronta
+status: implementada
 toca: [harness, docs]
 depende_de: []
 issue: https://github.com/SamiaLuvanice/bestprice/issues/419
