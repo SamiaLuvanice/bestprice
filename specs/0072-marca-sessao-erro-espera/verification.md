@@ -32,6 +32,37 @@ termina. A tela não regrediu.
 - AC04: `git diff --stat origin/develop` mostra só `frontend/tests/visual/brand.spec.ts` e esta spec.
   Nada mudou em `src/` nem em `__screenshots__`.
 
+## Revisão independente (arch-reviewer)
+
+Aprovado, sem bloqueadores nem achados importantes. A causa foi confirmada no código:
+`wakeRetry.ts` → `useSessionCheck.ts` → `App.tsx`, onde `unavailable` mostra `role="alert"`. A
+ordem dos timers com `page.clock` é determinística. O revisor rodou `sessao-erro --repeat-each 5`
+e teve 20 passed. Das 4 sugestões, 2 foram aplicadas no ajuste abaixo. As outras 2 ficam
+registradas: o `60_000` fixo, que já aponta para `WINDOW_MS` no comentário, e a porta 5173
+compartilhada entre execuções concorrentes, que é anterior a esta spec.
+
+## QA (qa)
+
+AC01 a AC04 foram aprovados.
+- **Tela real** (backend desligado, relógio real, 390 px, `/produtos`): o `status` aparece com o
+  aviso em ~3 s e ~55 s, sem `alert`. Em ~60 s aparece o `role="alert"`. A tela não regrediu.
+- **`sessao-erro --repeat-each 3`:** 12 passed.
+- **`brand.spec.ts`:** em duas execuções houve falhas de `ENOENT` ao gravar o trace, inclusive em
+  cenários sem relógio simulado. Nenhuma asserção falhou. Com `--trace off`, 36 passed.
+- **Suíte visual completa:** 324 passed e 1 falha intermitente em `landing.spec.ts` AC12 (menu em
+  animação de saída), sem relação com o diff. Isolada com `--repeat-each 5`, passou 15/15.
+- **Portões do frontend:** verdes, com 982 testes Vitest.
+
+## Ajuste pós-revisão
+
+- O `/api/health` é abortado no estado `error`. Assim o despertar da 0062 não reabre a janela,
+  nem com `VITE_API_ORIGIN` definida (sugestão da revisão).
+- O teste confere que o `alert` não aparece antes de 60 s: `runFor(59_000)` → `toHaveCount(0)` →
+  `runFor(1_000)` (lacuna apontada pela QA).
+- A spec deixou de citar o CI, porque a suíte visual só roda localmente.
+- Reexecução: `sessao-erro --repeat-each 3` com 12 passed (18,2 s) e `brand.spec.ts` com
+  36 passed (1,1 min).
+
 ## Revisão
 
 Revisão documentada do diff com `frontend.md` e `testing.md`:

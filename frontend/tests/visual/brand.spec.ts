@@ -9,6 +9,8 @@ async function session(page: Page, state: 'guest' | 'ready' | 'loading' | 'error
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     if (path === '/api/auth/me' && state === 'loading') return
+    // 0072: no erro, o despertar da 0062 não pode "acordar" a API e reabrir a janela (spec 0064).
+    if (path === '/api/health' && state === 'error') return route.abort()
     const status = path === '/api/auth/me' ? state === 'guest' ? 401 : state === 'error' ? 503 : 200 : 200
     const body = path === '/api/auth/me' ? status === 200 ? user : failure : path === '/api/dashboard'
       ? { summary: { tracked_count: 0, price_drop_count: 0, active_alert_count: 0, target_reached_count: 0 }, tracked_products: { items: [], next_cursor: null }, opportunities: [], recent_updates: [] }
@@ -21,7 +23,9 @@ async function session(page: Page, state: 'guest' | 'ready' | 'loading' | 'error
 // janela. O relógio simulado atravessa a janela sem espera real.
 async function sessionError(page: Page) {
   await expect(page.getByRole('status')).toContainText('Não conseguimos falar com o servidor agora.')
-  await page.clock.runFor(60_000)
+  await page.clock.runFor(59_000)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await page.clock.runFor(1_000)
   await expect(page.getByRole('alert')).toHaveText(failure.error.message)
 }
 

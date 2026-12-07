@@ -16,7 +16,7 @@ Issue: https://github.com/SamiaLuvanice/bestprice/issues/412
 
 ## Problema e público
 
-Afeta quem roda a suíte visual (`frontend/tests/visual`) e o CI que a executa. O cenário
+Afeta quem roda a suíte visual (`frontend/tests/visual`), que hoje roda só localmente (o CI ainda não a executa). O cenário
 "marca sessao-erro" de `frontend/tests/visual/brand.spec.ts` falha nos quatro projetos
 (viewport-320, 390, 768 e 1280) porque `getByRole('alert')` não aparece em 5 s. A QA da
 0071 achou a falha em 05/12/2026, e ela também acontece em `develop`.
@@ -45,7 +45,7 @@ erro com `role="alert"`.
 ## Critérios de aceite
 
 - **AC01** — Com `/api/auth/me` respondendo 503, o cenário confirma primeiro o estado de espera
-  (`role="status"` com o aviso do servidor) e, ao fim da janela de 60 s, o erro com
+  (`role="status"` com o aviso do servidor), a ausência do alerta antes de 60 s e, ao fim da janela, o erro com
   `role="alert"` e o texto da falha.
 - **AC02** — "marca sessao-erro" passa nos 4 projetos, inclusive na etapa de recarregamento
   (viewports até 390 px), sem espera real de 60 s.
