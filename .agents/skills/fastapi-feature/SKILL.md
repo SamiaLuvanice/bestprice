@@ -44,7 +44,8 @@ falha pela razão esperada antes da implementação.
 - Persistência nova, migração ou regra de concorrência exige um teste de integração com
   PostgreSQL real, isolado por `TEST_DATABASE_URL`, cobrindo também a falha controlada de
   conexão ou consulta quando a rota depende do banco. Sem essa variável o teste é pulado,
-  e teste pulado não é evidência: registre o teste executado com a contagem.
+  e teste pulado não é evidência: não trate ausência de banco como skip silencioso do
+  portão; rode com o banco e registre o teste executado com a contagem.
 - Rode os portões do escopo com `node .agents/scripts/gates.mjs --scope backend`
   (inclui complexidade; ver skill `quality-gates`) e registre o resultado em
   `verification.md`.
