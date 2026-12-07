@@ -1,6 +1,6 @@
 // Testes do núcleo agnóstico do harness: node --test .agents/scripts/
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -212,4 +212,30 @@ test("sync preserva pasta real em backup e só remove regras do Cursor que gerou
   assert.equal(readFileSync(join(root, ".claude", backups[0], "pessoal", "SKILL.md"), "utf8"), "minha skill");
   assert.equal(readFileSync(join(root, ".cursor", "rules", "minha.mdc"), "utf8"), "pessoal");
   assert.equal(readFileSync(join(root, ".cursor", "rules", "git.mdc"), "utf8"), "# git\n");
+});
+
+test("sync com Cursor desligado não gera nem confere .cursor/mcp.json (spec 0074, AC09)", () => {
+  const root = mkdtempSync(join(tmpdir(), "harness-"));
+  for (const dir of ["agents", "skills", "rules"]) mkdirSync(join(root, ".agents", dir), { recursive: true });
+  writeFileSync(join(root, ".agents", "mcp.json"), JSON.stringify({ mcpServers: { d: { url: "https://x/mcp" } } }));
+  writeFileSync(join(root, "harness.yaml"), "tools:\n  cursor: false\n");
+  mkdirSync(join(root, ".cursor"), { recursive: true });
+  writeFileSync(join(root, ".cursor", "mcp.json"), "{}\n"); // cópia antiga e desatualizada
+  sync({ root, log: () => {} });
+  assert.equal(readFileSync(join(root, ".cursor", "mcp.json"), "utf8"), "{}\n");
+  assert.deepEqual(sync({ root, check: true, log: () => {} }).drift, []);
+
+  writeFileSync(join(root, "harness.yaml"), "tools:\n  cursor: true\n");
+  assert.throws(() => sync({ root, check: true, log: () => {} }), /\.cursor\/mcp\.json/);
+});
+
+test("sync com Cursor desligado não cria .cursor/mcp.json (spec 0074, AC09)", () => {
+  const root = mkdtempSync(join(tmpdir(), "harness-"));
+  for (const dir of ["agents", "skills", "rules"]) mkdirSync(join(root, ".agents", dir), { recursive: true });
+  writeFileSync(join(root, ".agents", "mcp.json"), JSON.stringify({ mcpServers: { d: { url: "https://x/mcp" } } }));
+  writeFileSync(join(root, "harness.yaml"), "tools:\n  cursor: false\n");
+  sync({ root, log: () => {} });
+  assert.equal(existsSync(join(root, ".cursor", "mcp.json")), false);
+  sync({ root, withCursor: true, log: () => {} });
+  assert.equal(existsSync(join(root, ".cursor", "mcp.json")), true);
 });

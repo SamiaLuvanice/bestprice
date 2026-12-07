@@ -331,7 +331,8 @@ o clone, as worktrees e o checkout do CI (spec 0071).
 Só ficam no repositório imagens que precisam durar com o código (por exemplo, um diagrama citado
 na documentação) e as referências dos testes visuais. A regra, os formatos e o limite de 500 KB
 estão em `.agents/rules/evidencia.md`. O hook `image-budget` do pre-commit e o passo "Imagens
-dentro do limite" do CI recusam imagem acima do limite fora de `images.exempt` (`harness.yaml`);
+dentro do limite" do CI recusam imagem acima do limite fora de `images.exempt` (`harness.yaml`) e,
+pelo mesmo script, outros binários acima do limite de `binaries` (spec 0074);
 para reduzir uma imagem, use `node frontend/scripts/optimize-images.mjs <arquivo>` (exige
 `npm ci` em `frontend/`). O padrão é largura máxima de 1600 px e qualidade 80; captura de página
 inteira costuma precisar de `--max-width 1000 --quality 60`. Rode o modo com perda uma vez, sobre o

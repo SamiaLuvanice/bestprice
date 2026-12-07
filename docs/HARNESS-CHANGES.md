@@ -24,3 +24,11 @@ O perfil ativo usa FastAPI, React + TypeScript e PostgreSQL. O processo de spec,
 - Fonte única do passo a passo de spec na seção "Criar uma spec" de `spec-driven`; `po-intake` fica com entrevista, Issue, cabeçalho e prompt do implementador; o comando `/spec` e o agente `product-owner` só apontam para elas.
 - Agentes e skills de camada citam os portões por `gates.mjs --scope`.
 - Orientações de design (`designsystem/` e [docs/apps/frontend.md](apps/frontend.md)) citam apenas `frontend-design`, `impeccable` e `shadcn`.
+
+## Diagnóstico e limite de binários mais rígidos (spec 0074)
+
+- `image-budget.mjs` também confere a seção `binaries` de `harness.yaml`: áudio, vídeo, arquivos compactados, PDF e fontes acima de `binaries.max_kb` (1024 KB) fora de `binaries.exempt` falham no hook de pre-commit e no passo "Imagens dentro do limite" do CI. Extensão fora da lista não é conferida.
+- `diagnose.mjs` confere o inventário de skills: pasta sem declaração em `modules.yaml`, skill do núcleo ou do perfil ativo fora do índice `.agents/AGENTS.md` e skill de terceiros (com licença própria) fora de `skills-lock.json` são erro; skill do perfil ativo sem citação em agentes, comandos, regras ou outras skills gera aviso.
+- A checagem de `core_forbidden_terms` cobre todos os arquivos de texto das skills do núcleo; os arquivos de apoio de `po-intake` e `tdd` que citavam a stack foram reescritos de forma agnóstica.
+- `diagnose.mjs --orphans` (só leitura) classifica cada pasta órfã de `.worktrees/` como sem alterações, com alterações ou branch não encontrada; a remoção segue a nova seção "Pastas órfãs" da skill `task-cleanup`, com confirmação de quem pediu.
+- O sync respeita `tools.cursor: false`: `.cursor/mcp.json` só é gerado e conferido com o Cursor ligado ou `--with-cursor` e saiu do Git. Quem usa o Cursor roda `node .agents/scripts/sync.mjs --with-cursor` depois do pull.

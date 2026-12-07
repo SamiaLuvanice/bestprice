@@ -29,6 +29,10 @@ rode o modo com perda uma vez, sobre o original. Assets do produto e da marca (`
 `frontend/public`, logo original) só recebem `--lossless`, salvo decisão registrada em spec com
 conferência visual. Não aumente o limite nem contorne o hook para fazer caber uma evidência.
 
+Outros binários (áudio, vídeo, arquivos compactados, PDF e fontes) têm o limite `binaries.max_kb`
+de `harness.yaml` (spec 0074), conferido pelo mesmo script. Acima dele, versione só o link para a
+origem, use um anexo no PR ou remova o arquivo.
+
 O repositório é público: anexo de PR e imagem versionada ficam acessíveis a qualquer pessoa e não
 se apagam de forma prática. Nunca capture dados pessoais de usuários reais, tokens, cookies ou
 cabeçalhos de autenticação, `.env`, consoles de provedor nem URLs internas do Stage. Use dados
