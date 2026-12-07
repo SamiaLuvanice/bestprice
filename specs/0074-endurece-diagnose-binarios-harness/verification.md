@@ -83,3 +83,25 @@ não precisaram mudar.
   decisão da dona do projeto, fora do escopo.
 - Uma skill com nome de termo comum pode contar como citada (AC05/AC06). Esse risco foi aceito na
   spec.
+
+## Encerramento
+
+O PR [#423](https://github.com/SamiaLuvanice/bestprice/pull/423) foi integrado em `develop` em
+07/12/2026 (merge `b12141b`). Todos os checks passaram na primeira execução, inclusive o
+`quality / Automation` em Linux, o que fecha o limite "CI em Linux" registrado acima. Os critérios
+de aceite estão comprovados e a revisão independente foi concluída. A spec passa a **implementada**.
+
+Limpeza:
+
+- A worktree foi removida com `git worktree remove`, sem `--force`. Antes, conferi que ela estava
+  limpa. O único arquivo ignorado era `.cursor/mcp.json`, idêntico à fonte `.agents/mcp.json`.
+- A branch local foi removida com `git branch -d`.
+- A branch remota foi removida. Antes, conferi que a ponta `a03803a` estava contida em
+  `origin/develop`.
+- Nenhuma stack Compose foi iniciada nesta tarefa.
+
+Pendências:
+
+- Decidir se ficam as skills `react-vite-performance`, `impeccable` e `seo-audit`, que o diagnose
+  aponta como sem citação.
+- Quem usa o Cursor deve rodar `node .agents/scripts/sync.mjs --with-cursor` depois do pull.

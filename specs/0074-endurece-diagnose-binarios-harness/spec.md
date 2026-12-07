@@ -3,7 +3,7 @@ numero: 0074
 titulo: Diagnóstico do harness e limite de binários mais rígidos
 tipo: melhoria
 prioridade: P3
-status: pronta
+status: implementada
 toca: [harness, docs]
 depende_de: [0071, 0073]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/420
