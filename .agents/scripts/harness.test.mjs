@@ -1,6 +1,6 @@
 // Testes do núcleo agnóstico do harness: node --test .agents/scripts/
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -227,4 +227,15 @@ test("sync com Cursor desligado não gera nem confere .cursor/mcp.json (spec 007
 
   writeFileSync(join(root, "harness.yaml"), "tools:\n  cursor: true\n");
   assert.throws(() => sync({ root, check: true, log: () => {} }), /\.cursor\/mcp\.json/);
+});
+
+test("sync com Cursor desligado não cria .cursor/mcp.json (spec 0074, AC09)", () => {
+  const root = mkdtempSync(join(tmpdir(), "harness-"));
+  for (const dir of ["agents", "skills", "rules"]) mkdirSync(join(root, ".agents", dir), { recursive: true });
+  writeFileSync(join(root, ".agents", "mcp.json"), JSON.stringify({ mcpServers: { d: { url: "https://x/mcp" } } }));
+  writeFileSync(join(root, "harness.yaml"), "tools:\n  cursor: false\n");
+  sync({ root, log: () => {} });
+  assert.equal(existsSync(join(root, ".cursor", "mcp.json")), false);
+  sync({ root, withCursor: true, log: () => {} });
+  assert.equal(existsSync(join(root, ".cursor", "mcp.json")), true);
 });

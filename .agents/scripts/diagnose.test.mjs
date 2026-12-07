@@ -182,3 +182,47 @@ test("diagnose avisa a pasta órfã e aponta o --orphans e a task-cleanup (AC08)
   const { warnings } = diagnose(root);
   assert.ok(warnings.some((warning) => /pasta sem worktree registrada: .*feature-0001-x — rode diagnose\.mjs --orphans/.test(warning)), warnings.join("\n"));
 });
+
+test("diagnose reconhece skill de terceiros pela licença no cabeçalho (AC04)", () => {
+  const skill = "---\nname: api-contract\nlicense: MIT\n---\nContrato.\n";
+  const { errors } = diagnose(fixture({ ".agents/skills/api-contract/SKILL.md": skill }));
+  assert.ok(errors.includes("skill de terceiros (com licença) fora de skills-lock.json: api-contract"), errors.join("\n"));
+});
+
+function repoWithProjections() {
+  const { root, orphan } = repoWithOrphan();
+  write(root, ".gitignore", ".worktrees/\nnode_modules/\n.env\n.opencode/\n.cursor/\n");
+  run(root, "add", ".gitignore");
+  run(root, "commit", "-q", "-m", "ignora projeções");
+  run(root, "--work-tree", orphan, "checkout", "feature/0001-x", "--", ".");
+  run(root, "reset", "-q");
+  run(root, "branch", "-f", "feature/0001-x", "HEAD");
+  run(root, "--work-tree", orphan, "checkout", "feature/0001-x", "--", ".");
+  run(root, "reset", "-q");
+  write(orphan, ".opencode/generated/agents/qa.md", "gerado\n");
+  write(orphan, ".cursor/mcp.json", "{}\n");
+  write(orphan, ".cursor/rules/.harness-generated", "git.mdc\n");
+  write(orphan, ".cursor/rules/git.mdc", "gerado\n");
+  return { root, orphan };
+}
+
+test("inspectOrphan trata projeções geradas de pastas inteiras ignoradas como regeneráveis (AC08)", () => {
+  const { root, orphan } = repoWithProjections();
+  assert.deepEqual(inspectOrphan(root, orphan).changes, []);
+});
+
+test("inspectOrphan aponta regra pessoal dentro de pasta de projeção ignorada (AC08)", () => {
+  const { root, orphan } = repoWithProjections();
+  write(orphan, ".cursor/rules/minha.mdc", "pessoal\n");
+  const result = inspectOrphan(root, orphan);
+  assert.equal(result.state, "alterada");
+  assert.deepEqual(result.changes, ["!! .cursor/rules/minha.mdc"]);
+});
+
+test("inspectOrphan nunca dá como limpa pasta com repositório Git próprio (AC08)", () => {
+  const { root, orphan } = repoWithOrphan();
+  mkdirSync(join(orphan, ".git"), { recursive: true });
+  const result = inspectOrphan(root, orphan);
+  assert.equal(result.state, "alterada");
+  assert.ok(result.changes.some((change) => change.includes(".git/")), result.changes.join("\n"));
+});

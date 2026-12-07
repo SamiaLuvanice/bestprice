@@ -1,11 +1,12 @@
 // Testes do verificador de peso de imagens (spec 0071): node --test .agents/scripts/
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, parse } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { ROOT, loadHarness } from "./lib.mjs";
 import { budgetsFrom, findOversized, formatFailure, toRepoPath } from "./image-budget.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./image-budget.mjs", import.meta.url));
@@ -145,4 +146,13 @@ test("o script falha com binário acima do limite passado como argumento (AC01)"
   assert.match(failed.stderr, /trilha\.mp3: 1100 KB/);
   const passed = spawnSync(process.execPath, [SCRIPT, small], { encoding: "utf8" });
   assert.equal(passed.status, 0, passed.stderr);
+});
+
+test("o filtro do hook de pre-commit cobre exatamente as extensões de harness.yaml (spec 0074)", () => {
+  const config = readFileSync(join(ROOT, ".pre-commit-config.yaml"), "utf8");
+  const block = config.slice(config.indexOf("id: image-budget"));
+  const filter = new RegExp(block.match(/files: '([^']+)'/)[1].replace("(?i)", ""), "i");
+  const extensions = budgetsFrom(loadHarness(ROOT)).flatMap((budget) => budget.extensions);
+  for (const ext of extensions) assert.ok(filter.test(`pasta/arquivo.${ext}`), `hook não confere .${ext}`);
+  for (const ext of ["md", "svg", "json", "py"]) assert.ok(!filter.test(`pasta/arquivo.${ext}`), `hook confere .${ext}`);
 });

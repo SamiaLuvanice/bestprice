@@ -105,8 +105,10 @@ nome nem pela data.
    a branch pelo nome da pasta (o primeiro `-` volta a ser `/`), compara a pasta com a ponta dessa
    branch (local ou, se não houver, em `origin`) e classifica:
    - **sem alterações**: nenhum arquivo versionado, não rastreado ou ignorado difere da branch,
-     fora os artefatos regeneráveis da seção 2;
-   - **com alterações**: lista o que difere; um `.env` ou outro dado local aparece aqui;
+     fora os artefatos regeneráveis (dependências, caches, relatórios de teste e as projeções que o
+     sync gera em `.claude/`, `.opencode/` e `.cursor/`);
+   - **com alterações**: lista o que difere; um `.env`, uma regra pessoal do Cursor ou um
+     repositório Git próprio (`.git/` como pasta, que pode guardar commits só locais) aparecem aqui;
    - **branch não encontrada**: não há como comparar.
 2. Só uma pasta **sem alterações** pode ser removida, e só depois que quem pediu a limpeza
    confirmar, vendo o caminho exato. Remova apenas essa pasta, a partir da raiz:

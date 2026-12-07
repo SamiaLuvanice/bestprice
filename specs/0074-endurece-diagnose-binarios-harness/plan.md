@@ -29,7 +29,8 @@
    - Pasta em `.agents/skills/` não declarada no núcleo nem em nenhum perfil: erro (skill de perfil
      inativo é aceita, para o núcleo servir a outros projetos).
    - Skill do núcleo ou do perfil ativo que não aparece, como palavra inteira, em `.agents/AGENTS.md`: erro.
-   - Skill de terceiros: pasta com arquivo `LICENSE*`. Se não estiver em `skills-lock.json`, erro.
+   - Skill de terceiros: pasta com arquivo `LICENSE*` ou `license:` no cabeçalho do `SKILL.md`. Se
+     não estiver em `skills-lock.json`, erro.
      Skills de terceiros sem licença continuam dependendo do registro manual.
 4. **Skill sem uso: aviso.** Skill do perfil (não do núcleo) cujo nome, como palavra inteira, não
    aparece em nenhum arquivo `.md` de `.agents/agents/`, `.agents/commands/`, `.agents/rules/` nem
@@ -44,8 +45,11 @@
      `git-worktree-required.md`) e procura `refs/heads/<branch>` e depois
      `refs/remotes/origin/<branch>`;
    - monta um índice temporário com `git read-tree <commit>` e roda `git status --porcelain
-     --untracked-files=all --ignored` com `--work-tree=<pasta>`. Só a coluna do working tree, os
-     não rastreados e os ignorados que não são artefatos regeneráveis contam;
+     -z --untracked-files=all --ignored=matching` com `--work-tree=<pasta>`. Só a coluna do working
+     tree, os não rastreados e os ignorados que não são artefatos regeneráveis contam. Pasta
+     inteira ignorada (`.cursor/`, `.opencode/`) é percorrida arquivo a arquivo, sem seguir links;
+     regra do Cursor só é gerada se estiver no manifesto do sync. Um `.git/` como pasta (repositório
+     próprio) sempre conta como alteração, porque o status não o lista e ele pode ter commits locais;
    - informa uma de três situações: sem alterações (pode remover após confirmação), com N
      alterações (não remover) ou branch não encontrada (conferir à mão).
    O procedimento de remoção, com confirmação de quem pediu, entra numa seção nova da

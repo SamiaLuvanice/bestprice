@@ -12,7 +12,7 @@
 //   node .agents/scripts/diagnose.mjs            # diagnóstico (CI e portão de automação)
 //   node .agents/scripts/diagnose.mjs --orphans  # estado de cada pasta órfã em .worktrees/ (só leitura)
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -130,7 +130,10 @@ function skillInventory(root, harness) {
   const lockPath = join(root, "skills-lock.json");
   const locked = new Set(existsSync(lockPath) ? Object.keys(JSON.parse(readFileSync(lockPath, "utf8")).skills ?? {}) : []);
   for (const name of folders) {
-    const licensed = readdirSync(join(skillsRoot, name)).some((file) => /^licen[cs]e/i.test(file));
+    const skillFile = join(skillsRoot, name, "SKILL.md");
+    const header = existsSync(skillFile) ? (readFileSync(skillFile, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "") : "";
+    const licensed =
+      readdirSync(join(skillsRoot, name)).some((file) => /^licen[cs]e/i.test(file)) || /^license\s*:/m.test(header);
     if (licensed && !locked.has(name)) errors.push(`skill de terceiros (com licença) fora de skills-lock.json: ${name}`);
   }
 
@@ -153,22 +156,64 @@ export function branchFromSlug(slug) {
   return index > 0 && index < slug.length - 1 ? `${slug.slice(0, index)}/${slug.slice(index + 1)}` : null;
 }
 
-// Ignorados que podem ser recriados sem perda (mesma lista da skill task-cleanup).
+// Ignorados que podem ser recriados sem perda: dependências, caches e projeções do sync
+// (mesma lista da skill task-cleanup). Regras do Cursor só contam pelo manifesto do sync.
 const REGENERABLE =
-  /(^|\/)(node_modules|\.venv|venv|__pycache__|\.pytest_cache|\.ruff_cache|\.mypy_cache|dist|coverage)(\/|$)|^\.claude\/(agents|skills|commands)(\/|$)|^\.opencode\/(generated|agent|skills|command)(\/|$)/;
+  /(^|\/)(node_modules|\.venv|venv|__pycache__|\.pytest_cache|\.ruff_cache|\.mypy_cache|\.uv-cache|dist|coverage|test-results|playwright-report)(\/|$)|^\.claude\/(agents|skills|commands)(\/|$)|^\.opencode\/(generated|agent|skills|command)(\/|$)|^\.cursor\/(skills|commands|mcp\.json|rules\/\.harness-generated)(\/|$)/;
 
 /**
- * Linhas de `git status --porcelain --ignored` que representam dado da pasta: alteração no
- * working tree, arquivo não rastreado ou ignorado que não é artefato regenerável. A coluna do
- * índice é ignorada porque o índice temporário só existe para a comparação.
+ * Entradas `XY caminho` de `git status --porcelain --ignored` que representam dado da pasta:
+ * alteração no working tree, arquivo não rastreado ou ignorado que não é artefato regenerável.
+ * A coluna do índice é ignorada porque o índice temporário só existe para a comparação.
  */
 export function orphanChanges(lines) {
   return lines.filter(Boolean).filter((line) => {
-    const path = line.slice(3).replace(/^"|"$/g, "");
+    const path = line.slice(3);
     if (line.startsWith("!! ")) return !REGENERABLE.test(path);
     if (line.startsWith("?? ")) return true;
     return line[1] !== " ";
   });
+}
+
+/** Entradas de `git status --porcelain -z`; renomeações trazem o caminho de origem em seguida. */
+function parseStatusZ(output) {
+  const tokens = output.split("\0");
+  const entries = [];
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i];
+    if (token.length < 4) continue;
+    entries.push(token);
+    if (token[0] === "R" || token[0] === "C") i += 1;
+  }
+  return entries;
+}
+
+/**
+ * Pasta inteira ignorada (`!! .cursor/`) vira uma entrada por arquivo, sem seguir links e sem
+ * descer em pasta regenerável, para separar projeção gerada de dado pessoal.
+ */
+function expandIgnored(dir, entries) {
+  const manifest = join(dir, ".cursor/rules/.harness-generated");
+  const generatedRules = new Set(
+    existsSync(manifest) ? readFileSync(manifest, "utf8").split(/\r?\n/).filter(Boolean).map((name) => `.cursor/rules/${name}`) : [],
+  );
+  const expanded = [];
+  const walk = (path) => {
+    if (REGENERABLE.test(path) || REGENERABLE.test(`${path}/`) || generatedRules.has(path)) return;
+    const full = join(dir, path);
+    const stat = lstatSync(full);
+    if (stat.isSymbolicLink()) return; // links e junctions são recriados pelo sync
+    if (!stat.isDirectory()) {
+      expanded.push(`!! ${path}`);
+      return;
+    }
+    for (const name of readdirSync(full)) walk(`${path}/${name}`);
+  };
+  for (const entry of entries) {
+    if (entry.startsWith("!! ") && entry.endsWith("/")) walk(entry.slice(3, -1));
+    else expanded.push(entry);
+  }
+  return expanded;
 }
 
 function resolveBranch(root, branch) {
@@ -200,8 +245,13 @@ export function inspectOrphan(root, dir) {
         stdio: ["ignore", "pipe", "pipe"],
       });
     run(["read-tree", commit]);
-    const output = run(["--work-tree", dir, "status", "--porcelain", "--untracked-files=all", "--ignored=matching"]);
-    const changes = orphanChanges(output.split(/\r?\n/));
+    const output = run(["--work-tree", dir, "status", "--porcelain", "-z", "--untracked-files=all", "--ignored=matching"]);
+    const changes = orphanChanges(expandIgnored(dir, parseStatusZ(output)));
+    // O status nunca lista o .git da raiz: um repositório próprio pode guardar commits locais.
+    const gitPath = join(dir, ".git");
+    if (existsSync(gitPath) && lstatSync(gitPath).isDirectory()) {
+      changes.unshift("!! .git/ (repositório próprio — pode ter commits e stashes só locais)");
+    }
     return { path: dir, branch, state: changes.length > 0 ? "alterada" : "limpa", changes };
   } finally {
     rmSync(scratch, { recursive: true, force: true });
