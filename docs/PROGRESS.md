@@ -1,5 +1,22 @@
 # Progresso das specs
 
+## 0074 — Diagnóstico do harness e limite de binários mais rígidos
+
+**07/12/2026 — implementação entregue; aguarda revisão.**
+[Issue #420](https://github.com/SamiaLuvanice/bestprice/issues/420), branch
+`feature/0074-issue-420-endurece-diagnose-binarios`.
+
+- **Binários:** `image-budget.mjs` também recusa áudio, vídeo, compactados, PDF e fontes acima de
+  1024 KB (seção `binaries` de `harness.yaml`), no pre-commit e no CI.
+- **Diagnose:** confere o inventário de skills (sem declaração, fora do índice, terceiros fora de
+  `skills-lock.json`), avisa skill do perfil sem citação e varre todos os arquivos das skills do
+  núcleo. `--orphans` classifica pastas órfãs sem alterar nada; a remoção segue a `task-cleanup`.
+- **Cursor:** com `tools.cursor: false`, o sync não gera nem confere `.cursor/mcp.json`, que saiu do Git.
+- **Revisão:** o `arch-reviewer` aprovou na segunda rodada. Os portões de automação rodaram 116
+  testes, todos verdes.
+
+Ver [verificação](../specs/0074-endurece-diagnose-binarios-harness/verification.md).
+
 ## 0073 — Poda e consolidação das skills do harness
 
 **07/12/2026 — implementada.** PR #421 integrado em `develop`; pendências em #420.
