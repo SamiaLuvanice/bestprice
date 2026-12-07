@@ -94,8 +94,8 @@ criar ou alterar HTML/CSS também exige ler
 [`designsystem/agent-guidelines.md`](../../designsystem/agent-guidelines.md), que
 publica as regras automatizáveis obrigatórias (toque de 44 × 44 px, HTML semântico,
 contraste AA/AAA, tokens de cor, `prefers-reduced-motion` e ausência de rolagem
-horizontal) e os comandos das skills de design instaladas (`ui-ux-pro-max`,
-`huashu-design`, `impeccable` e `shadcn`); suas sugestões respeitam a referência Figma
+horizontal) e os comandos das skills de design instaladas (`frontend-design`,
+`impeccable` e `shadcn`); suas sugestões respeitam a referência Figma
 aprovada, a identidade preservada e os requisitos funcionais/de acessibilidade.
 Para auditar SEO das páginas públicas (landing, `/login` e `/cadastro`), use a skill
 `seo-audit`: ela só diagnostica e recomenda, e as correções seguem o fluxo de spec.
