@@ -32,7 +32,7 @@ registrado nas evidências de backend e frontend).
 | AC11 | aprovado | Parcial fora do `aria-live` e "Preparando…" até o 1º trecho; sem animação nova. Sem leitor de tela real |
 | AC12 | aprovado | `test_other_requests_are_served_while_a_stream_waits_for_the_provider`; capabilities em ≤ 30 ms no I1; o pool fica com 0 conexões em uso durante a espera |
 | AC13a | aprovado | Cabeçalhos testados; `curl -N` através do `frontend/nginx.conf` real, trechos a ~1,5 s e sem `Content-Encoding` |
-| AC13b | **pendente (pós-release)** | Exige Stage com IA habilitada. Render e Cloudflare não foram exercitados. Ver pendências |
+| AC13b | aprovado em stage | Primeiro trecho em 4,5 s e conclusão em 19,3 s através do Cloudflare Pages e do Render. Ver "Execução em stage" |
 | AC14 | aprovado | Casos exigidos cobertos em backend e frontend |
 
 ## Ponta a ponta local (I1)
@@ -74,14 +74,39 @@ pelo orquestrador. Não restam achados abertos.
    com servidor real protegem contra uma mudança num upgrade, e há log quando o vigia dispara sem
    socket.
 
+## Execução em stage (03/12/2026)
+
+As promoções foram a PR #392 (`45f124d`) e a PR #397 (`bc9292d`). A #397 traz a correção do modelo
+da issue #393. Com `gemini-2.5-flash-lite`, a chave nova recebia `404 NOT_FOUND` ("no longer available
+to new users") e o stream terminava com `error` `503 ai_unavailable`. Desde a correção, o modelo é
+`gemini-3.5-flash-lite`.
+
+Configuração: `AI_ENABLED=true`, `GEMINI_API_KEY` definida no Render e `AI_WEB_SEARCH_ENABLED`
+desligado (`GET /api/ai/capabilities` mostrou `enabled: true`, `model: gemini-3.5-flash-lite`,
+`web_search: false`).
+
+Medição feita no navegador autenticado, por `fetch` em `https://bestprice-stage.pages.dev/api/ai/chat/stream`
+(Pages Function → Render), com uma mensagem nova pedindo uma resposta longa:
+
+| Medida | Resultado |
+|---|---|
+| Status e cabeçalhos | `200`, `text/event-stream`, `Cache-Control: no-cache, no-transform`, sem `Content-Encoding` |
+| Cabeçalhos recebidos | 3,8 s (inclui o despertar e a reserva) |
+| Primeiro `delta` | **4,5 s** |
+| Último `delta` / `done` | 18,3 s / **19,3 s** |
+| Eventos | 36 `delta` e 1 `done`, em 38 leituras de rede espaçadas no tempo, sem acúmulo na borda |
+| Resposta | 3.749 caracteres, grounding `null` (sem busca) |
+| Conversa recarregada | 2 mensagens; o texto salvo é igual ao do `done`, que é igual à junção dos trechos |
+
+AC13b aprovado. A busca do Google em stream não foi exercitada no Stage: no
+`gemini-3.5-flash-lite` ela não tem plano gratuito, e a busca continua desligada.
+
 ## Pendências
 
-- **AC13b:** depois da promoção a `stage`, com a IA habilitada:
-  - confirmar no navegador que o primeiro trecho chega antes do fim da geração, através do proxy
-    do Cloudflare Pages e do Render;
-  - confirmar que a busca do Google é aceita em `streamGenerateContent` no
-    `gemini-2.5-flash-lite` com a chave real.
-- Não houve teste com leitor de tela real (AC11).
+- Busca do Google em stream no Stage: não exercitada, porque não tem plano gratuito no `gemini-3.5-flash-lite` (issue #393).
+- Não houve teste com leitor de tela real (AC11). Acompanhado pela spec 0069 (Issue #403), que
+  corrige as divergências apontadas na revisão e registra o teste manual em
+  [`specs/0069-anuncio-resposta-leitor-de-tela/verification.md`](../0069-anuncio-resposta-leitor-de-tela/verification.md).
 - Observações de QA sem impacto nos critérios:
   - O-1: cerca de 120 ms sem conteúdo ao remontar a conversa nova;
   - O-2: em conversa nova, a mensagem da pessoa só aparece depois do `done`. Já era assim antes.

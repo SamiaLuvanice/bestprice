@@ -98,3 +98,5 @@ jobs:
         run: |
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
           "$(go env GOPATH)/bin/actionlint" -color
+      - name: Imagens dentro do limite
+        run: node .agents/scripts/image-budget.mjs --all

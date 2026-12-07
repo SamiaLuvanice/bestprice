@@ -316,6 +316,34 @@ A entrega por tag termina em GHCR e release; produção continua
 sem destino de implantação. Não reutilize credenciais de estudo em infraestrutura
 pública.
 
+## Evidências visuais
+
+Capturas de verificação e revisão (antes/depois, telas prontas, comparação com o Figma) não entram
+no repositório: o Git guarda binários no histórico para sempre, e cada spec visual aumentaria de vez
+o clone, as worktrees e o checkout do CI (spec 0071).
+
+1. Arraste as imagens para a descrição do PR ou para um comentário. O GitHub hospeda o arquivo e
+   gera um link `https://github.com/user-attachments/...`.
+2. Em `specs/<id>/verification.md`, registre o que cada imagem comprova e o link do anexo, ou o nó
+   e a versão salva do Figma (`?node-id=...` e o nome da versão no histórico do arquivo).
+3. Referências e inspirações entram como link para a origem, nunca como cópia.
+
+Só ficam no repositório imagens que precisam durar com o código (por exemplo, um diagrama citado
+na documentação) e as referências dos testes visuais. A regra, os formatos e o limite de 500 KB
+estão em `.agents/rules/evidencia.md`. O hook `image-budget` do pre-commit e o passo "Imagens
+dentro do limite" do CI recusam imagem acima do limite fora de `images.exempt` (`harness.yaml`);
+para reduzir uma imagem, use `node frontend/scripts/optimize-images.mjs <arquivo>` (exige
+`npm ci` em `frontend/`). O padrão é largura máxima de 1600 px e qualidade 80; captura de página
+inteira costuma precisar de `--max-width 1000 --quality 60`. Rode o modo com perda uma vez, sobre o
+original; assets do produto e da marca só recebem `--lossless`.
+`node .agents/scripts/image-budget.mjs --report` mede o total versionado.
+
+O repositório é público, e anexos de PR também: qualquer pessoa com o link abre a imagem, e ela
+não se apaga de forma prática. Nunca anexe nem versione captura com dados pessoais de usuários
+reais, tokens, cookies ou cabeçalhos de autenticação, `.env`, consoles de provedor (Render,
+Supabase, Cloudflare) ou URLs internas do Stage. Use dados fictícios ou de seed e recorte ou borre
+o que sobrar antes de anexar.
+
 ## Manutenção e referências
 
 Actions estão fixadas em commits. Revise atualizações periodicamente; o actionlint

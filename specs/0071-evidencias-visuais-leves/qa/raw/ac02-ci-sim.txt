@@ -1,0 +1,9 @@
+== clone com qa-grande.png staged: --all
+Imagens acima do limite de 500 KB por arquivo (spec 0071):
+  - specs/0071-evidencias-visuais-leves/qa-grande.png: 587 KB (limite 500 KB)
+
+Alternativas:
+  - anexe a evidência ao PR, ou registre o nó e a versão do Figma no verification.md da spec;
+  - se a imagem precisar ficar no repositório, otimize antes do commit com
+    node frontend/scripts/optimize-images.mjs <arquivo>
+exit=1

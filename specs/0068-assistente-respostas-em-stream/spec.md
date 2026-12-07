@@ -3,7 +3,7 @@ numero: 0068
 titulo: Respostas do assistente em stream
 tipo: melhoria
 prioridade: P2
-status: pronta
+status: implementada
 toca: [backend, frontend, contrato]
 depende_de: [0034, 0047]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/350
@@ -140,51 +140,51 @@ streaming, continua recebendo a resposta completa de uma vez.
 
 ## Critérios de aceite
 
-- [ ] **AC01 — Primeiro trecho antes do fim:** dado uma pessoa autenticada com o assistente
+- [x] **AC01 — Primeiro trecho antes do fim:** dado uma pessoa autenticada com o assistente
   habilitado, quando ela envia uma mensagem, então o primeiro trecho aparece na interface antes do
   fim da geração. Demonstrável com um provedor simulado que entrega trechos espaçados no tempo.
-- [ ] **AC02 — Conclusão igual ao salvo:** quando a geração termina, o backend envia `done` com
+- [x] **AC02 — Conclusão igual ao salvo:** quando a geração termina, o backend envia `done` com
   `conversation_id`, `request_id`, as duas mensagens salvas e o grounding. A tela final mostra o
   mesmo texto e as mesmas fontes que `GET /api/ai/conversations/{id}` devolve.
-- [ ] **AC03 — Erro durante o stream:** dado um erro do provedor (timeout, indisponibilidade,
+- [x] **AC03 — Erro durante o stream:** dado um erro do provedor (timeout, indisponibilidade,
   cota ou resposta inválida) ou do servidor ao salvar, depois que o stream abriu, então o cliente
   recebe `error` com `status`, `code` e `message` em português. A interface remove o texto parcial
   e mostra a mensagem, e nenhuma mensagem do assistente fica salva para aquela tentativa.
-- [ ] **AC04 — Erros antes do stream:** dado uma requisição sem sessão, com mensagem inválida, para
+- [x] **AC04 — Erros antes do stream:** dado uma requisição sem sessão, com mensagem inválida, para
   conversa de outra pessoa, com o assistente desligado ou com o limite diário atingido, então a
   resposta da rota de stream usa o status HTTP e o corpo de erro atuais, sem abrir stream.
-- [ ] **AC05 — Queda de conexão:** dado um stream em andamento, quando a conexão cai, então o
+- [x] **AC05 — Queda de conexão:** dado um stream em andamento, quando a conexão cai, então o
   servidor não registra erro de servidor, conclui a geração e salva a conversa, e a conversa
   recarregada mostra a resposta completa. Com a pessoa ainda na página, a interface mostra a
   mensagem de falha de conexão e mantém o `request_id` para a nova tentativa.
-- [ ] **AC06 — Repetição:** cada linha da tabela da regra 8 é demonstrada na rota de stream. A
+- [x] **AC06 — Repetição:** cada linha da tabela da regra 8 é demonstrada na rota de stream. A
   repetição de um envio concluído não chama o provedor nem aumenta a cota. Um envio iniciado por
   uma rota e repetido pela outra devolve o mesmo resultado.
-- [ ] **AC07 — Recomeço sem busca:** dado a busca na web ligada e a chamada com busca falhando
+- [x] **AC07 — Recomeço sem busca:** dado a busca na web ligada e a chamada com busca falhando
   depois de já ter entregue trechos, então o cliente recebe `reset` e a interface descarta o texto
   parcial e mostra a resposta sem busca. A conclusão informa grounding indisponível. Sem os 5 s
   mínimos restantes no orçamento de 50 s, o stream termina com `ai_timeout`.
-- [ ] **AC08 — Tempo:** uma chamada que continua entregando trechos além de 25 s termina com
+- [x] **AC08 — Tempo:** uma chamada que continua entregando trechos além de 25 s termina com
   `ai_timeout`, e nada é salvo. Demonstrável com relógio e provedor simulados.
-- [ ] **AC09 — Contrato atual preservado:** `POST /api/ai/chat` continua respondendo o mesmo JSON
+- [x] **AC09 — Contrato atual preservado:** `POST /api/ai/chat` continua respondendo o mesmo JSON
   de hoje, e os testes existentes do assistente seguem verdes.
-- [ ] **AC10 — Troca de conversa:** quando a pessoa troca de conversa ou sai da tela durante o
+- [x] **AC10 — Troca de conversa:** quando a pessoa troca de conversa ou sai da tela durante o
   stream, os trechos restantes não aparecem em outra conversa.
-- [ ] **AC11 — Acessibilidade:**
+- [x] **AC11 — Acessibilidade:**
   - "Preparando uma resposta…" continua anunciado até o primeiro trecho;
   - durante o stream, a área da resposta está marcada como ocupada e os trechos não são anunciados
     um a um;
   - a resposta concluída é anunciada uma vez;
   - nenhuma animação nova é introduzida.
-- [ ] **AC12 — Recursos do servidor:** com um stream aguardando o provedor simulado parado, outra
+- [x] **AC12 — Recursos do servidor:** com um stream aguardando o provedor simulado parado, outra
   requisição autenticada à API responde normalmente.
-- [ ] **AC13a — Sem buffering (local):** a resposta de stream traz `text/event-stream` e
+- [x] **AC13a — Sem buffering (local):** a resposta de stream traz `text/event-stream` e
   `Cache-Control: no-cache` e não é comprimida. Atrás do proxy local da aplicação, os trechos
   chegam ao cliente aos poucos.
-- [ ] **AC13b — Sem buffering (Stage):** no Stage, o primeiro trecho chega ao navegador antes do
+- [x] **AC13b — Sem buffering (Stage):** no Stage, o primeiro trecho chega ao navegador antes do
   fim da geração. Este critério depende da promoção e da IA habilitada no Stage. Fica registrado
   como pendência pós-release em `verification.md` e não bloqueia o status `implementada`.
-- [ ] **AC14 — Testes:**
+- [x] **AC14 — Testes:**
   - backend: stream com sucesso, erro do provedor durante o stream, recomeço sem busca, teto de
     tempo e repetição;
   - frontend: renderização incremental, recomeço, erro, queda de conexão e troca de conversa.

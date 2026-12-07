@@ -790,15 +790,39 @@ falha com status 0 (`network_error` ou `invalid_response`), e o reenvio mantém 
 `request_id`, porque o servidor pode ter concluído e salvo. Um `AbortController` por envio
 é abortado ao sair da tela ou trocar de conversa; depois disso nenhum handler altera o
 estado. "Preparando uma resposta…" aparece só até o primeiro trecho. O parcial é um
-`article.ai-message` com `aria-busy="true"` **fora** da região `aria-live`, para não
-anunciar cada trecho; a mensagem final entra na lista `aria-live="polite"` e é anunciada
-uma vez. Sem animação nova. Com a busca na web ligada, a resposta com busca chega num
+`article.ai-message` comum; desde a spec 0069 o anúncio ao leitor de tela fica numa
+região própria (ver seção abaixo). Sem animação nova. Com a busca na web ligada, a resposta com busca chega num
 único trecho (desvio dos termos do Google, ver [backend](backend.md#resposta-do-chat-em-stream--spec-0068)).
 
 `sse.test.ts`, `api.test.ts` e `AssistantPage.stream.test.tsx` cobrem parser, contrato,
-renderização incremental, `reset`, `error`, fim sem evento final, troca de conversa e o
-parcial fora do `aria-live`. Não houve teste com leitor de tela real. Ver
+renderização incremental, `reset`, `error`, fim sem evento final e troca de conversa.
+Não houve teste com leitor de tela real. Ver
 [evidência frontend](../../specs/0068-assistente-respostas-em-stream/frontend-evidence.md).
+
+## Anúncio da resposta ao leitor de tela — spec 0069
+
+A `ResearchArea` renderiza, só nas rotas do Assistente, a região
+`<p id="assistant-announcer" role="status" aria-live="polite" className="sr-only">`
+**fora** da `AssistantPage`. A página é recriada a cada navegação (`key={location.key}`);
+com a região no layout, ela já existe antes do conteúdo e sobrevive à ida para a conversa
+recém-criada. A página recebe `announce(text, keepOnNavigation?)`:
+
+| Momento | Texto da região |
+|---|---|
+| Envio | "Preparando uma resposta…" |
+| Primeiro trecho (`delta`) | vazio; os trechos não são anunciados |
+| `done` | "Resposta de BestPrice IA: <texto da resposta>" |
+| Erro | vazio; o erro segue em `role="alert"` |
+| Qualquer navegação | vazio, exceto a do próprio envio para a conversa criada |
+
+A lista de mensagens não é mais `aria-live`, então abrir o histórico não lê as
+mensagens antigas; o parcial perdeu `aria-busy` e o "Preparando" visível perdeu
+`role="status"`, para não duplicar o anúncio. Nada visual mudou.
+`AssistantPage.a11y.test.tsx` cobre a sequência na conversa nova (com e sem StrictMode),
+o histórico não anunciado, a troca de conversa, o erro e a volta vinda de outra tela;
+`AssistantPage.stream.test.tsx` foi ajustado. Não houve teste com leitor de tela real. Ver
+[spec](../../specs/0069-anuncio-resposta-leitor-de-tela/spec.md) e
+[verificação](../../specs/0069-anuncio-resposta-leitor-de-tela/verification.md).
 
 ## Monitoramento em página única — spec 0063
 
@@ -841,7 +865,11 @@ As rotas `/produtos`, `/produtos/:id` e `/alertas` mantêm o cabeçalho próprio
 “Início” desse cabeçalho aponta para `/app/monitoring/overview` e, portanto, leva à
 página única. O quadro Figma 0041 (nó 151-11) e o estado vazio (quadro 06, nó 59-254)
 guiaram a estrutura. Anel de situação, busca, filtros, gráfico agregado, coluna Loja
-e indicador “Sem estoque” ficaram fora porque a API não fornece esses dados. A
+e indicador “Sem estoque” ficaram fora porque a API não fornece esses dados. Desde a
+spec 0070, a referência Figma da página são os quadros “0070 · Monitoramento” (desktop
+com produtos, nó 325-1395; vazio, erro e carregamento; mobile, nó 325-2837). O 0041
+virou “Proposta futura —” e o 06, “Legado —”; ver
+[verificação da 0070](../../specs/0070-figma-monitoramento-pagina-unica/verification.md). A
 cobertura visual está em `tests/visual/monitoring-single-page.spec.ts`: sem rolagem
 lateral de 320 a 1440 px, alvos de 44 px e axe. Ver
 [verificação](../../specs/0063-monitoramento-pagina-unica/verification.md).
@@ -940,6 +968,11 @@ Com a integração Mercado Livre desligada, o backend ainda valida a URL, inform
   seção (1440 e 390 px) e o menu aberto em `specs/0050-landing-publica-nova/evidence/app/`. É
   pulado sem a variável e fora do projeto `viewport-1280`; para regravar:
   `EVIDENCE_0050=1 npx playwright test tests/visual/evidence-0050.spec.ts --project=viewport-1280`.
+- **Capturas regravadas (0049 e 0050):** esses specs gravam PNG em tamanho cheio. Evidência nova
+  vai anexada ao PR, conforme `docs/github-workflow.md`; não substitua as capturas versionadas. Se
+  for preciso versioná-las, rode `node scripts/optimize-images.mjs <pasta>` a partir de `frontend/`
+  (páginas inteiras: `--max-width 1000 --quality 60`), porque o hook `image-budget` recusa imagem
+  acima de 500 KB (spec 0071).
 - **Outros specs da 0049:**
   - `catalog.spec.ts` captura as seções do catálogo;
   - `ds-measures.spec.ts` mede estilos calculados, cor do destino ativo, contraste 3:1 e axe/44 px

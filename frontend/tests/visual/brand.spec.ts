@@ -9,12 +9,24 @@ async function session(page: Page, state: 'guest' | 'ready' | 'loading' | 'error
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     if (path === '/api/auth/me' && state === 'loading') return
+    // 0072: no erro, o despertar da 0062 não pode "acordar" a API e reabrir a janela (spec 0064).
+    if (path === '/api/health' && state === 'error') return route.abort()
     const status = path === '/api/auth/me' ? state === 'guest' ? 401 : state === 'error' ? 503 : 200 : 200
     const body = path === '/api/auth/me' ? status === 200 ? user : failure : path === '/api/dashboard'
       ? { summary: { tracked_count: 0, price_drop_count: 0, active_alert_count: 0, target_reached_count: 0 }, tracked_products: { items: [], next_cursor: null }, opportunities: [], recent_updates: [] }
       : { items: [], next_cursor: null }
     await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
   })
+}
+
+// 0072: com 503 a 0061 espera a API acordar por até 60 s; o erro (role="alert") só vem ao fim da
+// janela. O relógio simulado atravessa a janela sem espera real.
+async function sessionError(page: Page) {
+  await expect(page.getByRole('status')).toContainText('Não conseguimos falar com o servidor agora.')
+  await page.clock.runFor(59_000)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await page.clock.runFor(1_000)
+  await expect(page.getByRole('alert')).toHaveText(failure.error.message)
 }
 
 // 0050: a landing nova também tem a marca no rodapé (quadro 238:736) e no menu aberto (239:856);
@@ -52,9 +64,10 @@ for (const [name, path, state] of scenarios) {
     page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
     page.on('response', (response) => { if (response.url().includes('logo-bestprice')) imageResponses.push({ url: response.url(), status: response.status() }) })
     await session(page, state)
+    if (state === 'error') await page.clock.install()
     await page.goto(path, { waitUntil: 'domcontentloaded' })
     if (state === 'loading') await expect(page.getByRole('status')).toHaveText('Carregando sua conta…')
-    else if (state === 'error') await expect(page.getByRole('alert')).toBeVisible()
+    else if (state === 'error') await sessionError(page)
     else await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.locator('img[src*="logo-bestprice"]').first().waitFor({ state: 'attached' })
     await page.waitForFunction(() => Array.from(document.images).filter((image) => image.src.includes('logo-bestprice')).every((image) => image.complete))
@@ -63,7 +76,7 @@ for (const [name, path, state] of scenarios) {
     if ((page.viewportSize()?.width ?? 0) <= 390) {
       await page.reload({ waitUntil: 'domcontentloaded' })
       if (state === 'loading') await expect(page.getByRole('status')).toHaveText('Carregando sua conta…')
-      else if (state === 'error') await expect(page.getByRole('alert')).toBeVisible()
+      else if (state === 'error') await sessionError(page)
       else await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await page.waitForFunction(() => Array.from(document.images).filter((image) => image.src.includes('logo-bestprice')).every((image) => image.complete))
       observations.push(await observe(page, scope))

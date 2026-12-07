@@ -1,0 +1,5 @@
+develop.png 1254x1254 channels=4 palette=false
+head.png 1254x1254 channels=4 palette=true
+PSNR(RGBA)=11.50 dB maxdiff=179 canais_com_diff>16=47.093%
+fundo #ffffff PSNR=38.16 dB maxdiff=58 canais_diff>16=0.622%
+fundo #f4f4f5 PSNR=38.17 dB maxdiff=58 canais_diff>16=0.620%

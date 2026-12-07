@@ -1,8 +1,74 @@
 # Progresso das specs
 
+## 0072 — Teste visual da marca no erro de sessão respeita a espera da 0061
+
+**07/12/2026 — implementada.** PR #415 integrado em `develop`.
+[Issue #412](https://github.com/SamiaLuvanice/bestprice/issues/412), branch
+`feature/0072-issue-412-marca-sessao-erro-espera`.
+
+- **Causa:** o teste "marca sessao-erro" esperava o `role="alert"` logo após o 503. Desde a 0061 a
+  tela espera a API acordar por até 60 s antes de mostrar o erro. O teste estava desatualizado e a
+  tela não regrediu.
+- **Ajuste:** o cenário usa o relógio simulado do Playwright, confere a espera e avança até o erro.
+  Nenhum código de produção mudou.
+- **Testes:** `brand.spec.ts` com 36 aprovados, `sessao-erro` 20/20 com `--repeat-each 5` e os portões
+  do frontend verdes (982 testes Vitest).
+
+Ver [verificação](../specs/0072-marca-sessao-erro-espera/verification.md).
+
+## 0071 — Evidências visuais leves no repositório
+
+**05/12/2026 — implementada.** PR #411 integrado em `develop`; pendências em #412 e #413.
+[Issue #409](https://github.com/SamiaLuvanice/bestprice/issues/409), branch
+`feature/0071-issue-409-evidencias-visuais-leves`.
+
+- **Regra:** a evidência visual vai anexada ao PR ou como link do Figma. Isso está em
+  `.agents/rules/evidencia.md` e em `docs/github-workflow.md`, com o aviso de que o repositório é
+  público.
+- **Verificador:** `image-budget.mjs` recusa imagem acima de 500 KB no pre-commit, no CI e no
+  `gates.mjs`. As referências de teste visual são a única isenção.
+- **Otimizador:** `frontend/scripts/optimize-images.mjs`, com o `sharp`, recomprimiu as imagens sem
+  mudar nome nem formato. O total foi de 105,9 para 46,6 MiB, sem link quebrado e com as referências
+  visuais idênticas pixel a pixel.
+- **Testes:** 29 testes do núcleo passaram. Os testes visuais tiveram 321 aprovados, e as 4 falhas de
+  `brand.spec.ts` também ocorrem em `develop`.
+- **Revisão:** o `arch-reviewer` fez duas rodadas, sem bloqueador pendente.
+
+Ver [verificação](../specs/0071-evidencias-visuais-leves/verification.md).
+
+## 0070 — Quadros Figma do Monitoramento fiéis à página única
+
+**05/12/2026 — implementada.** Telas aprovadas pela responsável; PR #408 integrado em `develop`.
+[Issue #355](https://github.com/SamiaLuvanice/bestprice/issues/355), branch
+`feature/0070-issue-355-figma-monitoramento-pagina-unica`. Entrega só de design, sem código.
+O arquivo BestPrice IA ganhou estes quadros "0070 · Monitoramento", fiéis à 0063:
+
+- desktop com produtos (nó 325-1395);
+- estados vazio, erro e carregamento;
+- mobile com produtos (nó 325-2837) e mobile vazio.
+
+O 0041 virou "Proposta futura —" e o 06 virou "Legado —", ambos com rótulo visível. A busca
+no arquivo não encontra anel, período, busca, filtros, Loja ou "Sem estoque" fora das
+propostas. Ficaram salvas as versões "0070 — antes…" e "0070 — Monitoramento página única".
+Ver [verificação](../specs/0070-figma-monitoramento-pagina-unica/verification.md).
+
+## 0069 — Anúncio confiável da resposta em stream para leitores de tela
+
+**04/12/2026 — implementação entregue; aguarda revisão e teste manual com leitor de tela (AC06).**
+[Issue #403](https://github.com/SamiaLuvanice/bestprice/issues/403), branch
+`feature/0069-issue-403-leitor-de-tela-stream`. Só frontend, sem mudança visual. Uma região
+`#assistant-announcer` (`role=status`, `aria-live=polite`, `sr-only`) fica na `ResearchArea`,
+fora da página do assistente recriada a cada navegação. Ela anuncia "Preparando uma resposta…",
+fica em silêncio durante os trechos e anuncia a resposta concluída uma vez, inclusive na primeira
+resposta de uma conversa nova. A lista de mensagens deixou de ser `aria-live` e o histórico não é
+mais lido ao abrir uma conversa. Saíram o `aria-busy` sem efeito e o `role=status` do texto
+visível. Red → Green registrado; `gates.mjs --scope frontend`: 982 testes, lint e build verdes;
+`arch-reviewer` sem bloqueador. Pendência: roteiro manual com NVDA + Chrome e VoiceOver + Safari.
+Ver [verificação](../specs/0069-anuncio-resposta-leitor-de-tela/verification.md).
+
 ## 0068 — Respostas do assistente em stream
 
-**03/12/2026 — implementação entregue; aguarda PR e revisão. Spec continua `pronta`.**
+**03/12/2026 — spec `implementada`: PR [#391](https://github.com/SamiaLuvanice/bestprice/pull/391) integrada em `develop` (`a9adb59`), promovida a `stage` pelas PRs [#392](https://github.com/SamiaLuvanice/bestprice/pull/392) e [#397](https://github.com/SamiaLuvanice/bestprice/pull/397) (esta com a troca para `gemini-3.5-flash-lite`, issue #393) e validada em stage (AC13b: primeiro trecho em 4,5 s, conclusão em 19,3 s); Issue #350 fechada.**
 [Issue #350](https://github.com/SamiaLuvanice/bestprice/issues/350), branch
 `feature/0068-issue-350-assistente-respostas-stream`. Backend, frontend e Nginx local;
 `POST /api/ai/chat` inalterado. A rota nova `POST /api/ai/chat/stream` responde em
@@ -17,8 +83,8 @@ resposta com busca sai num único `delta` (desvio pelos termos do Google). Nginx
 parcial fora do `aria-live`. Red → Green registrado; ponta a ponta local com Gemini
 simulado, PostgreSQL 17 e Nginx 1.27; `arch-reviewer` em quatro rodadas, sem achados
 abertos. `gates.mjs --scope backend` com PostgreSQL: 728 passed, 4 skipped;
-`--scope frontend`: 976 testes. Pendências: AC13b em stage (Cloudflare Pages, Render e
-busca do Gemini real em stream) e teste com leitor de tela real.
+`--scope frontend`: 976 testes. Pendências: teste com leitor de tela real e busca do Google em stream (sem plano gratuito no
+`gemini-3.5-flash-lite`).
 Ver [verificação](../specs/0068-assistente-respostas-em-stream/verification.md).
 
  e alertas operacionais da API e do worker
@@ -536,6 +602,16 @@ aprovados. PR #232 aberto com Closes #231; [CI 41830207670](https://github.com/S
 aprovado em `f9674b1` (backend, frontend, automações, política e agregador).
 Conferir o check do SHA atual antes de integrar. Integração pendente. Não houve limpeza da worktree
 porque a implementação continua em revisão.
+
+## 0041 — Monitoramento de preços com visão clara
+
+**05/12/2026 — spec `implementada`; Issue #221 fechada.** O design no Figma (quadros
+`151:11`, `152:312` e `152:535`) entrou pela PR [#261](https://github.com/SamiaLuvanice/bestprice/pull/261)
+e foi a referência visual da [0063](#0063--monitoramento-em-página-única), que implementou a
+página (PR [#351](https://github.com/SamiaLuvanice/bestprice/pull/351)). O AC09 foi comprovado
+pelo AC12 da 0063. Os elementos do quadro sem dados que os sustentem exigem spec própria;
+a atualização dos quadros segue na Issue #355.
+Ver [verificação](../specs/0041-monitoramento-precos-visao-clara/verification.md).
 
 ## 0040 — Assistente IA com robô e conversas recentes
 

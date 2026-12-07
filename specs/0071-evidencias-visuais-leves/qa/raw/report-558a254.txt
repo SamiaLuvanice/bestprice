@@ -1,0 +1,11 @@
+HEAD: 558a254 (clone limpo)
+Imagens versionadas (spec 0071):
+  specs: 347 imagens, 23,3 MB
+  frontend: 50 imagens, 15,1 MB
+  .agents: 114 imagens, 6,7 MB
+  designsystem: 5 imagens, 1,6 MB
+Total com isenções: 516 imagens, 46,6 MB
+Isentas (só compactação sem perda): 42 imagens, 14,3 MB
+Total sem isenções: 474 imagens, 32,3 MB
+Acima de 500 KB fora das isenções: 0
+exit=0

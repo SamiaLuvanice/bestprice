@@ -52,3 +52,5 @@ dist/
 # Projeções de outros assistentes criadas pelo CLI skills (não gerenciadas pelo sync)
 .junie/
 .kiro/
+# Temporários do otimizador de imagens (spec 0071), se a execução for interrompida.
+.*.tmp
