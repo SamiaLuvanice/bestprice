@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// Verifica o peso das imagens versionadas contra o limite de harness.yaml (seção images).
+// Verifica o peso dos arquivos versionados contra os limites de harness.yaml: seção images
+// (spec 0071) e seção binaries, para áudio, vídeo, arquivos compactados, PDF e fontes (spec 0074).
 // Sem dependências externas.
 //
 //   node .agents/scripts/image-budget.mjs <arquivos...>   # hook de pre-commit
 //   node .agents/scripts/image-budget.mjs --all           # todos os arquivos versionados
 //   node .agents/scripts/image-budget.mjs --report        # quantidade e peso total, sai com 0
 //
-// Ignora o que não tem extensão de imagem, o que casa com `exempt` e o que não existe
+// Ignora o que não tem extensão listada, o que casa com `exempt` e o que não existe
 // (um arquivo removido no commit, por exemplo). Caminhos podem ser absolutos ou relativos ao
 // diretório atual; `exempt` casa com o caminho relativo à raiz do repositório.
 // Opção desconhecida sai com 2.
@@ -16,6 +17,30 @@ import { pathToFileURL } from "node:url";
 import { ROOT, asList, git, globToRegExp, loadHarness } from "./lib.mjs";
 
 const KB = 1024;
+
+const DEFAULTS = {
+  images: { maxKb: 500, extensions: ["png", "jpg", "jpeg", "webp", "gif"] },
+  binaries: {
+    maxKb: 1024,
+    extensions: [
+      "mp3", "wav", "ogg", "flac", "m4a", "mp4", "mov", "webm", "avi", "mkv",
+      "zip", "gz", "tgz", "7z", "rar", "tar", "pdf", "ttf", "otf", "woff", "woff2", "eot",
+    ],
+  },
+};
+
+/** Limites por tipo, na ordem de verificação, com os padrões quando a seção falta. */
+export function budgetsFrom(harness) {
+  return Object.entries(DEFAULTS).map(([kind, fallback]) => {
+    const config = harness?.[kind] ?? {};
+    return {
+      kind,
+      maxKb: Number(config.max_kb ?? fallback.maxKb),
+      extensions: asList(config.extensions ?? fallback.extensions).map(String),
+      exempt: asList(config.exempt).map(String),
+    };
+  });
+}
 
 function normalize(file) {
   return String(file).replace(/\\/g, "/").replace(/^\.\//, "");
@@ -53,9 +78,23 @@ export function findOversized(files, { maxKb, extensions, exempt = [], sizeOf })
   return oversized;
 }
 
-export function formatFailure(oversized, maxKb) {
-  const lines = [`Imagens acima do limite de ${maxKb} KB por arquivo (spec 0071):`];
+export function formatFailure(oversized, maxKb, kind = "images") {
+  const title =
+    kind === "binaries"
+      ? `Binários acima do limite de ${maxKb} KB por arquivo (spec 0074):`
+      : `Imagens acima do limite de ${maxKb} KB por arquivo (spec 0071):`;
+  const lines = [title];
   for (const { file, kb } of oversized) lines.push(`  - ${normalize(file)}: ${kb} KB (limite ${maxKb} KB)`);
+  if (kind === "binaries") {
+    lines.push(
+      "",
+      "Alternativas:",
+      "  - deixe o arquivo na origem externa e versione só o link;",
+      "  - se for evidência de revisão, use um anexo no PR;",
+      "  - se não for necessário, remova o arquivo do commit.",
+    );
+    return lines.join("\n");
+  }
   lines.push(
     "",
     "Alternativas:",
@@ -119,14 +158,8 @@ export function buildReport(files, { maxKb, extensions, exempt = [], sizeOf }) {
 }
 
 function main(argv) {
-  const harness = loadHarness(ROOT);
-  const config = harness.images ?? {};
-  const options = {
-    maxKb: Number(config.max_kb ?? 500),
-    extensions: asList(config.extensions ?? ["png", "jpg", "jpeg", "webp", "gif"]),
-    exempt: asList(config.exempt),
-    sizeOf: fileSize(ROOT),
-  };
+  const sizeOf = fileSize(ROOT);
+  const [images, ...others] = budgetsFrom(loadHarness(ROOT)).map((budget) => ({ ...budget, sizeOf }));
   const unknown = argv.filter((arg) => arg.startsWith("--") && arg !== "--all" && arg !== "--report");
   if (unknown.length > 0) {
     console.error(`image-budget: opção desconhecida: ${unknown.join(", ")} (use arquivos, --all ou --report)`);
@@ -137,13 +170,21 @@ function main(argv) {
   const files = all || report ? trackedFiles(ROOT) : argv.map((arg) => toRepoPath(arg));
 
   if (report) {
-    console.log(buildReport(files, options));
+    console.log(buildReport(files, images));
+    for (const budget of others) {
+      const oversized = findOversized(files, budget);
+      console.log(`Binários acima de ${budget.maxKb} KB fora das isenções: ${oversized.length}`);
+    }
     return 0;
   }
-  const oversized = findOversized(files, options);
-  if (oversized.length === 0) return 0;
-  console.error(formatFailure(oversized, options.maxKb));
-  return 1;
+  let status = 0;
+  for (const budget of [images, ...others]) {
+    const oversized = findOversized(files, budget);
+    if (oversized.length === 0) continue;
+    console.error(formatFailure(oversized, budget.maxKb, budget.kind));
+    status = 1;
+  }
+  return status;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

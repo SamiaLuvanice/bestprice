@@ -1,10 +1,12 @@
 // Testes do verificador de peso de imagens (spec 0071): node --test .agents/scripts/
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, parse } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { findOversized, formatFailure, toRepoPath } from "./image-budget.mjs";
+import { budgetsFrom, findOversized, formatFailure, toRepoPath } from "./image-budget.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./image-budget.mjs", import.meta.url));
 
@@ -93,4 +95,54 @@ test("opção desconhecida sai com 2 e mensagem; sem argumentos sai com 0", () =
   assert.match(unknown.stderr, /opção desconhecida: --todos/);
   const empty = spawnSync(process.execPath, [SCRIPT], { encoding: "utf8" });
   assert.equal(empty.status, 0);
+});
+
+// Binários que não são imagem (spec 0074).
+const binaries = { maxKb: 1024, extensions: ["mp3", "mp4", "zip", "pdf", "woff2"], exempt: ["docs/manual/**"] };
+
+test("findOversized com a seção de binários aponta áudio, vídeo, pdf e fonte acima do limite (AC01)", () => {
+  const files = ["a/trilha.mp3", "b/video.MP4", "c/pacote.zip", "d/doc.pdf", "e/fonte.woff2"];
+  const sizeOf = (file) => (file === "e/fonte.woff2" ? 200 * KB : 2048 * KB);
+  assert.deepEqual(
+    findOversized(files, { ...binaries, sizeOf }).map((item) => item.file),
+    ["a/trilha.mp3", "b/video.MP4", "c/pacote.zip", "d/doc.pdf"],
+  );
+});
+
+test("findOversized com a seção de binários aceita dentro do limite e isenção (AC01)", () => {
+  const sizeOf = sizes({ "a.mp3": 1024 * KB, "docs/manual/guia.pdf": 5000 * KB });
+  assert.deepEqual(findOversized(["a.mp3", "docs/manual/guia.pdf"], { ...binaries, sizeOf }), []);
+});
+
+test("budgetsFrom usa os padrões sem configuração e lê as duas seções (AC01)", () => {
+  const defaults = budgetsFrom({});
+  assert.deepEqual(defaults.map((budget) => budget.kind), ["images", "binaries"]);
+  assert.equal(defaults[1].maxKb, 1024);
+  for (const ext of ["mp3", "mp4", "mov", "wav", "zip", "pdf", "ttf", "otf", "woff", "woff2"]) {
+    assert.ok(defaults[1].extensions.includes(ext), ext);
+  }
+  const custom = budgetsFrom({ binaries: { max_kb: 64, extensions: ["bin"], exempt: ["x/**"] } });
+  assert.deepEqual(custom[1], { kind: "binaries", maxKb: 64, extensions: ["bin"], exempt: ["x/**"] });
+});
+
+test("a mensagem de binários cita arquivo, tamanho, limite e os destinos possíveis (AC01)", () => {
+  const message = formatFailure([{ file: "skills/x/trilha.mp3", kb: 2048 }], 1024, "binaries");
+  assert.match(message, /skills\/x\/trilha\.mp3: 2048 KB \(limite 1024 KB\)/);
+  assert.match(message, /link/i);
+  assert.match(message, /anexo/i);
+  assert.match(message, /remova|remoção/i);
+  assert.doesNotMatch(message, /optimize-images/);
+});
+
+test("o script falha com binário acima do limite passado como argumento (AC01)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "binaries-"));
+  const big = join(dir, "trilha.mp3");
+  writeFileSync(big, Buffer.alloc(1100 * KB));
+  const small = join(dir, "curta.mp3");
+  writeFileSync(small, Buffer.alloc(10 * KB));
+  const failed = spawnSync(process.execPath, [SCRIPT, big], { encoding: "utf8" });
+  assert.equal(failed.status, 1);
+  assert.match(failed.stderr, /trilha\.mp3: 1100 KB/);
+  const passed = spawnSync(process.execPath, [SCRIPT, small], { encoding: "utf8" });
+  assert.equal(passed.status, 0, passed.stderr);
 });
