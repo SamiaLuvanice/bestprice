@@ -2,7 +2,7 @@
 
 ## 0075 — Destino das skills do perfil sem citação
 
-**08/12/2026 — implementação entregue; aguarda revisão.**
+**08/12/2026 — implementada.** PR #426 integrado em `develop`.
 [Issue #425](https://github.com/SamiaLuvanice/bestprice/issues/425), branch
 `feature/0075-issue-425-destino-skills-sem-citacao`.
 
@@ -10,6 +10,7 @@
   citadas na regra e no agente `frontend`, cada uma com a situação de uso. Nenhuma skill foi removida.
 - **Diagnose:** sai sem avisos. Os portões de automação rodaram 116 testes, todos verdes.
 - **Revisão:** o `arch-reviewer` aprovou sem bloqueantes; as três sugestões foram incorporadas.
+  O CI passou de primeira.
 
 Ver [verificação](../specs/0075-destino-skills-sem-citacao/verification.md).
 
