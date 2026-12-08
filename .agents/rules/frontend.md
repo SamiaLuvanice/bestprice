@@ -8,6 +8,15 @@ Use componentes funcionais React e TypeScript estrito. Mantenha chamadas HTTP em
 
 Prefira HTML semântico, texto de erro acessível e testes orientados ao comportamento visível usando Testing Library. Rode `node .agents/scripts/gates.mjs --scope frontend` (lint, Vitest e `build:check`). Evidência nesta camada: primeiro erro do build e Console/Network do navegador.
 
+## Desempenho e SEO
+
+Use a skill `react-vite-performance` quando a mudança em componentes, busca de dados ou
+carregamento de módulos tiver custo perceptível ou houver evidência de regressão de
+desempenho; meça antes e depois de afirmar ganho. Use a skill `seo-audit` para auditar as
+páginas públicas (landing, `/login` e, com o cadastro ligado, `/cadastro`) ou conferir uma mudança que afete a
+indexação delas, como metadados, rotas, `robots.txt` ou sitemap. Ela só diagnostica e
+recomenda; correções seguem o fluxo de spec.
+
 ## Identidade visual BestPrice
 
 O Figma é a fonte principal de referência visual do BestPrice IA: interfaces web e
@@ -24,7 +33,10 @@ Reutilize a biblioteca em `frontend/src/components/ui/`, `Brand`, componentes
 das features e tokens da SPA; mantenha código modular e regras responsivas.
 
 Consulte também `designsystem/{README,agent-guidelines,brand-spec}.md`, a logo
-original `designsystem/logo-bestprice.png` e a skill `frontend-design`.
+original `designsystem/logo-bestprice.png` e a skill `frontend-design`. Ao criar ou
+alterar markup ou estilo, use a skill `impeccable` para a crítica de design: rode o detector
+local (comando em `designsystem/agent-guidelines.md`) e trate os achados do markup novo
+ou alterado.
 Os HTMLs `designsystem/index.html` e `login.html` são referências locais
 preservadas, sem precedência sobre o Figma aprovado. Sugestões de skills não
 substituem esse design. Preserve a logo sem redesenho ou distorção; divergências
