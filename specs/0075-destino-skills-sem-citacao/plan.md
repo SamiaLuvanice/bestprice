@@ -8,7 +8,7 @@ citação: `react-vite-performance`, `impeccable` e `seo-audit`.
 ## Abordagem
 
 1. A regra `.agents/rules/frontend.md` é o ponto de entrada: o agente `frontend` já a lê, e
-   `fullstack` e `arch-reviewer` também a aplicam. A seção de identidade visual cita
+   o `arch-reviewer` também a aplica. A seção de identidade visual cita
    `impeccable` ao lado de `frontend-design`. Um parágrafo novo, "Desempenho e SEO", diz quando
    usar `react-vite-performance` e `seo-audit`.
 2. O agente `frontend` ganha uma frase que aponta para as três skills e para a regra, sem repetir

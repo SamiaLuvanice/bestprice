@@ -32,3 +32,8 @@ O perfil ativo usa FastAPI, React + TypeScript e PostgreSQL. O processo de spec,
 - A checagem de `core_forbidden_terms` cobre todos os arquivos de texto das skills do núcleo; os arquivos de apoio de `po-intake` e `tdd` que citavam a stack foram reescritos de forma agnóstica.
 - `diagnose.mjs --orphans` (só leitura) classifica cada pasta órfã de `.worktrees/` como sem alterações, com alterações ou branch não encontrada; a remoção segue a nova seção "Pastas órfãs" da skill `task-cleanup`, com confirmação de quem pediu.
 - O sync respeita `tools.cursor: false`: `.cursor/mcp.json` só é gerado e conferido com o Cursor ligado ou `--with-cursor` e saiu do Git. Quem usa o Cursor roda `node .agents/scripts/sync.mjs --with-cursor` depois do pull.
+
+## Skills do perfil ligadas à regra frontend (spec 0075)
+
+- `impeccable`, `seo-audit` e `react-vite-performance` continuam no perfil e passam a ser citadas: a regra `.agents/rules/frontend.md` ganhou a seção "Desempenho e SEO" (quando usar `react-vite-performance` e `seo-audit`, que só diagnostica) e, na identidade visual, o uso de `impeccable` com o detector local ao criar ou alterar markup ou estilo; o agente `frontend` aponta para essas situações.
+- Com isso, `diagnose.mjs` deixa de emitir os três avisos de skill do perfil sem citação. Nenhuma skill foi removida.
