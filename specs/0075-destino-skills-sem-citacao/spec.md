@@ -3,7 +3,7 @@ numero: 0075
 titulo: Destino das skills do perfil sem citação
 tipo: melhoria
 prioridade: P3
-status: pronta
+status: implementada
 toca: [harness, docs]
 depende_de: [0074]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/425

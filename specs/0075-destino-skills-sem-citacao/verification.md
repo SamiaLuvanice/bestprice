@@ -50,3 +50,24 @@ markup novo ou alterado; `/cadastro` só entra na auditoria de SEO com o cadastr
 `react-vite-performance` na lista do perfil, que faltava, e diz onde as três skills são citadas).
 `AGENTS.md`, `CLAUDE.md` e `docs/harness-setup.md` não citam as skills nem o conteúdo da regra
 frontend e não mudaram.
+
+## Encerramento
+
+O PR [#426](https://github.com/SamiaLuvanice/bestprice/pull/426) foi integrado em `develop` em
+08/12/2026 (merge `d28803e`). Todos os checks passaram, inclusive `quality / Automation`. Os
+critérios de aceite estão comprovados e a revisão independente foi concluída. A spec passa a
+**implementada**.
+
+Limpeza:
+
+- Antes da remoção, a worktree estava limpa; os únicos ignorados eram as projeções `.claude/` e
+  `.opencode/`. Nenhuma stack Compose foi iniciada nesta tarefa.
+- `git worktree remove`, sem `--force`, tirou a worktree do registro, mas falhou com "Directory
+  not empty": a pasta ficou parcialmente apagada. `diagnose.mjs --orphans` a classifica como "com
+  alterações" por causa dos arquivos apagados. Os 1289 arquivos que sobraram, fora o ponteiro
+  `.git` e as projeções, foram comparados por hash com o commit final `ac81766` e são idênticos.
+  A remoção da pasta aguarda confirmação de quem pediu a limpeza, conforme a `task-cleanup`.
+- A branch local foi removida com `git branch -d`, e a remota depois de conferir que `ac81766`
+  está contido em `origin/develop`.
+
+Pendências: nenhuma da spec.
