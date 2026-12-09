@@ -15,7 +15,7 @@ O perfil ativo usa FastAPI, React + TypeScript e PostgreSQL. O processo de spec,
 - Seção `images` e portão `quality.automation_images_command` em `harness.yaml`; hook `image-budget` no pre-commit e passo "Imagens dentro do limite" no job Automation.
 - Otimizador `frontend/scripts/optimize-images.mjs` (usa `sharp`, exige `npm ci` em `frontend/`).
 - Regra "Evidência visual" em `.agents/rules/evidencia.md`: destino de cada tipo de imagem, limite e privacidade. Processo de anexo no PR em [docs/github-workflow.md](github-workflow.md#evidências-visuais).
-- SVG fica fora do verificador; protótipos SVG grandes em `designsystem/prototypes/` seguem como pendência.
+- Na entrega original, SVG ficou fora do verificador; a spec 0076 trata essa pendência.
 
 ## Poda e consolidação das skills (spec 0073)
 
@@ -37,3 +37,8 @@ O perfil ativo usa FastAPI, React + TypeScript e PostgreSQL. O processo de spec,
 
 - `impeccable`, `seo-audit` e `react-vite-performance` continuam no perfil e passam a ser citadas: a regra `.agents/rules/frontend.md` ganhou a seção "Desempenho e SEO" (quando usar `react-vite-performance` e `seo-audit`, que só diagnostica) e, na identidade visual, o uso de `impeccable` com o detector local ao criar ou alterar markup ou estilo; o agente `frontend` aponta para essas situações.
 - Com isso, `diagnose.mjs` deixa de emitir os três avisos de skill do perfil sem citação. Nenhuma skill foi removida.
+
+## Limite de SVG (spec 0076)
+
+- SVG integra `images.extensions` e o filtro do hook; o limite inclui imagens raster incorporadas. A mensagem orienta otimizar o SVG ou extrair imagens incorporadas, sem indicar o otimizador raster para SVG.
+- Três protótipos passaram a referenciar PNGs locais extraídos sem conversão. Para exibi-los, mantenha os arquivos de `assets/` junto aos SVGs; visualizadores que bloqueiam recursos externos podem não carregar essas imagens.

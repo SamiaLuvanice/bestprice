@@ -154,5 +154,21 @@ test("o filtro do hook de pre-commit cobre exatamente as extensões de harness.y
   const filter = new RegExp(block.match(/files: '([^']+)'/)[1].replace("(?i)", ""), "i");
   const extensions = budgetsFrom(loadHarness(ROOT)).flatMap((budget) => budget.extensions);
   for (const ext of extensions) assert.ok(filter.test(`pasta/arquivo.${ext}`), `hook não confere .${ext}`);
-  for (const ext of ["md", "svg", "json", "py"]) assert.ok(!filter.test(`pasta/arquivo.${ext}`), `hook confere .${ext}`);
+  for (const ext of ["md", "json", "py"]) assert.ok(!filter.test(`pasta/arquivo.${ext}`), `hook confere .${ext}`);
+});
+
+
+test("SVG segue o limite e recebe orientação específica", () => {
+  const dir = mkdtempSync(join(tmpdir(), "svg-budget-"));
+  const big = join(dir, "grande.SVG");
+  const small = join(dir, "pequeno.svg");
+  writeFileSync(big, `<svg><image href="data:image/png;base64,${"A".repeat(501 * KB)}"/></svg>`);
+  writeFileSync(small, "<svg/>");
+  const failed = spawnSync(process.execPath, [SCRIPT, big], { encoding: "utf8" });
+  assert.equal(failed.status, 1);
+  assert.match(failed.stderr, /SVG/);
+  assert.doesNotMatch(failed.stderr, /optimize-images/);
+  assert.equal(spawnSync(process.execPath, [SCRIPT, small]).status, 0);
+  assert.ok(budgetsFrom({})[0].extensions.includes("svg"));
+  assert.ok(budgetsFrom(loadHarness(ROOT))[0].extensions.includes("svg"));
 });

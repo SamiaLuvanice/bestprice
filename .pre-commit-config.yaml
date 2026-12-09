@@ -18,7 +18,7 @@ repos:
         name: imagens e binários dentro do limite (specs 0071 e 0074)
         entry: node .agents/scripts/image-budget.mjs
         language: system
-        files: '(?i)\.(png|jpe?g|webp|gif|mp3|wav|ogg|flac|m4a|mp4|mov|webm|avi|mkv|zip|gz|tgz|7z|rar|tar|pdf|ttf|otf|woff2?|eot)$'
+        files: '(?i)\.(png|jpe?g|webp|gif|svg|mp3|wav|ogg|flac|m4a|mp4|mov|webm|avi|mkv|zip|gz|tgz|7z|rar|tar|pdf|ttf|otf|woff2?|eot)$'
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
