@@ -2,7 +2,7 @@
 
 ## 0077 — Originais dos protótipos antigos
 
-**09/12/2026 — pronta; em revisão.** [Issue #429](https://github.com/SamiaLuvanice/bestprice/issues/429). Remoção de três PNGs originais separados, preservando SVGs e arte do login. A conciliação com o PR #428 foi aplicada; validação visual pendente. Ver [verificação](../specs/0077-originais-prototipos-antigos/verification.md).
+**09/12/2026 — implementada.** [Issue #429](https://github.com/SamiaLuvanice/bestprice/issues/429); PR #430 integrado em `develop` com CI verde. Três PNGs originais separados foram removidos; comparação renderizada dos protótipos antes e depois não apresentou pixels diferentes a 800 px de largura. O limite de compatibilidade com visualizadores que bloqueiam imagens externas permanece documentado. Ver [verificação](../specs/0077-originais-prototipos-antigos/verification.md).
 
 ## 0076 — Limite de imagens SVG
 
