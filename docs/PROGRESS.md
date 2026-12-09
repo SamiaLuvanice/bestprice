@@ -1,5 +1,9 @@
 # Progresso das specs
 
+## 0077 — Originais dos protótipos antigos
+
+**09/12/2026 — pronta; em revisão.** [Issue #429](https://github.com/SamiaLuvanice/bestprice/issues/429). Remoção de três PNGs originais separados, preservando SVGs e arte do login. A conciliação com o PR #428 foi aplicada; validação visual pendente. Ver [verificação](../specs/0077-originais-prototipos-antigos/verification.md).
+
 ## 0076 — Limite de imagens SVG
 
 **09/12/2026 — pronta; implementação em revisão.** [Issue #413](https://github.com/SamiaLuvanice/bestprice/issues/413). SVG entra no limite de imagens, com orientação específica; os três protótipos grandes usam PNGs locais extraídos sem conversão. Ver [verificação](../specs/0076-limite-imagens-svg/verification.md).
