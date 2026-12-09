@@ -6,3 +6,6 @@
 - `node .agents/scripts/docs-impact.mjs`: nenhum documento mapeado impactado; os dois READMEs diretamente afetados foram atualizados.
 - `node .agents/scripts/gates.mjs --scope automation`: 116 testes passaram; sync, diagnose e verificador de imagens passaram. O aviso de branch integrada é referente à branch ainda sem commit e não indica integração desta mudança.
 - Integração, CI e validação visual não presumidos.
+
+- Após integração do PR #428, conflitos nos READMEs e no progresso foram conciliados: os PNGs extraídos por esse PR continuam referenciados e os três originais permanecem removidos. A validação visual segue pendente.
+- Após conciliação: XML de todos os SVGs válido, referências locais presentes e três originais ausentes; `node .agents/scripts/gates.mjs --scope automation` passou com 117 testes.
