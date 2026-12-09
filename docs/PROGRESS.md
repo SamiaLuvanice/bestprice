@@ -1,5 +1,9 @@
 # Progresso das specs
 
+## 0076 — Limite de imagens SVG
+
+**09/12/2026 — pronta; implementação em revisão.** [Issue #413](https://github.com/SamiaLuvanice/bestprice/issues/413). SVG entra no limite de imagens, com orientação específica; os três protótipos grandes usam PNGs locais extraídos sem conversão. Ver [verificação](../specs/0076-limite-imagens-svg/verification.md).
+
 ## 0075 — Destino das skills do perfil sem citação
 
 **08/12/2026 — implementada.** PR #426 integrado em `develop`.

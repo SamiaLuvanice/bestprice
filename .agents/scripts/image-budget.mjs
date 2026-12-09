@@ -19,7 +19,7 @@ import { ROOT, asList, git, globToRegExp, loadHarness } from "./lib.mjs";
 const KB = 1024;
 
 const DEFAULTS = {
-  images: { maxKb: 500, extensions: ["png", "jpg", "jpeg", "webp", "gif"] },
+  images: { maxKb: 500, extensions: ["png", "jpg", "jpeg", "webp", "gif", "svg"] },
   binaries: {
     maxKb: 1024,
     extensions: [
@@ -99,9 +99,13 @@ export function formatFailure(oversized, maxKb, kind = "images") {
     "",
     "Alternativas:",
     "  - anexe a evidência ao PR, ou registre o nó e a versão do Figma no verification.md da spec;",
-    "  - se a imagem precisar ficar no repositório, otimize antes do commit com",
-    "    node frontend/scripts/optimize-images.mjs <arquivo>",
   );
+  if (oversized.some(({ file }) => extensionOf(file) === "svg")) {
+    lines.push("  - para SVG, remova metadados ou extraia imagens incorporadas para arquivos locais dentro do limite;");
+  }
+  if (oversized.some(({ file }) => extensionOf(file) !== "svg")) {
+    lines.push("  - para imagens raster, otimize antes do commit com", "    node frontend/scripts/optimize-images.mjs <arquivo>");
+  }
   return lines.join("\n");
 }
 

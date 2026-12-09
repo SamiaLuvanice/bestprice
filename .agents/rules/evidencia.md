@@ -20,12 +20,12 @@ Imagem versionada fica no histórico do Git para sempre. Escolha o destino pelo 
 | Imagem que precisa durar no repositório (por exemplo, diagrama citado na documentação) | Repositório, otimizada, até 500 KB |
 | Referência de teste visual (`__screenshots__`) | Repositório; só compactação sem perda, e só muda quando a mudança visual é intencional |
 
-Formatos aceitos: PNG, JPEG, WebP e GIF; prefira JPEG ou WebP para capturas. O limite é
+Formatos aceitos: PNG, JPEG, WebP, GIF e SVG; prefira JPEG ou WebP para capturas. O limite é
 `images.max_kb` de `harness.yaml`; `node .agents/scripts/image-budget.mjs` o verifica no
-pre-commit e no CI, com isenção só para `images.exempt`. Para reduzir uma imagem que precisa
+pre-commit e no CI, com isenção só para `images.exempt`. Para reduzir uma imagem raster que precisa
 ficar, rode `node frontend/scripts/optimize-images.mjs <arquivo>` (`--lossless` nas referências
 de teste visual). Captura de página inteira costuma precisar de `--max-width 1000 --quality 60`;
-rode o modo com perda uma vez, sobre o original. Assets do produto e da marca (`frontend/src/assets`,
+rode o modo com perda uma vez, sobre o original. Para SVG, remova metadados ou extraia imagens incorporadas para arquivos locais dentro do limite, preservando a referência. Assets do produto e da marca (`frontend/src/assets`,
 `frontend/public`, logo original) só recebem `--lossless`, salvo decisão registrada em spec com
 conferência visual. Não aumente o limite nem contorne o hook para fazer caber uma evidência.
 

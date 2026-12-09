@@ -38,7 +38,7 @@ quality:
 # Lido por .agents/scripts/image-budget.mjs (spec 0071).
 images:
   max_kb: 500
-  extensions: [png, jpg, jpeg, webp, gif]
+  extensions: [png, jpg, jpeg, webp, gif, svg]
   # Só compactação sem perda; ver .agents/rules/evidencia.md.
   exempt:
     - "frontend/tests/visual/__screenshots__/**"
