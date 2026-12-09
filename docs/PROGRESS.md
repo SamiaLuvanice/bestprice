@@ -1,5 +1,9 @@
 # Progresso das specs
 
+## 0077 — Originais dos protótipos antigos
+
+**09/12/2026 — pronta; em revisão.** [Issue #429](https://github.com/SamiaLuvanice/bestprice/issues/429). Remoção de três PNGs originais separados, preservando SVGs e arte do login. A conciliação com o PR #428 está pendente. Ver [verificação](../specs/0077-originais-prototipos-antigos/verification.md).
+
 ## 0075 — Destino das skills do perfil sem citação
 
 **08/12/2026 — implementada.** PR #426 integrado em `develop`.
