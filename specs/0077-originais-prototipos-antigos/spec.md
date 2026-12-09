@@ -3,7 +3,7 @@ numero: 0077
 titulo: Originais dos protótipos antigos
 tipo: melhoria
 prioridade: P3
-status: pronta
+status: implementada
 toca: [designsystem, docs]
 depende_de: []
 issue: https://github.com/SamiaLuvanice/bestprice/issues/429
@@ -32,4 +32,4 @@ Remover outras imagens, alterar a aplicação ou reescrever o histórico Git.
 
 ## Perguntas em aberto
 
-Nenhuma. O PR #428 altera o mesmo README e deve ser conciliado na integração.
+Nenhuma. O PR #428 foi conciliado na integração do PR #430.
