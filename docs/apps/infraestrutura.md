@@ -522,3 +522,5 @@ O comportamento **local** da preparação inicial foi verificado: Ruff; 149 test
 - Sincronização do GitHub Project depende de `PROJECT_TOKEN`, `PROJECT_OWNER` e `PROJECT_NUMBER`, registrados como configurados em [github-workflow.md](../github-workflow.md#configurar-o-project-permissão-adicional); confirme pela execução do workflow antes de afirmar que um evento chegou ao board.
 - O Ready automático da 0014 foi observado no Project real após o merge em `develop`: a V04 registrou a Issue #43 em `Ready` após push da spec `pronta` e novamente após remover o responsável (ver [verification.md](../../specs/0014-project-ready-automatico/verification.md)). Remover a branch não dispara sincronização; o Status é recalculado no próximo evento da Issue.
 - Dockerfiles usam versões fixas ou major/minor específicas em imagens base; dependências externas e Actions fixadas precisam de manutenção periódica.
+
+O serviço de API do Compose recebe `AI_GUARDRAIL_POLICY` do ambiente do projeto. A aplicação usa a política padrão quando a variável está ausente. Valores aceitos e respostas de erro estão em [Segurança do assistente](backend.md#segurança-do-assistente).

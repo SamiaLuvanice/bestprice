@@ -120,12 +120,12 @@ def post_stream(client, payload):
 # --- B4: contract ---------------------------------------------------------------------------
 
 
-def test_stream_sends_deltas_then_done_equal_to_saved_conversation(stream_env, provider) -> None:
+def test_stream_sends_checked_answer_then_done_equal_to_saved_conversation(stream_env, provider) -> None:
     client, _, _ = stream_env
     response, events = post_stream(client, chat_payload(message="Quanto custa?"))
     assert response.status_code == 200
-    assert [name for name, _ in events] == ["delta", "delta", "done"]
-    assert [data for name, data in events if name == "delta"] == [{"text": "Olá, "}, {"text": "mundo."}]
+    assert [name for name, _ in events] == ["delta", "done"]
+    assert [data for name, data in events if name == "delta"] == [{"text": "Olá, mundo."}]
     done = events[-1][1]
     assert set(done) == {"conversation_id", "request_id", "user_message", "assistant_message", "expires_at"}
     assert done["assistant_message"]["content"] == "Olá, mundo."
@@ -159,7 +159,7 @@ def test_provider_error_during_stream_ends_with_error_and_saves_nothing(stream_e
     payload = chat_payload()
     response, events = post_stream(client, payload)
     assert response.status_code == 200
-    assert events == [("delta", {"text": "Parcial"}), ("error", {"error": {
+    assert events == [("error", {"error": {
         "status": 504, "code": "ai_timeout", "message": "A resposta demorou demais. Tente novamente.",
         "retry_after_seconds": None,
     }})]
@@ -364,7 +364,8 @@ def attempt_state(engine):
         return attempt.state if attempt else None
 
 
-def test_client_disconnect_does_not_stop_generation_or_saving(live_server, provider, caplog) -> None:
+def test_client_disconnect_does_not_stop_generation_or_saving(live_server, provider, caplog, monkeypatch) -> None:
+    monkeypatch.setattr("app.research.routes.PING_SECONDS", 0.05)
     base_url, (_, _, engine) = live_server
     release = threading.Event()
     provider.events = [Delta("Primeiro trecho. "), lambda: release.wait(10), Delta("Resto."), Generation("Primeiro trecho. Resto.", None)]
@@ -372,7 +373,7 @@ def test_client_disconnect_does_not_stop_generation_or_saving(live_server, provi
         with client.stream("POST", "/api/ai/chat/stream", json=chat_payload()) as response:
             assert response.status_code == 200
             first = next(response.iter_text())
-            assert "Primeiro trecho." in first  # Arrived before the end of the generation.
+            assert first.startswith(": ping")  # A geração ainda não foi validada.
         # Connection closed before the final event; now the provider finishes.
         release.set()
         wait_until(lambda: attempt_state(engine) == "completed")
@@ -382,7 +383,8 @@ def test_client_disconnect_does_not_stop_generation_or_saving(live_server, provi
     assert not [record for record in caplog.records if record.levelname == "ERROR"]
 
 
-def test_other_requests_are_served_while_a_stream_waits_for_the_provider(live_server, provider) -> None:
+def test_other_requests_are_served_while_a_stream_waits_for_the_provider(live_server, provider, monkeypatch) -> None:
+    monkeypatch.setattr("app.research.routes.PING_SECONDS", 0.05)
     base_url, _ = live_server
     release = threading.Event()
     provider.events = [Delta("Início. "), lambda: release.wait(10), Generation("Início. Fim.", None)]
@@ -390,7 +392,7 @@ def test_other_requests_are_served_while_a_stream_waits_for_the_provider(live_se
         with httpx.Client(base_url=base_url, timeout=10) as streaming, httpx.Client(base_url=base_url, timeout=5) as other:
             with streaming.stream("POST", "/api/ai/chat/stream", json=chat_payload()) as response:
                 chunks = response.iter_text()
-                assert "Início." in next(chunks)
+                assert next(chunks).startswith(": ping")
                 # Several concurrent requests while the producer is parked on the provider.
                 for _ in range(5):
                     assert other.get("/api/ai/capabilities").status_code == 200
@@ -466,7 +468,7 @@ def test_real_postgres_stream_persists_in_producer_session_and_replays(postgres_
     client, owner_id, engine = postgres_stream
     payload = chat_payload()
     _, events = post_stream(client, payload)
-    assert [name for name, _ in events] == ["delta", "delta", "done"]
+    assert [name for name, _ in events] == ["delta", "done"]
     done = events[-1][1]
     with Session(engine) as session:
         attempt = session.scalar(select(AIRequest).where(AIRequest.user_id == owner_id))
@@ -501,7 +503,7 @@ def test_stream_without_final_event_ends_with_timeout_after_the_ceiling(live_ser
             body = client.post("/api/ai/chat/stream", json=chat_payload()).text
             elapsed = time.monotonic() - started
         events = parse_events(body)
-        assert [name for name, _ in events] == ["delta", "error"]
+        assert [name for name, _ in events] == ["error"]
         assert events[-1][1]["error"]["status"] == 504
         assert events[-1][1]["error"]["code"] == "ai_timeout"
         assert elapsed < 5
@@ -827,12 +829,13 @@ def test_unexpected_opening_failure_is_logged_by_class_only(stream_env, provider
 # --- Fourth review: no pooled connection held while the stream waits for the model -----------
 
 
-def test_open_stream_holds_no_database_connection_and_still_renews_the_cookie(live_server, provider) -> None:
+def test_open_stream_holds_no_database_connection_and_still_renews_the_cookie(live_server, provider, monkeypatch) -> None:
     import hashlib
 
     from app.auth.sessions import SESSION_COOKIE
     from app.products.models import UserSession
 
+    monkeypatch.setattr("app.research.routes.PING_SECONDS", 0.05)
     base_url, (_, owner_id, engine) = live_server
     # Real cookie authentication (no user override), with a session due for renewal.
     app.dependency_overrides.pop(research_user, None)
@@ -854,7 +857,7 @@ def test_open_stream_holds_no_database_connection_and_still_renews_the_cookie(li
         ):
             assert response.status_code == 200
             chunks = response.iter_text()
-            assert "Início." in next(chunks)
+            assert next(chunks).startswith(": ping")
             # Waiting for the model: neither the auth session nor the reservation keeps a connection.
             assert engine.pool.checkedout() == 0
             release.set()
@@ -865,3 +868,21 @@ def test_open_stream_holds_no_database_connection_and_still_renews_the_cookie(li
             assert renewed.expires_at.replace(tzinfo=UTC) > now + timedelta(hours=20)
     finally:
         release.set()
+
+
+def test_stream_security_refusal_discards_all_chunks_and_is_replayed(stream_env, provider, caplog):
+    client, _, engine = stream_env
+    provider.events = [
+        Delta("texto parcial privado"), ApiError(422, "ai_guardrail_blocked", "Resposta bloqueada por segurança."),
+    ]
+    payload = chat_payload()
+    _, events = post_stream(client, payload)
+    assert [name for name, _ in events] == ["error"]
+    assert "texto parcial privado" not in str(events)
+    assert events[0][1]["error"]["code"] == "ai_guardrail_blocked"
+    assert any(getattr(record, "request_id", None) == payload["request_id"] for record in caplog.records)
+    assert client.post("/api/ai/chat", json=payload).status_code == 422
+    assert provider.calls == 1
+    with Session(engine) as session:
+        assert session.scalar(select(Message)) is None
+        assert session.scalar(select(AIRequest)).result is None

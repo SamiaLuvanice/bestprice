@@ -80,3 +80,31 @@ def test_suggestions_at_the_limit_are_accepted() -> None:
 def test_malformed_metadata_is_invalid(metadata) -> None:
     with pytest.raises(InvalidGroundingError):
         extract_grounding({"groundingMetadata": metadata})
+
+@pytest.mark.parametrize("url", [
+    "https://127.0.0.1/x", "https://[::1]/", "https://localhost/", "https://loja.local/",
+    "https://usuario@loja.example/", "https://10.1/", "https://0x7f000001/",
+    "https://invalido_.example/", "https://loja.example:abc/", "https://loja.example\\outra.example/",
+])
+def test_only_public_https_addresses_are_returned(url):
+    result = extract_grounding(candidate([chunk(url), chunk("https://loja.example/item")]))
+    assert [s["url"] for s in result["sources"]] == ["https://loja.example/item"]
+
+
+@pytest.mark.parametrize("html", [
+    '<a href="http://loja.example/">Ver</a>', '<a href="https://[::1]/">Ver</a>',
+    '<script>texto</script>', '<form action="https://loja.example/"></form>',
+    '<div onclick="texto">Pesquisa</div>', '<style>.chip{background:url(/interno)}</style>',
+])
+def test_unsafe_suggestion_document_is_rejected(html):
+    with pytest.raises(InvalidGroundingError):
+        extract_grounding(candidate([chunk("https://loja.example/")], html=html))
+
+
+def test_legitimate_google_suggestion_is_returned_verbatim():
+    html = '<style>.chip{color:#111}</style><a class="chip" href="https://www.google.com/search?q=fone">Fones</a>'
+    assert extract_grounding(candidate([chunk("https://loja.example/")], html))["search_suggestions_html"] == html
+
+def test_malformed_suggestion_declaration_is_a_safe_provider_error():
+    with pytest.raises(InvalidGroundingError):
+        extract_grounding(candidate([chunk("https://loja.example/")], html="<![INVALID texto]>"))

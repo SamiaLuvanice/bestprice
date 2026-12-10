@@ -264,10 +264,13 @@ it('mostra fontes, sugestões isoladas, rótulo e instante da pesquisa na respos
   const frame = within(block).getByTitle('Sugestões de pesquisa do Google')
   expect(frame.tagName).toBe('IFRAME')
   expect(frame).toHaveAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox')
-  const prefix = '<base target="_blank"><meta name="referrer" content="no-referrer">'
   const srcdoc = frame.getAttribute('srcdoc')!
-  expect(srcdoc.startsWith(prefix)).toBe(true)
-  expect(srcdoc.slice(prefix.length)).toBe(suggestions)
+  const isolated = new DOMParser().parseFromString(srcdoc, 'text/html')
+  const policy = isolated.querySelector('meta[http-equiv="Content-Security-Policy"]')
+  expect(policy?.getAttribute('content')).toContain("default-src 'none'")
+  expect(isolated.querySelector('base')?.getAttribute('target')).toBe('_blank')
+  expect(isolated.querySelector('meta[name="referrer"]')?.getAttribute('content')).toBe('no-referrer')
+  expect(srcdoc.endsWith(suggestions)).toBe(true)
   expect(frame.getAttribute('sandbox')).not.toMatch(/allow-scripts|allow-same-origin/)
   expect(screen.getByText('Encontrei ofertas a partir de R$ 3.199,00.')).toBeInTheDocument()
 })
@@ -298,4 +301,17 @@ it('acrescenta aviso de pesquisa pelo Google somente quando a busca na web está
   const other = (await screen.findByLabelText('Sua mensagem')).closest('form')!
   await waitFor(() => expect(screen.getByRole('button', { name: 'Enviar mensagem' })).toBeEnabled())
   expect(within(other).queryByText(/pode ser pesquisada pelo Google/)).not.toBeInTheDocument()
+})
+
+it('mostra marcação do modelo como texto literal no histórico', async () => {
+  const content = '<strong>Notebook em oferta</strong>'
+  setup((url) => {
+    if (url === '/api/ai/conversations/c1') {
+      const saved = groundedConversation(null)
+      saved.messages[1].content = content
+      return reply(200, saved)
+    }
+  }, '/app/assistant/c1')
+  const response = await screen.findByRole('article', { name: /Resposta de BestPrice IA/ })
+  expect(within(response).getByText(content)).toBeInTheDocument()
 })

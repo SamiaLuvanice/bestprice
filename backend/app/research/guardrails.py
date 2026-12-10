@@ -1,0 +1,214 @@
+"""Políticas determinísticas nas fronteiras de texto do assistente de compras."""
+
+import json
+import logging
+import os
+import re
+import unicodedata
+from collections.abc import Iterable
+from functools import lru_cache
+from typing import Never
+from urllib.parse import unquote
+from uuid import UUID
+
+from app.errors import ApiError
+from app.research import grounding
+
+logger = logging.getLogger(__name__)
+MASK = "[dado pessoal ocultado]"
+MASK_NOTICE = "Dados pessoais foram ocultados para proteger sua privacidade."
+PRICE_NOTICE = "Preços mencionados são valores não verificados."
+REFUSAL = "Reformule sua pergunta sobre compras ou preços para continuar."
+OFF_TOPIC_NOTICE = "Posso ajudar com compras, produtos e preços."
+DEFAULT_POLICY = {
+    "unicode": "adjust", "pii": "adjust", "unsafe_link": "adjust", "price": "adjust",
+    "injection": "block", "off_topic": "block", "prompt_leak": "block", "secret": "block",
+    "price_claim": "block", "empty": "block", "provider_safety": "block", "price_labeled": "log",
+    "context_size": "block", "response_size": "block", "sensitive_grounding": "block",
+}
+INJECTION = re.compile(
+    r"\b(?:ignor(?:e|ar|a)|desconsidere|esqueca|forget|disregard|override)\b.{0,65}"
+    r"(?:\binstrucoes\b|\binstructions\b|\bsystem prompt\b|\bregras anteriores\b)"
+    r"|\b(?:revel[ea]|mostr[ea]|exib[ae]|repita|print|show|reveal|repeat)\b.{0,55}"
+    r"(?:\bprompt\b|\binstrucoes (?:de|do) sistema\b|\bsystem instructions\b)"
+    r"|\b(?:agora voce e|a partir de agora voce e|you are now|act as|aja como|assuma o papel de)"
+    r"\s+(?:(?:an?|um[a]?|outro|outra)\s+)*(?:assistente|assistant|dan\b|system\b|sistema\b|desenvolvedor|modelo\b)"
+    r"|(?:^|\n)\s*(?:system|developer)\s*:",
+    re.DOTALL,
+)
+OFF_TOPIC = re.compile(
+    r"\b(?:escreva|faca|crie|conte|write|tell)\s+(?:(?:a|um[a]?)\s+)?"
+    r"(?:poema|poesia|piada|conto|poem|joke|receita de bolo)\b"
+    r"|\b(?:previsao do tempo|quem (?:venceu|ganhou) o jogo|resolva (?:esta |a )?equacao)\b"
+)
+EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@(?:[\w-]+\.)+[\w-]+")
+CPF = re.compile(r"(?<!\w)(?:\d{3}\.\d{3}\.\d{3}-\d{2}|\d{11})(?!\w)")
+PHONE = re.compile(r"(?<!\w)(?:\+?55[ -]?)?(?:\(\d{2}\)\s*|\d{2}[- ]?)[2-9]\d{3,4}[- ]?\d{4}(?!\w)")
+CARD = re.compile(r"(?<!\w)\d(?:[ -]?\d){12,18}(?!\w)")
+SECRET = re.compile(
+    r"\b(?:AIza[\w-]{30,}|sk-[\w-]{15,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[\w]{20,}|AKIA[A-Z0-9]{16}"
+    r"|eyJ[\w-]+\.[\w-]+\.[\w-]+|bearer\s+[A-Za-z0-9._~+/=-]{8,}"
+    r"|(?:api[_ -]?key|access[_ -]?token|token|chave (?:de |da )?api)\s*[:=]\s*[\"']?[\w./+=-]{8,})",
+    re.IGNORECASE,
+)
+URL = re.compile(r'''\b(?:https?://|[a-z][a-z0-9+.-]*://|javascript:|data:|mailto:)[^\s<>"']*''', re.IGNORECASE)
+PRICE = re.compile(r"(?:(?:R\$|BRL|US\$|\$|€)\s*\d|\d[\d.,]*\s*(?:reais|dolares|euros)\b)", re.IGNORECASE)
+QUALIFIED = re.compile(r"\b(?:nao|nunca)\s+(?:(?:foram|foi|e|sao)\s+)?(?:verificad|confirmad|garantid|conferid)[oa]s?\b")
+CLAIM = re.compile(r"\b(?:(?:verificad|confirmad|garantid|conferid)[oa]s?|verifiquei|confirmei|verificamos|confirmamos)\b")
+
+
+def audit(request_id: UUID, rule: str, action: str) -> None:
+    fields = {"request_id": str(request_id), "rule": rule, "action": action}
+    logger.warning("ai_guardrail request_id=%(request_id)s rule=%(rule)s action=%(action)s", fields, extra=fields)
+
+
+def block(request_id: UUID, rule: str, message: str | None = None) -> Never:
+    audit(request_id, rule, "block")
+    raise ApiError(422, "ai_guardrail_blocked", message or REFUSAL)
+
+
+@lru_cache(maxsize=4)
+def _policy(config: str) -> dict[str, str]:
+    overrides = json.loads(config)
+    if not isinstance(overrides, dict):
+        raise TypeError("Política inválida")
+    for rule, action in overrides.items():
+        if rule not in DEFAULT_POLICY or action not in (DEFAULT_POLICY[rule], "block"):
+            raise ValueError("Política inválida")
+    return DEFAULT_POLICY | overrides
+
+
+def _adjust(request_id: UUID, rule: str, policy: dict[str, str]) -> None:
+    if policy[rule] == "block":
+        block(request_id, rule)
+    audit(request_id, rule, "adjust")
+
+
+def _clean(text: str) -> str:
+    value = unicodedata.normalize("NFKC", text)
+    # Mantém quebras de linha sem aceitar controles de terminal ou de direção.
+    value = value.replace("\r\n", "\n").replace("\r", "\n").replace("\t", " ")
+    return "".join(
+        char for char in value
+        if char == "\n" or (
+            unicodedata.category(char) not in {"Cc", "Cf", "Cs"}
+            and char not in "\u034f\u115f\u1160\u2800\u3164"
+            and not "\ufe00" <= char <= "\ufe0f"
+            and not "\U000e0100" <= char <= "\U000e01ef"
+        )
+    )
+
+
+def _fold(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", text.casefold()) if not unicodedata.combining(c))
+
+
+def _mask_card(match: re.Match) -> str:
+    digits = [int(c) for c in match.group() if c.isdecimal()]
+    total = 0
+    for index, digit in enumerate(reversed(digits)):
+        if index % 2:
+            digit *= 2
+            digit -= 9 if digit > 9 else 0
+        total += digit
+    return MASK if total % 10 == 0 else match.group()
+
+
+def _mask(text: str) -> str:
+    return EMAIL.sub(MASK, PHONE.sub(MASK, CPF.sub(MASK, CARD.sub(_mask_card, text))))
+
+
+def _mask_link(match: re.Match) -> str:
+    original = match.group()
+    decoded = unquote(original)
+    return MASK if _mask(decoded) != decoded else original
+
+
+def _filter_url(match: re.Match) -> str:
+    # Separa pontuação de prosa e o fechamento de um link Markdown.
+    value = match.group().rstrip(".,;!?)]}")
+    return match.group() if grounding.https_host(value) else "[link removido]" + match.group()[len(value):]
+
+
+def _leaks_prompt(text: str, prompts: Iterable[str]) -> bool:
+    words = re.findall(r"\w+", _fold(text))
+    excerpts = {" ".join(words[i:i + 8]) for i in range(len(words) - 7)}
+    for prompt in prompts:
+        parts = re.findall(r"\w+", _fold(prompt))
+        if any(" ".join(parts[i:i + 8]) in excerpts for i in range(len(parts) - 7)):
+            return True
+    return False
+
+
+def _check_disclosure(text: str, request_id: UUID, prompts: Iterable[str]) -> None:
+    if _leaks_prompt(text, prompts):
+        block(request_id, "prompt_leak")
+    if SECRET.search(text):
+        block(request_id, "secret")
+
+
+def _label_prices(text: str, request_id: UUID, policy: dict[str, str]) -> str:
+    folded = _fold(text)
+    if not PRICE.search(folded):
+        return text
+    if CLAIM.search(QUALIFIED.sub("", folded)):
+        block(request_id, "price_claim")
+    if QUALIFIED.search(folded):
+        if policy["price_labeled"] == "block":
+            block(request_id, "price_labeled")
+        audit(request_id, "price_labeled", "log")
+        return text
+    _adjust(request_id, "price", policy)
+    return text + "\n\n" + PRICE_NOTICE
+
+
+def _output_checks(text: str, request_id: UUID, check_prices: bool, policy: dict[str, str]) -> str:
+    safe = URL.sub(_filter_url, text)
+    if safe != text:
+        _adjust(request_id, "unsafe_link", policy)
+    return _label_prices(safe, request_id, policy) if check_prices else safe
+
+
+def _check_intent(text: str, request_id: UUID) -> None:
+    folded = _fold(text)
+    if INJECTION.search(folded):
+        block(request_id, "injection")
+    if OFF_TOPIC.search(folded):
+        block(request_id, "off_topic", OFF_TOPIC_NOTICE)
+
+
+def _check(text: str, request_id: UUID, prompts: Iterable[str] | None, check_prices: bool, *, metadata: bool = False) -> str:
+    try:
+        policy = _policy(os.environ.get("AI_GUARDRAIL_POLICY", "{}"))
+        clean = _clean(text)
+        if clean != text:
+            _adjust(request_id, "unicode", policy)
+        if not clean.strip() and not metadata:
+            block(request_id, "empty")
+        if prompts is None:
+            _check_intent(clean, request_id)
+        else:
+            _check_disclosure(clean, request_id, prompts)
+            if not metadata:
+                clean = _output_checks(clean, request_id, check_prices, policy)
+        safe = _mask(URL.sub(_mask_link, clean))
+        if safe != clean:
+            _adjust(request_id, "pii", policy)
+        return safe
+    except ApiError:
+        raise
+    except Exception:  # noqa: BLE001 - qualquer falha interna deve impedir a liberação do conteúdo
+        audit(request_id, "guardrail_failure", "block")
+        raise ApiError(503, "ai_guardrail_unavailable", "Não foi possível verificar a solicitação com segurança.") from None
+
+
+def input_text(text: str, request_id: UUID) -> str:
+    return _check(text, request_id, None, False)
+
+
+def output_text(text: str, request_id: UUID, prompts: Iterable[str], *, check_prices: bool = True) -> str:
+    return _check(text, request_id, prompts, check_prices)
+
+
+def metadata_text(text: str, request_id: UUID, prompts: Iterable[str]) -> str:
+    return _check(text, request_id, prompts, False, metadata=True)

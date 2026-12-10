@@ -1,0 +1,1 @@
+Siga .agents/agents/fullstack.md na worktree da issue #354. Leia spec.md, plan.md e tasks.md. Use TDD nos fluxos de chat, SSE e análise. Registre evidências em verification.md, verifique os portões e encaminhe o PR para develop com Closes #354.
