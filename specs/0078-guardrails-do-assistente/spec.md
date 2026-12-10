@@ -3,7 +3,7 @@ numero: 0078
 titulo: Guardrails do assistente
 tipo: feature
 prioridade: P1
-status: pronta
+status: implementada
 toca: [backend, frontend, contrato]
 depende_de: [0034, 0047]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/354
