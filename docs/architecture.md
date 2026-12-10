@@ -134,7 +134,7 @@ no restante. Pela spec 0068, `POST /api/ai/chat/stream` entrega a resposta do ch
 Server-Sent Events (`delta`, `reset`, `done`, `error`) a partir de
 `streamGenerateContent`: uma thread produtora com sessão própria gera e salva mesmo se a
 conexão cair, a rota não segura conexão do pool durante o stream, o processo aceita até 8
-streams simultâneos e o Nginx tem uma `location` própria sem buffering nem gzip. O cliente
+streams simultâneos. A spec 0078 verifica a entrada antes de reservar cota e a geração completa antes de salvar ou emitir texto. O Nginx tem uma `location` própria sem buffering nem gzip. O cliente
 lê o stream por `fetch` com um parser SSE próprio. Detalhes em
 [backend](apps/backend.md#resposta-do-chat-em-stream--spec-0068) e
 [frontend](apps/frontend.md#resposta-do-assistente-em-stream--spec-0068). Sem opt-in e chave, geração retorna indisponibilidade;

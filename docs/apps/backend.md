@@ -180,7 +180,7 @@ encontrou e não elege vencedor; conteúdo da web é dado. A análise de compara
 | Fontes `https` válidas e `searchEntryPoint.renderedContent` | `searched`: até 10 fontes únicas por URL, título até 200 caracteres (ou o host), URL até 2.048, HTML intacto até 32.000 |
 | Sinal de busca sem fonte `https` válida, HTML ausente ou grande demais | Grounding inválido, tratado como falha da busca |
 
-Qualquer falha da chamada com busca (429, outro 4xx, 5xx, transporte, timeout ou
+Uma falha recuperável da chamada com busca (429, outro 4xx, 5xx, transporte, timeout ou
 grounding inválido) gera **uma** nova tentativa sem `tools` e com o prompt sem busca;
 a resposta sai com `grounding.status=unavailable`. Se essa tentativa falhar, valem
 os erros existentes. Chamada e fallback dividem um orçamento monotônico de 50 s: o
@@ -251,10 +251,9 @@ recebidos, gera `ai_invalid_response` na hora. Tempos:
 - o leitor da fila (`drain`) encerra com `error` `ai_timeout` depois de 90 s sem evento
   final, como rede de segurança.
 
-Qualquer falha da chamada com busca emite `reset` e recomeça sem busca. **Desvio pelos
-termos do Google:** com `AI_WEB_SEARCH_ENABLED=true`, o texto da chamada com busca é
-acumulado e sai num único `delta` antes do `done`; sem busca, e no recomeço sem busca,
-sai aos poucos.
+Falhas recuperáveis da pesquisa permitem um recomeço sem busca. Um bloqueio de segurança
+do Gemini encerra a tentativa. O servidor acumula a resposta mesmo quando a pesquisa está
+desligada. O único `delta` contém o texto aprovado e já salvo. O replay envia apenas `done`.
 
 Depois da reserva, uma thread produtora abre a própria `Session`
 (`create_database_engine()`), chama o provedor, salva com `complete_chat` (ou
@@ -292,3 +291,13 @@ pelos gates/revisão anteriores ao doc-sync; não comprovam CI ou deploy.
 ## Verificação e limites
 
 Em `backend/`, execute `uv sync --locked --extra dev`, `uv run ruff check .` e `uv run pytest -q`. A partir da raiz, `python .agents/skills/cyclomatic-complexity/scripts/complexity_report.py` mede a complexidade ciclomática de `backend/app` com radon (dev-dependência da extra `dev`) e falha em bloco rank D ou pior (CC >= 21); o `.complexity-baseline.json` na raiz congela a complexidade dos blocos registrados, com chaves `caminho::bloco` que usam `/` em qualquer sistema operacional (hoje nenhum bloco está em rank D e o baseline não guarda entrada rank D; as de `get_dashboard`, que saiu do rank D com a spec 0065 ao mover a montagem para `build_dashboard`, e de `parse_product_url`, hoje rank C, foram removidas), de modo que o gate só acusa bloco novo ou que piorou — a regra está em `.agents/rules/complexity.md`. Esse relatório e os testes do próprio script são o portão `backend:complexity` de `node .agents/scripts/gates.mjs` e rodam no job `quality / Backend` do CI. `TEST_DATABASE_URL` habilita os testes contra PostgreSQL isolado; sem ela, esses testes são pulados. O teste multiprocesso inicia workers via `subprocess` (`tests/worker_process_child.py`) contra esse banco, cria e remove apenas usuários `@worker-processes.invalid` e segura a trava advisory (`listing_lock_key` em `backend/app/products/locking.py`) das demais publicações para não tocá-las; mesmo assim, use um banco descartável. A [verificação da spec 0013](../../specs/0013-monitoramento-mercado-livre-brasil/verification.md) registra os resultados reais e as lacunas. `GET /api/health` responde 200 com `{"status":"ok","database":"ok"}` quando `SELECT 1` funciona, ou 503 com ambos os campos `unavailable` sem banco. Não prova esquema, credenciais Mercado Livre nem o worker, e continua assim de propósito, para que um worker parado não faça o Render reiniciar a API. Esses sinais vêm da checagem de prontidão operacional da spec 0067, `python -m app.operations.readiness` (em `backend/`, sem rota HTTP): ela imprime um JSON sem URL do banco, credenciais, tokens, e-mails nem payload da integração, com os sinais `database`, `migrations` (revisão aplicada comparada à head do código), `worker` (idade e resultado do último heartbeat), `check_delay` (produtos com vínculo ativo vencidos além do atraso máximo; `paused`, sem alerta, quando o último ciclo foi `waiting_integration`) e `integration` (produtos com vínculo ativo com `failure_count` no limite ou acima), além dos limiares `OPS_*` usados. Cada sinal roda em savepoint próprio, então uma tabela ausente por migration pendente afeta só aquele sinal. Saída 0 = saudável, 1 = alerta, 2 = limiar inválido. Limiares, workflows de stage e respostas a cada sinal estão no [runbook de infraestrutura](infraestrutura.md#prontidão-e-alertas-operacionais--spec-0067).
+
+## Segurança do assistente
+
+Em chat, SSE e análise de comparação, a API normaliza Unicode, remove controles e recusa padrões conhecidos de troca de instruções ou pedidos fora de compras antes da reserva de cota. O contexto encaminhado ao Gemini mascara CPF, e-mail, telefone brasileiro com DDD e sequências de cartão válidas por Luhn. O aviso aparece na resposta. Novos títulos e mensagens de chat usam o texto tratado. A comparação manual mantém os campos fornecidos. O histórico existente passa pelo filtro quando volta a compor uma solicitação. O prazo de retenção é de 90 dias.
+
+A saída passa por regras de vazamento de instruções, credenciais reconhecíveis, dados pessoais e alegações de preço verificado. Fontes aceitam HTTPS com host válido e excluem endereços IP privados. As sugestões do Google devem passar pela validação de marcação integral. Um bloqueio do provedor encerra a tentativa. A recusa usa `ai_guardrail_blocked` (422). Uma política inválida ou falha interna de verificação de texto usa `ai_guardrail_unavailable` (503). O log da regra contém `request_id`, `rule` e `action`.
+
+Configure `AI_GUARDRAIL_POLICY` como objeto JSON. O padrão é `{}`. Por exemplo, `{"pii":"block"}` recusa uma solicitação com dados pessoais. Para adicionar uma regra, declare seu identificador e ação em `DEFAULT_POLICY` de `backend/app/research/guardrails.py`, aplique-a na fronteira apropriada e inclua um caso de risco e uma compra legítima em `test_research_guardrails.py`. Teste a persistência e a resposta HTTP ou SSE quando o comportamento visível mudar.
+
+**Limites.** As regras reconhecem formatos e expressões conhecidos. Podem recusar descrições legítimas, deixar passar paráfrases e confundir sequências numéricas de produtos com dados pessoais. A análise de trechos do prompt usa sequências de oito palavras. A validação dos hosts é sintática e não consulta DNS nem acompanha redirecionamentos. A pesquisa web ocorre no Gemini, fora do alcance da filtragem prévia do backend. Preços pesquisados continuam sendo referências.

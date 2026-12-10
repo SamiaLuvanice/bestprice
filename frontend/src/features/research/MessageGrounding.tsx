@@ -3,7 +3,8 @@ import type { Grounding } from './api'
 
 // Prefixo fixo antes do HTML do Google, que segue intacto: links sem target abririam dentro do
 // iframe (o Google recusa enquadramento), e um srcdoc herdaria a política de referrer da SPA.
-const suggestionsPrefix = '<base target="_blank"><meta name="referrer" content="no-referrer">'
+const suggestionsPolicy = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+const suggestionsPrefix = `<meta http-equiv="Content-Security-Policy" content="${suggestionsPolicy}"><base target="_blank"><meta name="referrer" content="no-referrer">`
 const searchedFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
 /**

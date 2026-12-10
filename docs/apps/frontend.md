@@ -791,8 +791,9 @@ falha com status 0 (`network_error` ou `invalid_response`), e o reenvio mantém 
 é abortado ao sair da tela ou trocar de conversa; depois disso nenhum handler altera o
 estado. "Preparando uma resposta…" aparece só até o primeiro trecho. O parcial é um
 `article.ai-message` comum; desde a spec 0069 o anúncio ao leitor de tela fica numa
-região própria (ver seção abaixo). Sem animação nova. Com a busca na web ligada, a resposta com busca chega num
-único trecho (desvio dos termos do Google, ver [backend](backend.md#resposta-do-chat-em-stream--spec-0068)).
+região própria (ver seção abaixo). Sem animação nova. A API libera o texto em um único trecho depois da verificação de segurança, com ou sem busca.
+React exibe o conteúdo como texto literal. As sugestões aprovadas ficam no iframe com sandbox e
+uma política que bloqueia o carregamento de recursos e permite os estilos locais do trecho.
 
 `sse.test.ts`, `api.test.ts` e `AssistantPage.stream.test.tsx` cobrem parser, contrato,
 renderização incremental, `reset`, `error`, fim sem evento final e troca de conversa.
