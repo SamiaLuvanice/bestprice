@@ -141,6 +141,9 @@ def suggestions_html(metadata: dict) -> str:
     html = entry_point.get("renderedContent") if isinstance(entry_point, dict) else None
     if not isinstance(html, str) or not html.strip() or len(html) > MAX_SUGGESTIONS_HTML_CHARS:
         raise InvalidGroundingError("Invalid search suggestions")
+    # O tratamento de declarações marcadas varia entre versões do HTMLParser.
+    if "<![" in html:
+        raise InvalidGroundingError("Unsupported suggestion declaration")
     parser = SuggestionMarkup()
     try:
         parser.feed(html)

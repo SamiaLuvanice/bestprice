@@ -20,3 +20,4 @@
 - Frontend final com `npm test -- --run --maxWorkers=3`: 69 arquivos e 983 testes passaram. A primeira rodada tinha dois timeouts por arquivo sob alta concorrência e uma asserção que usava um matcher de DOM em um documento separado. A asserção passou a ler o atributo da meta tag diretamente.
 - A segunda revisão independente conferiu as correções e o limite de saída, executou 118 testes focados e encerrou sem bloqueadores.
 - Backend final com `node .agents/scripts/gates.mjs --scope backend --skip-install` e `TEST_DATABASE_URL` descartável: 798 testes passaram. Quatro foram pulados (dois planos de consulta na variante SQLite e dois testes de inicialização POSIX no Windows). Ruff e complexidade passaram, sem blocos de rank D ou superior.
+- No primeiro CI Linux, o HTMLParser aceitou uma declaração marcada que a versão local rejeitava. A política agora recusa essa sintaxe explicitamente antes do parser. O teste de regressão é o mesmo nos dois ambientes.
