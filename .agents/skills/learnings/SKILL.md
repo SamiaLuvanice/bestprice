@@ -1,21 +1,33 @@
 ---
 name: learnings
 description: >-
-  Captura de aprendizados e evolução contínua de boas práticas e
-  design system. Use após qualquer bug fix, feature ou code review
-  que revele um padrão novo, anti-pattern a evitar, ou regra que deva
-  ser documentada para consistência futura do código. Também use ao
-  receber instrução do usuário sobre "aprendizado", "boa prática",
-  "design system", ou "documentar isso".
+  Captura de aprendizados, retrospectiva de sessão e evolução contínua do
+  harness, boas práticas e design system. Use após qualquer bug fix, feature
+  ou code review que revele atrito de execução, padrão novo, anti-pattern a
+  evitar, ou regra que deva ser documentada ou automatizada. Também use ao
+  receber pedido sobre "aprendizado", "retrospectiva", "retro", "boa prática",
+  "design system" ou "documentar isso".
 ---
 
 # learnings
 
-Quando aparecer algo que **outros agentes precisarão saber**:
+Ao concluir uma tarefa, bug fix ou revisão, avalie o que **outros agentes precisarão saber** ou o que pode ser **automatizado** para evitar repetição:
 
-1. Se é regra de código → adicionar em `.agents/rules/<tema>.md` (fonte única; os adaptadores por ferramenta são symlinks e não precisam de cópia).
-2. Se é padrão de skill → editar a skill relevante em `.agents/skills/<tema>/SKILL.md`.
-3. Se é aprendizado geral → adicionar em `docs/LEARNINGS.md` com data, contexto e princípio extraído.
+1. **Erro mecânico verificável por máquina** (formato, tipagem, lint, contrato, validação de arquivo/commit) → transforme em checagem determinística (teste, linter, hook ou portão em `harness.yaml` / `gates.mjs`), em vez de apenas adicionar texto em regras.
+2. **Atrito de navegação ou descoberta** (dificuldade para achar arquivos, dependências implícitas ou comandos) → atualize os ponteiros na skill `monorepo-navigation` ou em `.agents/rules/workspace.md`.
+3. **Regra de julgamento recorrente** → adicione em `.agents/rules/<tema>.md` (fonte única; os adaptadores por ferramenta são symlinks e não precisam de cópia).
+4. **Padrão de skill** → edite a skill relevante em `.agents/skills/<tema>/SKILL.md`.
+5. **Aprendizado geral** → adicione em `docs/LEARNINGS.md` com data, contexto e princípio extraído.
+
+## Retrospectiva de sessão (atrito e automação)
+
+Antes de encerrar uma tarefa com retrabalho ou falhas evitáveis, revise três pontos:
+
+- **Navegação:** onde o agente hesitou ou leu arquivos demais por falta de mapa explícito?
+- **Checagens automáticas:** algum erro corrigido na revisão poderia ter sido barrado antes por teste, hook ou portão em `gates.mjs`?
+- **Padrões vs. julgamento:** separe regras mecânicas (vão para automação) de escolhas de design/arquitetura (vão para `.agents/rules/` ou `docs/LEARNINGS.md`).
+
+Não registre aprendizados especulativos nem duplique regras já cobertas por portões existentes; proponha apenas mudanças baseadas em atrito ou falha observada na sessão.
 
 ## Formato de entrada em `docs/LEARNINGS.md`
 
