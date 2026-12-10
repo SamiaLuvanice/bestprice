@@ -221,8 +221,9 @@ export function sync({ root = ROOT, check = false, withOpencode = false, withCur
     if (opencode || existsSync(join(root, "opencode.json"))) {
       writeGenerated(root, "opencode.json", json(projected.opencode), options);
     }
-    if (cursor || existsSync(join(root, ".cursor", "mcp.json"))) {
-      // Cursor lê o formato agnóstico: cópia fiel da fonte, sem reformatar.
+    if (cursor) {
+      // Cursor lê o formato agnóstico: cópia fiel da fonte, sem reformatar. Desligado, uma
+      // cópia local antiga fica intocada e fora do Git (spec 0074).
       writeGenerated(root, ".cursor/mcp.json", canonicalText, options);
     }
   }

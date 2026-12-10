@@ -94,3 +94,33 @@ branches de outras tarefas nem imagens/volumes compartilhados.
 Informe a PR integrada, o projeto Compose parado (ou ausente), se o volume foi preservado,
 worktree removida, branches local/remota removidas ou já ausentes, e qualquer passo bloqueado.
 Limpeza parcial não é sucesso completo; diga claramente o que sobrou e por quê.
+
+## Pastas órfãs
+
+Pasta órfã é uma pasta em `.worktrees/` que o Git não registra mais como worktree; o
+`diagnose.mjs` avisa quando encontra uma. Como `git status` não funciona nela, não a apague pelo
+nome nem pela data.
+
+1. Na raiz do projeto, rode `node .agents/scripts/diagnose.mjs --orphans`. O comando só lê: deduz
+   a branch pelo nome da pasta (o primeiro `-` volta a ser `/`), compara a pasta com a ponta dessa
+   branch (local ou, se não houver, em `origin`) e classifica:
+   - **sem alterações**: nenhum arquivo versionado, não rastreado ou ignorado difere da branch,
+     fora os artefatos regeneráveis (dependências, caches, relatórios de teste e as projeções que o
+     sync gera em `.claude/`, `.opencode/` e `.cursor/`);
+   - **com alterações**: lista o que difere; um `.env`, uma regra pessoal do Cursor ou um
+     repositório Git próprio (`.git/` como pasta, que pode guardar commits só locais) aparecem aqui;
+   - **branch não encontrada**: não há como comparar.
+2. Só uma pasta **sem alterações** pode ser removida, e só depois que quem pediu a limpeza
+   confirmar, vendo o caminho exato. Remova apenas essa pasta, a partir da raiz:
+
+   ```powershell
+   cmd /c rmdir /s /q ".worktrees\<slug>"
+   ```
+
+   No Linux e no macOS, `rm -rf -- ".worktrees/<slug>"`. Os dois removem links e junctions sem
+   apagar o destino; evite `Remove-Item -Recurse` do Windows PowerShell 5.1, que pode seguir
+   junctions.
+
+3. Pasta **com alterações** ou com **branch não encontrada** fica. Mostre a lista ao usuário e
+   peça um destino de preservação; não descarte nem mova arquivos por conta própria.
+4. Não use `git worktree prune` para "limpar" o aviso, pelo mesmo motivo da seção 3.

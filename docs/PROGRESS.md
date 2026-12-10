@@ -1,5 +1,62 @@
 # Progresso das specs
 
+## 0077 — Originais dos protótipos antigos
+
+**09/12/2026 — implementada.** [Issue #429](https://github.com/SamiaLuvanice/bestprice/issues/429); PR #430 integrado em `develop` com CI verde. Três PNGs originais separados foram removidos; comparação renderizada dos protótipos antes e depois não apresentou pixels diferentes a 800 px de largura. O limite de compatibilidade com visualizadores que bloqueiam imagens externas permanece documentado. Ver [verificação](../specs/0077-originais-prototipos-antigos/verification.md).
+
+## 0076 — Limite de imagens SVG
+
+**09/12/2026 — pronta; implementação em revisão.** [Issue #413](https://github.com/SamiaLuvanice/bestprice/issues/413). SVG entra no limite de imagens, com orientação específica; os três protótipos grandes usam PNGs locais extraídos sem conversão. Ver [verificação](../specs/0076-limite-imagens-svg/verification.md).
+
+## 0075 — Destino das skills do perfil sem citação
+
+**08/12/2026 — implementada.** PR #426 integrado em `develop`.
+[Issue #425](https://github.com/SamiaLuvanice/bestprice/issues/425), branch
+`feature/0075-issue-425-destino-skills-sem-citacao`.
+
+- **Decisão:** `impeccable`, `seo-audit` e `react-vite-performance` ficam no perfil e passam a ser
+  citadas na regra e no agente `frontend`, cada uma com a situação de uso. Nenhuma skill foi removida.
+- **Diagnose:** sai sem avisos. Os portões de automação rodaram 116 testes, todos verdes.
+- **Revisão:** o `arch-reviewer` aprovou sem bloqueantes; as três sugestões foram incorporadas.
+  O CI passou de primeira.
+
+Ver [verificação](../specs/0075-destino-skills-sem-citacao/verification.md).
+
+## 0074 — Diagnóstico do harness e limite de binários mais rígidos
+
+**07/12/2026 — implementada.** PR #423 integrado em `develop`.
+[Issue #420](https://github.com/SamiaLuvanice/bestprice/issues/420), branch
+`feature/0074-issue-420-endurece-diagnose-binarios`.
+
+- **Binários:** `image-budget.mjs` também recusa áudio, vídeo, compactados, PDF e fontes acima de
+  1024 KB (seção `binaries` de `harness.yaml`), no pre-commit e no CI.
+- **Diagnose:** confere o inventário de skills (sem declaração, fora do índice, terceiros fora de
+  `skills-lock.json`), avisa skill do perfil sem citação e varre todos os arquivos das skills do
+  núcleo. `--orphans` classifica pastas órfãs sem alterar nada; a remoção segue a `task-cleanup`.
+- **Cursor:** com `tools.cursor: false`, o sync não gera nem confere `.cursor/mcp.json`, que saiu do Git.
+- **Revisão:** o `arch-reviewer` aprovou na segunda rodada. Os portões de automação rodaram 116
+  testes, todos verdes, e o CI passou de primeira.
+
+Ver [verificação](../specs/0074-endurece-diagnose-binarios-harness/verification.md).
+
+## 0073 — Poda e consolidação das skills do harness
+
+**07/12/2026 — implementada.** PR #421 integrado em `develop`; pendências em #420.
+[Issue #419](https://github.com/SamiaLuvanice/bestprice/issues/419), branch
+`feature/0073-issue-419-poda-skills-harness`.
+
+- **Poda:** saíram `huashu-design`, `ui-ux-pro-max`, `solid-principles` e `fastapi-templates`. A
+  pasta de skills caiu de 41,9 MB para 2,4 MB versionados.
+- **Consolidação:** `fastapi-persistence` e `fastapi-testing` viraram seções da `fastapi-feature`,
+  agora com SQLAlchemy, Alembic, RLS e os mecanismos reais de concorrência. A base da 0007 saiu das
+  instruções ativas. O passo a passo de spec tem fonte única na `spec-driven`.
+- **Portões:** agentes e skills de camada citam `gates.mjs --scope`. Os portões de automação
+  rodaram 88 testes, todos verdes.
+- **Revisão:** o `arch-reviewer` fez três rodadas e aprovou sem achados abertos. A QA aprovou os
+  AC01 a AC09.
+
+Ver [verificação](../specs/0073-poda-skills-harness/verification.md).
+
 ## 0072 — Teste visual da marca no erro de sessão respeita a espera da 0061
 
 **07/12/2026 — implementada.** PR #415 integrado em `develop`.

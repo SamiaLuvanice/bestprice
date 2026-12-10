@@ -2,10 +2,11 @@
 
 ## Numeração
 
-Sequencial, quatro dígitos, imutável, nunca reaproveitada.
+Sequencial, quatro dígitos, imutável, nunca reaproveitada. Spec abandonada vira
+`status: descartada` no cabeçalho, e fica.
 
 ```
-specs/0007-reinicio-fastapi-react-postgresql/
+specs/0007-cadastro-de-usuarios/
 ```
 
 O número não carrega significado de área. Categoria, prioridade e lados tocados são
@@ -38,7 +39,7 @@ P0 fura a fila; qualquer outra coisa entra na ordem da lista de specs.
 
 | A mudança | Agente |
 |---|---|
-| só backend — endpoint FastAPI, regra ou persistência PostgreSQL, sem tela | `backend` |
+| só backend — endpoint, regra ou persistência, sem tela | `backend` |
 | só frontend — tela, componente, sem rota nova | `frontend` |
 | toca contrato, ou os dois lados | `fullstack` |
 | só testes e evidência | `qa` |

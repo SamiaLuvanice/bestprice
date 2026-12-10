@@ -46,8 +46,7 @@ dist/
 .claude/skills
 .claude/commands
 .opencode/
-.cursor/*
-!.cursor/mcp.json
+.cursor/
 
 # Projeções de outros assistentes criadas pelo CLI skills (não gerenciadas pelo sync)
 .junie/

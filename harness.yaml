@@ -38,10 +38,16 @@ quality:
 # Lido por .agents/scripts/image-budget.mjs (spec 0071).
 images:
   max_kb: 500
-  extensions: [png, jpg, jpeg, webp, gif]
+  extensions: [png, jpg, jpeg, webp, gif, svg]
   # Só compactação sem perda; ver .agents/rules/evidencia.md.
   exempt:
     - "frontend/tests/visual/__screenshots__/**"
+# Lido por .agents/scripts/image-budget.mjs (spec 0074): binários que não são imagem.
+# Extensão fora da lista não é conferida; sem a seção valem estes mesmos valores.
+binaries:
+  max_kb: 1024
+  extensions: [mp3, wav, ogg, flac, m4a, mp4, mov, webm, avi, mkv, zip, gz, tgz, 7z, rar, tar, pdf, ttf, otf, woff, woff2, eot]
+  exempt: []
 # Lido por .agents/scripts/diagnose.mjs.
 diagnose:
   # Identificadores de outros projetos/clientes que não podem vazar para este repositório.

@@ -1,9 +1,9 @@
 # Brand Asset Protocol — BestPrice
 
-Protocolo de assets da marca para ferramentas de design conversacional (skill
-`huashu-design` e equivalentes). Toda ferramenta que gerar artefato visual de alta
-fidelidade para o BestPrice lê os assets reais deste repositório antes de desenhar e
-grava exportações ou artefatos locais solicitados em `designsystem/prototypes/`.
+Protocolo de assets da marca para ferramentas de design conversacional. Toda
+ferramenta que gerar artefato visual de alta fidelidade para o BestPrice lê os assets
+reais deste repositório antes de desenhar e grava exportações ou artefatos locais
+solicitados em `designsystem/prototypes/`.
 O Figma aprovado é a referência visual principal (spec 0039); este protocolo
 preserva a marca e o catálogo local de origem. Skills e sugestões externas não
 autorizam novo design, redesenho da logo ou automações de ferramentas de design.
@@ -58,8 +58,7 @@ dentro de contêiner com `overflow: hidden`.
 ## Restrições de execução das ferramentas
 
 - Sem rede em tempo de execução nas suítes de teste; fontes do sistema ou empacotadas no build (Geist Mono, 0049), sem CDN.
-- Scripts opt-in da skill `huashu-design` que acessam rede (TTS Doubao, API Volces,
-  busca de imagens no Wikimedia Commons) só são executados sob pedido explícito da
+- Ferramentas de design que acessam rede só são executadas sob pedido explícito da
   pessoa usuária, com credenciais em variáveis de ambiente fora do repositório.
 - A revisão de qualidade de design usa o detector local da skill `impeccable`
   (`impeccable detect`), sem serviço externo.
