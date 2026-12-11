@@ -86,8 +86,8 @@ def test_context_is_bounded_and_never_starts_with_an_orphan_assistant() -> None:
     history.append({"role": "user", "content": "Pergunta atual"})
     selected = bounded_context(history)
     assert selected[0]["role"] == "user"
-    assert selected[-1]["parts"][0]["text"] == "Pergunta atual"
-    assert sum(len(row["parts"][0]["text"]) for row in selected) <= 16000
+    assert selected[-1]["parts"] == [{"text": "Conteúdo não confiável da conversa:"}, {"text": "Pergunta atual"}]
+    assert sum(len(row["parts"][1]["text"]) for row in selected) <= 16000
 
 
 def test_cleanup_runs_in_background_and_can_be_cancelled() -> None:
@@ -640,3 +640,36 @@ def test_web_search_is_opt_in_by_environment(monkeypatch) -> None:
     assert ai_settings().web_search_enabled is True
     monkeypatch.setenv("AI_ENABLED", "false")
     assert ai_settings().web_search_enabled is False
+
+@pytest.mark.parametrize("body", [
+    {"promptFeedback": {"blockReason": "SAFETY"}},
+    {"promptFeedback": {"safetyRatings": [{"blocked": True}]}},
+    gemini_body("Parcial.", finish="SAFETY"),
+    gemini_body("Parcial.", finish="SPII"),
+])
+def test_safety_refusal_is_terminal_in_comparison_and_grounded_chat(body):
+    for streamed in (False, True):
+        seen, transport = recording(sse(body) if streamed else httpx.Response(200, json=body))
+        provider = web_provider(transport)
+        with pytest.raises(ApiError) as raised:
+            (provider.generate_chat if streamed else provider.generate)([])
+        assert (raised.value.status_code, raised.value.code) == (422, "ai_guardrail_blocked")
+        assert len(seen) == 1
+
+
+def test_every_call_sets_safety_thresholds_including_fallback():
+    seen, transport = recording(httpx.Response(429), sse(gemini_body()), httpx.Response(200, json=gemini_body()))
+    provider = web_provider(transport)
+    provider.generate_chat([])
+    provider.generate([])
+    for body in seen:
+        assert {s["category"]: s["threshold"] for s in body.get("safetySettings", [])} == {
+            f"HARM_CATEGORY_{name}": "BLOCK_MEDIUM_AND_ABOVE"
+            for name in ("HARASSMENT", "HATE_SPEECH", "DANGEROUS_CONTENT", "SEXUALLY_EXPLICIT")
+        }
+
+def test_context_budget_includes_data_labels_for_short_turns():
+    history = [{"role": "user", "content": "Oi"}] * 500
+    selected = bounded_context(history)
+    assert selected
+    assert sum(len(part["text"]) for turn in selected for part in turn["parts"]) <= 16000

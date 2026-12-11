@@ -1,5 +1,9 @@
 # Progresso das specs
 
+## 0078 — Guardrails do assistente
+
+**10/12/2026 — implementada.** O [PR #437](https://github.com/SamiaLuvanice/bestprice/pull/437) integrou em `develop` as verificações de entrada e saída do chat, do SSE e da análise de comparações. [Issue #354](https://github.com/SamiaLuvanice/bestprice/issues/354) · [Verificação](../specs/0078-guardrails-do-assistente/verification.md).
+
 ## 0077 — Originais dos protótipos antigos
 
 **09/12/2026 — implementada.** [Issue #429](https://github.com/SamiaLuvanice/bestprice/issues/429); PR #430 integrado em `develop` com CI verde. Três PNGs originais separados foram removidos; comparação renderizada dos protótipos antes e depois não apresentou pixels diferentes a 800 px de largura. O limite de compatibilidade com visualizadores que bloqueiam imagens externas permanece documentado. Ver [verificação](../specs/0077-originais-prototipos-antigos/verification.md).

@@ -7,6 +7,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.research.grounding import InvalidGroundingError, https_host, suggestions_html
+
 
 class Input(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -112,6 +114,21 @@ class MessageOutput(BaseModel):
     created_at: datetime
     # Default keeps replays of results saved before spec 0047 valid.
     grounding: GroundingOutput | None = None
+
+    @field_validator("grounding")
+    @classmethod
+    def safe_saved_grounding(cls, value: GroundingOutput | None) -> GroundingOutput | None:
+        """Reaplica a política a fontes e sugestões guardadas por versões anteriores."""
+        if value is None or value.status != "searched":
+            return value
+        sources = [source for source in value.sources if https_host(source.url)]
+        if not sources:
+            return None
+        try:
+            suggestions_html({"searchEntryPoint": {"renderedContent": value.search_suggestions_html}})
+        except InvalidGroundingError:
+            return None
+        return value.model_copy(update={"sources": sources})
 
 
 class ConversationOutput(Summary):

@@ -10,6 +10,7 @@ import json
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 
+from app.errors import ApiError
 from app.research.grounding import extract_grounding
 from app.research.settings import MAX_RESPONSE_CHARS
 
@@ -37,6 +38,26 @@ class Generation:
 
 class InvalidStreamError(ValueError):
     """The provider stream cannot be shown: malformed, oversized or incomplete."""
+
+
+BLOCKED_FINISH_REASONS = {
+    "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII",
+    "IMAGE_SAFETY", "IMAGE_PROHIBITED_CONTENT", "IMAGE_RECITATION",
+}
+
+
+def blocked_rating(section: dict) -> bool:
+    return any(rating.get("blocked") for rating in section.get("safetyRatings", []))
+
+
+def check_provider_safety(body: dict) -> None:
+    feedback = body.get("promptFeedback") or {}
+    prompt_block = feedback.get("blockReason") not in (None, "BLOCK_REASON_UNSPECIFIED")
+    if prompt_block or blocked_rating(feedback) or any(
+        candidate.get("finishReason") in BLOCKED_FINISH_REASONS or blocked_rating(candidate)
+        for candidate in body.get("candidates", [])
+    ):
+        raise ApiError(422, "ai_guardrail_blocked", "Por segurança, o assistente não pode responder a esta solicitação.")
 
 
 def sse_data(chunks: Iterable[bytes], on_bytes: Callable[[], None] = lambda: None) -> Iterator[str]:
@@ -83,6 +104,7 @@ class GeminiStream:
         """Return the new visible text of one chunk ("" when there is none)."""
         try:
             body = json.loads(payload)
+            check_provider_safety(body)
             candidates = body.get("candidates")
             if candidates is None:
                 return ""  # e.g. a usage-only chunk.

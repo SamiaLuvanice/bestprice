@@ -43,6 +43,31 @@ def messages(session: Session, conversation_id: UUID) -> list[Message]:
     return list(session.scalars(select(Message).where(Message.conversation_id == conversation_id).order_by(Message.position)))
 
 
+def recent_context(session: Session, conversation_id: UUID, remaining: int, label_chars: int):
+    statement = (
+        select(Message.role, Message.content)
+        .where(Message.conversation_id == conversation_id)
+        .order_by(Message.position.desc())
+        .execution_options(yield_per=8)
+    )
+    selected = []
+    with session.execute(statement) as rows:
+        for row in rows:
+            remaining -= label_chars + len(row.content)
+            if remaining < 0:
+                break
+            selected.append(row)
+    # Uma resposta sem a pergunta correspondente não inicia um contexto válido.
+    if selected and selected[-1].role == "assistant":
+        selected.pop()
+    return reversed(selected)
+
+
+def next_message_position(session: Session, conversation_id: UUID) -> int:
+    latest = session.scalar(select(func.max(Message.position)).where(Message.conversation_id == conversation_id))
+    return 0 if latest is None else latest + 1
+
+
 def request_by_id(session: Session, owner_id: UUID, request_id: UUID) -> AIRequest | None:
     return session.scalar(select(AIRequest).where(AIRequest.user_id == owner_id, AIRequest.request_id == request_id))
 

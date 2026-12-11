@@ -73,3 +73,5 @@ Em `backend/`: `uv run ruff check .` e `uv run pytest -q`; `TEST_DATABASE_URL` h
 A [verificação 0034](specs/0034-assistencia-compras-bestprice-ai/verification.md) registra os gates finais, a integração local com PostgreSQL real e os limites de IA ainda pendentes.
 
 A [documentação de onboarding](docs/index.md) detalha arquitetura, esquema, módulos e infraestrutura. O processo de contribuição usa spec, plano, implementação, verificação, PR para `develop` e revisão independente. A spec 0019 define releases no GHCR por tag SemVer no SHA validado em `stage`; o fluxo só fica ativo após integrar a mudança e aplicar as configurações externas descritas em [docs/github-workflow.md](docs/github-workflow.md). A publicação não configura implantação em produção.
+
+A política de segurança do assistente usa os padrões da aplicação. Para endurecer uma regra via `AI_GUARDRAIL_POLICY`, consulte [Segurança do assistente](docs/apps/backend.md#segurança-do-assistente).
