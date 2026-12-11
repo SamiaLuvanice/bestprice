@@ -2,7 +2,7 @@
 
 ## 0078 — Guardrails do assistente
 
-**Pronta para revisão.** Chat, SSE e comparação passam por verificações de entrada e saída. [Issue #354](https://github.com/SamiaLuvanice/bestprice/issues/354) · [Verificação](../specs/0078-guardrails-do-assistente/verification.md).
+**10/12/2026 — implementada.** O [PR #437](https://github.com/SamiaLuvanice/bestprice/pull/437) integrou em `develop` as verificações de entrada e saída do chat, do SSE e da análise de comparações. [Issue #354](https://github.com/SamiaLuvanice/bestprice/issues/354) · [Verificação](../specs/0078-guardrails-do-assistente/verification.md).
 
 ## 0077 — Originais dos protótipos antigos
 

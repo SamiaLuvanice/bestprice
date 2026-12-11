@@ -21,3 +21,7 @@
 - A segunda revisão independente conferiu as correções e o limite de saída, executou 118 testes focados e encerrou sem bloqueadores.
 - Backend final com `node .agents/scripts/gates.mjs --scope backend --skip-install` e `TEST_DATABASE_URL` descartável: 798 testes passaram. Quatro foram pulados (dois planos de consulta na variante SQLite e dois testes de inicialização POSIX no Windows). Ruff e complexidade passaram, sem blocos de rank D ou superior.
 - No primeiro CI Linux, o HTMLParser aceitou uma declaração marcada que a versão local rejeitava. A política agora recusa essa sintaxe explicitamente antes do parser. O teste de regressão é o mesmo nos dois ambientes.
+
+## Integração em develop
+
+Em 10/12/2026, o [PR #437](https://github.com/SamiaLuvanice/bestprice/pull/437) foi integrado pelo commit `6dcb183`, após a [execução final do CI](https://github.com/SamiaLuvanice/bestprice/actions/runs/48660309539) passar com a branch atualizada. A [issue #354](https://github.com/SamiaLuvanice/bestprice/issues/354) foi encerrada.
