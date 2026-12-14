@@ -1,5 +1,12 @@
 # Progresso das specs
 
+## 0079 — Progresso e recuperação de respostas do Assistente via SSE
+
+**14/12/2026 — pronta para implementação.** A [spec](../specs/0079-sse-resiliente-com-progresso/spec.md)
+e o [plano](../specs/0079-sse-resiliente-com-progresso/plan.md) definem avisos de progresso e recuperação da
+tentativa original após uma queda, preservando a validação integral da resposta.
+[Issue #441](https://github.com/SamiaLuvanice/bestprice/issues/441) · [Tarefas](../specs/0079-sse-resiliente-com-progresso/tasks.md) · [Verificação](../specs/0079-sse-resiliente-com-progresso/verification.md).
+
 ## 0078 — Guardrails do assistente
 
 **10/12/2026 — implementada.** O [PR #437](https://github.com/SamiaLuvanice/bestprice/pull/437) integrou em `develop` as verificações de entrada e saída do chat, do SSE e da análise de comparações. [Issue #354](https://github.com/SamiaLuvanice/bestprice/issues/354) · [Verificação](../specs/0078-guardrails-do-assistente/verification.md).
