@@ -35,6 +35,7 @@ from app.research.schemas import (
     ComparisonInput,
     ComparisonOutput,
     ComparisonUpdate,
+    PendingChat,
 )
 from app.research.serialization import (
     comparison_output,
@@ -42,7 +43,7 @@ from app.research.serialization import (
     message_output,
 )
 from app.research.settings import MAX_CONTEXT_CHARS, MAX_RESPONSE_CHARS, RETENTION_DAYS
-from app.research.streaming import Delta, Generation, Reset
+from app.research.streaming import Delta, Generation, Progress, Reset
 
 logger = logging.getLogger(__name__)
 SYSTEM_PROMPTS = (SYSTEM_INSTRUCTION, WEB_SEARCH_INSTRUCTION)
@@ -122,6 +123,28 @@ def fail_attempt(session: Session, attempt: AIRequest, error: ApiError) -> None:
         "retry_after_seconds": error.retry_after_seconds,
     }
     session.commit()
+
+
+def recover_chat(session: Session, owner_id: UUID, request_id: UUID, now: datetime) -> ChatOutput | PendingChat:
+    """Consulta sem reservar, gerar, consumir cota ou encerrar uma tentativa pendente."""
+    attempt = repo.request_by_id(session, owner_id, request_id)
+    if attempt is None or attempt.kind != "conversation":
+        raise repo.not_found()
+    age = now - repo.utc(attempt.created_at)
+    if age >= timedelta(hours=24):
+        raise repo.not_found()
+    if attempt.target_id is not None:
+        repo.owned(session, Conversation, attempt.target_id, owner_id, now)
+    if attempt.state == "failed":
+        raise_stored_error(attempt.error)
+    if attempt.state == "completed":
+        result = ChatOutput.model_validate(attempt.result)
+        if result.conversation_id != attempt.target_id or result.request_id != request_id:
+            raise repo.not_found()
+        return result
+    if age >= timedelta(seconds=90):
+        raise ApiError(504, "ai_timeout", "A tentativa anterior não foi concluída. Inicie uma nova tentativa.")
+    return PendingChat(request_id=request_id)
 
 
 def replay_attempt(session: Session, attempt: AIRequest, expected: str, now: datetime) -> dict:
@@ -259,7 +282,7 @@ def start_chat(session: Session, owner_id: UUID, payload: ChatInput, provider: G
     )
 
 
-StreamOutput = Delta | Reset | dict | ApiError
+StreamOutput = Delta | Progress | Reset | dict | ApiError
 Publish = Callable[[StreamOutput], None]
 UNEXPECTED_ERROR = ("ai_unavailable", "Assistente indisponível no momento.")
 STORAGE_ERROR = ("research_unavailable", "Não foi possível acessar suas pesquisas. Tente novamente.")
@@ -326,14 +349,16 @@ def stream_and_complete(
 ) -> dict:
     generation = None
     with provider_errors(payload.request_id):
+        publish(Progress("generating"))
         for event in provider.stream_chat(history):
             if isinstance(event, Generation):
                 generation = event
-            elif isinstance(event, Reset):
+            elif isinstance(event, (Progress, Reset)):
                 publish(event)
     attempt = session.get(AIRequest, attempt_id)
     if generation is None or attempt is None:
         raise ApiError(503, *UNEXPECTED_ERROR)
+    publish(Progress("verifying"))
     result = complete_chat(session, attempt, payload, history, generation, clock())
     publish(Delta(result["assistant_message"]["content"]))
     return result

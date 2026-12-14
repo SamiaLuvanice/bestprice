@@ -770,35 +770,47 @@ e [verificação](../../specs/0047-chat-pesquisa-precos-web-gemini/verification.
 
 ## Resposta do Assistente em stream — spec 0068
 
-O envio do Assistente usa `researchApi.chatStream(conversationId, requestId, message,
-handlers, signal)` (`features/research/api.ts`), que chama `POST /api/ai/chat/stream` por
-`fetch` com o cookie da sessão e lê o corpo por `ReadableStream`, sem `EventSource` e sem
-dependência nova. `requestStream` (`src/api.ts`) trata status diferente de 200 pelo mesmo
-caminho de erro das rotas JSON e rejeita 200 sem `text/event-stream`. O parser
-`features/research/sse.ts` (`readEvents`) é incremental: blocos partidos entre chunks,
-`\r\n`, UTF-8 por `TextDecoder` em modo stream e comentários `: ping` ignorados.
+A [spec 0079](../../specs/0079-sse-resiliente-com-progresso/spec.md) acrescenta
+progresso e recuperação ao chat. `features/research/sendChat.ts` coordena o envio por
+`researchApi.chatStream` em `POST /api/ai/chat/stream`. O cliente usa `fetch` com o
+cookie da sessão e lê `text/event-stream` por `ReadableStream`. O parser em
+`features/research/sse.ts` trata UTF-8, blocos partidos e quebras de linha. Os comentários
+`: ping` contam como atividade da conexão e não alteram o texto da tela.
 
 | Evento | Interface |
 |---|---|
-| `delta` | Acrescenta o trecho ao texto parcial |
-| `reset` | Descarta o parcial |
-| `done` | Validado por `chatResult`, como o JSON de `/api/ai/chat`; limpa o parcial e segue o fluxo atual |
-| `error` | Vira `ApiFailure` com o status do envelope; limpa o parcial e mostra a mensagem atual |
+| `progress` | Mostra “Gerando resposta…”, “Continuando sem pesquisa na web…” ou “Verificando resposta…” conforme a etapa. Ignora etapas futuras desconhecidas |
+| `delta` e `reset` | Mantém a espera até a confirmação. O cliente aceita também o fluxo anterior sem progresso |
+| `done` | Valida o resultado, inclusive o identificador do envio e a conversa quando conhecida, e mostra o par de mensagens uma vez |
+| `error` | Exibe a falha definitiva e encerra a espera |
 
-Corpo encerrado sem evento final, conexão perdida ou evento fora do contrato geram
-falha com status 0 (`network_error` ou `invalid_response`), e o reenvio mantém o
-`request_id`, porque o servidor pode ter concluído e salvo. Um `AbortController` por envio
-é abortado ao sair da tela ou trocar de conversa; depois disso nenhum handler altera o
-estado. "Preparando uma resposta…" aparece só até o primeiro trecho. O parcial é um
-`article.ai-message` comum; desde a spec 0069 o anúncio ao leitor de tela fica numa
-região própria (ver seção abaixo). Sem animação nova. A API libera o texto em um único trecho depois da verificação de segurança, com ou sem busca.
-React exibe o conteúdo como texto literal. As sugestões aprovadas ficam no iframe com sandbox e
-uma política que bloqueia o carregamento de recursos e permite os estilos locais do trecho.
+O aviso inicial é “Preparando uma resposta…”. As etapas vêm do servidor. Uma busca
+habilitada não comprova que o modelo pesquisou. A API verifica e salva o texto completo
+antes de liberá-lo. React exibe a resposta como texto literal, com fontes e sugestões
+quando presentes. O iframe das sugestões usa sandbox e bloqueia recursos externos.
 
-`sse.test.ts`, `api.test.ts` e `AssistantPage.stream.test.tsx` cobrem parser, contrato,
-renderização incremental, `reset`, `error`, fim sem evento final e troca de conversa.
-Não houve teste com leitor de tela real. Ver
-[evidência frontend](../../specs/0068-assistente-respostas-em-stream/frontend-evidence.md).
+### Recuperação automática — spec 0079
+
+Em queda da rede, fim sem evento terminal, 30 s sem cabeçalhos ou 30 s sem atividade,
+a tela mostra “Recuperando resposta…” e consulta `GET /api/ai/chat/requests/{request_id}`.
+O navegador nunca repete o POST automaticamente. As consultas são sequenciais e têm
+limite de 5 s cada. A espera começa em 1 s, passa por 2 e 4 s e segue em 8 s, respeitando
+uma espera maior indicada pelo servidor. O prazo total é de 90 s desde o envio.
+
+- Em 202, 503 `recovery_unavailable`, falha de rede ou tempo esgotado da consulta, o
+  cliente continua enquanto houver prazo. Um erro da geração já registrado encerra a
+  recuperação. Em 401, aplica-se o fluxo de autenticação.
+- Em 200, o cliente aplica a mesma validação de `done`. O primeiro envio abre a conversa
+  criada. Ao sair, trocar de conversa ou encerrar a sessão, a leitura e as consultas são
+  canceladas. Respostas tardias não alteram a tela seguinte.
+- Em 404 da consulta ou fim do prazo, a mensagem fica disponível para reenvio manual.
+  O mesmo texto sem edição na mesma tela conserva o `request_id` por até 24 h desde o
+  envio original se a confirmação for incerta, inclusive em 2xx inválido, ou em
+  `request_in_progress`. Dados inválidos não iniciam recuperação automática. Editar a
+  pergunta ou receber `research_conflict` descarta a chave.
+
+Ver [testes e verificação 0079](../../specs/0079-sse-resiliente-com-progresso/verification.md)
+e [evidência original da 0068](../../specs/0068-assistente-respostas-em-stream/frontend-evidence.md).
 
 ## Anúncio da resposta ao leitor de tela — spec 0069
 
@@ -811,17 +823,16 @@ recém-criada. A página recebe `announce(text, keepOnNavigation?)`:
 | Momento | Texto da região |
 |---|---|
 | Envio | "Preparando uma resposta…" |
-| Primeiro trecho (`delta`) | vazio; os trechos não são anunciados |
-| `done` | "Resposta de BestPrice IA: <texto da resposta>" |
-| Erro | vazio; o erro segue em `role="alert"` |
-| Qualquer navegação | vazio, exceto a do próprio envio para a conversa criada |
+| Etapas, `delta`, `reset` e pings | Mantêm o anúncio anterior |
+| Início da recuperação | “Recuperando resposta…” uma vez, sem repetir a cada consulta |
+| `done` ou resultado recuperado | “Resposta de BestPrice IA: …” com o texto completo |
+| Erro | Região vazia e erro em `role="alert"` |
+| Qualquer navegação | Região vazia, exceto na ida para a conversa criada pelo próprio envio |
 
-A lista de mensagens não é mais `aria-live`, então abrir o histórico não lê as
-mensagens antigas; o parcial perdeu `aria-busy` e o "Preparando" visível perdeu
-`role="status"`, para não duplicar o anúncio. Nada visual mudou.
-`AssistantPage.a11y.test.tsx` cobre a sequência na conversa nova (com e sem StrictMode),
-o histórico não anunciado, a troca de conversa, o erro e a volta vinda de outra tela;
-`AssistantPage.stream.test.tsx` foi ajustado. Não houve teste com leitor de tela real. Ver
+O aviso visual fica fora da região de anúncio. A lista de mensagens não é `aria-live`,
+evitando a leitura do histórico. `AssistantPage.a11y.test.tsx` e
+`AssistantPage.stream.test.tsx` verificam o DOM em conversas novas e existentes, durante
+a recuperação e ao navegar. A escuta com leitor de tela real continua pendente. Ver
 [spec](../../specs/0069-anuncio-resposta-leitor-de-tela/spec.md) e
 [verificação](../../specs/0069-anuncio-resposta-leitor-de-tela/verification.md).
 

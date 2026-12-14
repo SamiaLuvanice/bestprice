@@ -5,10 +5,18 @@ import { ArrowUp } from 'lucide-react'
 import { ApiFailure } from '../../api'
 import { Button } from '../../components/ui/button'
 import { researchApi, type Message } from './api'
+import { sendChat, type SendStage } from './sendChat'
 import { ResearchError, webSearchNotice } from './common'
 import { MessageGrounding } from './MessageGrounding'
 import { RecentConversations } from './RecentConversations'
 import assistantRobot from '../../assets/research/assistant-robot.png'
+
+const progressText: Record<SendStage, string> = {
+  recovering: 'Recuperando resposta…',
+  generating: 'Gerando resposta…',
+  retrying_without_search: 'Continuando sem pesquisa na web…',
+  verifying: 'Verificando resposta…',
+}
 
 export function AssistantPage({ onUnauthenticated, initialDraft, announce }: ResearchProps & { initialDraft: string; announce: (text: string, keepOnNavigation?: boolean) => void }) {
   const location = useLocation()
@@ -19,11 +27,10 @@ export function AssistantPage({ onUnauthenticated, initialDraft, announce }: Res
   const [title, setTitle] = useState('Assistente de compras')
   const [loading, setLoading] = useState(Boolean(id))
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState<string | null>(null)
+  const busy = progress !== null
   const [attempt, setAttempt] = useState(0)
   const [revision, setRevision] = useState(0)
-  // Texto parcial da resposta em stream (0068); `null` enquanto nenhum trecho chegou.
-  const [streaming, setStreaming] = useState<string | null>(null)
   const active = useRef(true)
   const lock = useRef(false)
   const stream = useRef<AbortController | null>(null)
@@ -56,19 +63,18 @@ export function AssistantPage({ onUnauthenticated, initialDraft, announce }: Res
     if (!request.current || request.current.message !== text || Date.now() - request.current.at >= 86_400_000) {
       request.current = { id: crypto.randomUUID(), message: text, at: Date.now() }
     }
-    lock.current = true; setBusy(true); setError(null); setStreaming(null)
+    lock.current = true; setProgress('Preparando uma resposta…'); setError(null)
     announce('Preparando uma resposta…')
     const controller = new AbortController()
     stream.current = controller
     const live = () => active.current && !controller.signal.aborted
     try {
-      const result = await researchApi.chatStream(id, request.current.id, text, {
-        // Os trechos não são anunciados; só limpam o aviso de preparo (0069).
-        onDelta: (chunk) => { if (live()) { announce(''); setStreaming((old) => (old ?? '') + chunk) } },
-        onReset: () => { if (live()) setStreaming(null) },
+      const result = await sendChat(id, request.current.id, text, (stage) => {
+        if (!live()) return
+        setProgress(progressText[stage])
+        if (stage === 'recovering') announce(progressText[stage])
       }, controller.signal)
       if (!live()) return
-      setStreaming(null)
       setMessages((old) => [...old, result.user_message, result.assistant_message])
       setInput(''); request.current = null
       setRevision((value) => value + 1)
@@ -77,7 +83,7 @@ export function AssistantPage({ onUnauthenticated, initialDraft, announce }: Res
       if (!id) navigate(`/app/assistant/${encodeURIComponent(result.conversation_id)}`, { replace: true })
     } catch (failure) {
       if (!live()) return
-      setStreaming(null); announce('')
+      announce('')
       if (failure instanceof ApiFailure && failure.status === 401) onUnauthenticated(failure.message)
       else {
         setError(failureText(failure))
@@ -86,7 +92,7 @@ export function AssistantPage({ onUnauthenticated, initialDraft, announce }: Res
     } finally {
       if (stream.current === controller) stream.current = null
       lock.current = false
-      if (active.current) { setBusy(false); setStreaming(null) }
+      if (active.current) setProgress(null)
     }
   }
   const welcoming = !id && messages.length === 0
@@ -99,8 +105,7 @@ export function AssistantPage({ onUnauthenticated, initialDraft, announce }: Res
     </section> : <div className="assistant-conversation-heading"><h1 tabIndex={-1}>{title}</h1></div>}
     {loading && <p role="status">Carregando conversa…</p>}
     {messages.length > 0 && <section className="assistant-messages" aria-label="Mensagens da conversa">{messages.map((message) => <article key={message.id} className={message.role === 'assistant' ? 'ai-message' : 'user-message'} aria-label={message.role === 'assistant' ? 'Resposta de BestPrice IA. Dados de mercado não verificados.' : 'Mensagem de você'}><div className="assistant-author">{message.role === 'assistant' && <img src={assistantRobot} alt="" width="48" height="49" />}<strong title={message.role === 'assistant' ? 'Resposta de IA. Preços, estoque e especificações não verificados.' : undefined}>{message.role === 'assistant' ? 'BestPrice IA' : 'Você'}</strong></div><p>{message.content}</p>{message.role === 'assistant' && <MessageGrounding grounding={message.grounding} />}</article>)}</section>}
-    {streaming !== null && <div className="assistant-messages"><article className="ai-message" aria-label="Resposta de BestPrice IA em andamento. Dados de mercado não verificados."><div className="assistant-author"><img src={assistantRobot} alt="" width="48" height="49" /><strong title="Resposta de IA. Preços, estoque e especificações não verificados.">BestPrice IA</strong></div><p>{streaming}</p></article></div>}
-    {busy && streaming === null && <p>Preparando uma resposta…</p>}
+    {busy && <p>{progress}</p>}
     {error && <ResearchError text={error} onRetry={id && messages.length === 0 ? () => setAttempt((value) => value + 1) : undefined} />}
     {capabilities.error && <ResearchError text={capabilities.error} onRetry={capabilities.retry} />}
     {!capabilities.data && !capabilities.error && <p role="status">Verificando disponibilidade do assistente…</p>}

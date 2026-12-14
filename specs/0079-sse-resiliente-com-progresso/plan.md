@@ -1,6 +1,6 @@
 # Plano da 0079 — [Issue #441](https://github.com/SamiaLuvanice/bestprice/issues/441)
 
-Contrato proposto para a [spec](spec.md). Ainda sem implementação.
+Contrato da [spec](spec.md) para o chat do BestPrice IA.
 
 ## Contrato HTTP
 
@@ -96,7 +96,8 @@ Nunca devolver entrada bruta, detalhes internos ou trechos bloqueados.
 4. Tanto no 202 quanto no 200 e em `done`, validar o formato e a correspondência do
    `request_id` antes de agir. No sucesso conferir também a conversa quando conhecida.
    Em divergência, interromper, manter a chave original, apresentar somente erro seguro e
-   descartar o conteúdo. Em 200 ou `done` válido, concluir uma única vez.
+   descartar o conteúdo. Um envio com resposta 2xx de tipo inválido ou sem corpo também
+   preserva a chave para reenvio manual, pois a gravação pode ter ocorrido. Em 200 ou `done` válido, concluir uma única vez.
    Usar o mesmo caminho para atualizar o histórico, navegar e anunciar. Em 401, encerrar
    a sessão na interface conforme o fluxo existente. Outros erros mostram a mensagem segura.
    Ao esgotar o prazo, avisar “Não foi possível confirmar a resposta. Tente novamente.”

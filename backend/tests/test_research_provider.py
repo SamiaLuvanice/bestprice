@@ -19,6 +19,7 @@ from app.research.provider import (
     bounded_context,
 )
 from app.research.settings import AISettings, ai_settings
+from app.research.streaming import Progress
 
 
 def test_provider_uses_fixed_host_and_only_text_context() -> None:
@@ -386,7 +387,10 @@ def test_grounding_failure_resets_and_retries_once_without_tools(failure) -> Non
     assert seen[0]["tools"] == [{"google_search": {}}]
     assert "tools" not in seen[1]
     unavailable = {"status": "unavailable", "sources": [], "search_suggestions_html": None}
-    assert events == [Reset(), Delta("Sem pesquisa "), Delta("na web."), Generation("Sem pesquisa na web.", unavailable)]
+    assert events == [
+        Reset(), Progress("retrying_without_search"), Delta("Sem pesquisa "), Delta("na web."),
+        Generation("Sem pesquisa na web.", unavailable),
+    ]
 
 
 @pytest.mark.parametrize("failure,status,reason", [
@@ -535,7 +539,7 @@ def test_fallback_is_skipped_when_less_than_5_seconds_remain() -> None:
 
     events = collect(web_provider(httpx.MockTransport(recorder), monotonic=clock))
     assert len(calls) == 1
-    assert events[0] == Reset()
+    assert events[:-1] == [Reset()]
     assert (events[-1].status_code, events[-1].code) == (504, "ai_timeout")
 
 

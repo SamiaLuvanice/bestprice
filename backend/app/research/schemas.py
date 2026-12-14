@@ -148,6 +148,12 @@ class ComparisonOutput(Summary):
     analysis: AnalysisOutput | None
 
 
+class PendingChat(BaseModel):
+    request_id: UUID
+    state: Literal["processing"] = "processing"
+    retry_after_seconds: int = 2
+
+
 class ChatOutput(BaseModel):
     conversation_id: UUID
     request_id: UUID

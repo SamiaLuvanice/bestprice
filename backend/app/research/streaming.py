@@ -9,6 +9,7 @@ import codecs
 import json
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
+from typing import Literal
 
 from app.errors import ApiError
 from app.research.grounding import extract_grounding
@@ -17,6 +18,11 @@ from app.research.settings import MAX_RESPONSE_CHARS
 # Same ceiling the non-streaming parser applies to the whole body.
 MAX_STREAM_BYTES = 160000
 PING = b": ping\n\n"
+
+
+@dataclass(frozen=True)
+class Progress:
+    stage: Literal["generating", "retrying_without_search", "verifying"]
 
 
 @dataclass(frozen=True)

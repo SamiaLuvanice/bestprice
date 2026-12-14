@@ -124,18 +124,24 @@ Veja [banco](database.md) e [backend](apps/backend.md#assistência-e-pesquisas-p
 
 O adapter usa host Google fixo, timeout de 25 s e nenhum redirect. Pela spec 0047,
 o chat livre pode enviar a ferramenta nativa `google_search` do Gemini quando
-`AI_WEB_SEARCH_ENABLED=true`; o backend só valida e guarda título/URL das fontes e
-o HTML de sugestões, sem requisitar essas URLs, e qualquer falha da busca gera uma
-única nova tentativa sem a ferramenta, dentro de um orçamento de 50 s. A análise
-de comparação continua sem busca e sem retry automático. Nginx local permite
-leitura de 60 s somente em chat/analyze (35 s antes da 0047), acima do orçamento
-de 50 s do chat com busca e abaixo da janela de 90 s da tentativa, conservando 5 s
-no restante. Pela spec 0068, `POST /api/ai/chat/stream` entrega a resposta do chat em
-Server-Sent Events (`delta`, `reset`, `done`, `error`) a partir de
-`streamGenerateContent`: uma thread produtora com sessão própria gera e salva mesmo se a
-conexão cair, a rota não segura conexão do pool durante o stream, o processo aceita até 8
-streams simultâneos. A spec 0078 verifica a entrada antes de reservar cota e a geração completa antes de salvar ou emitir texto. O Nginx tem uma `location` própria sem buffering nem gzip. O cliente
-lê o stream por `fetch` com um parser SSE próprio. Detalhes em
+`AI_WEB_SEARCH_ENABLED=true`. O backend verifica título, URL e sugestões sem acessar os
+links. Uma falha recuperável permite uma segunda chamada sem busca se restarem pelo
+menos 5 s do orçamento de 50 s. Bloqueios de segurança encerram a tentativa. A análise
+de comparação continua sem busca e sem repetição automática. No Nginx local, o prazo
+de leitura é de 60 s para chat e análise e de 5 s para as demais rotas da API.
+
+O chat usa `POST /api/ai/chat/stream` (0068) com SSE, sem buffering ou gzip no Nginx.
+O navegador lê a resposta por `fetch`. Uma thread com sessão própria gera e salva
+mesmo que a conexão caia. A rota libera a conexão de autenticação antes de transmitir
+e cada processo admite até oito gerações em stream. O servidor verifica a entrada
+antes de reservar cota e a geração completa antes de salvar e emitir texto (0078).
+
+A [0079](../specs/0079-sse-resiliente-com-progresso/spec.md) acrescenta `progress`
+aos eventos `reset`, `delta`, `done` e `error`. A interface exibe etapas até receber
+a confirmação final. Se a transmissão cair, consulta a tentativa original por
+`GET /api/ai/chat/requests/{request_id}` dentro de 90 s desde o envio. Essa leitura
+privada usa o resultado armazenado no PostgreSQL e não chama o modelo nem consome
+nova cota. Detalhes em
 [backend](apps/backend.md#resposta-do-chat-em-stream--spec-0068) e
 [frontend](apps/frontend.md#resposta-do-assistente-em-stream--spec-0068). Sem opt-in e chave, geração retorna indisponibilidade;
 comparações e pesquisas salvas continuam acessíveis. A configuração gratuita e a

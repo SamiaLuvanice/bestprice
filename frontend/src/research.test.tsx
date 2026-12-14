@@ -59,12 +59,12 @@ it('mostra indisponibilidade do histórico sem declarar que não há pesquisas',
 
 it('conserva rascunho ao falhar e não executa HTML retornado pela IA', async () => {
   let attempts = 0
-  researchApi((url) => {
+  researchApi((url, init) => {
     if (url === '/api/ai/conversations/conversation-1') return reply(200, { id: 'conversation-1', title: 'Preciso de um notebook', created_at: '2026-10-26T00:00:00Z', updated_at: '2026-10-26T00:00:01Z', expires_at: '2027-01-24T00:00:00Z', messages: [{ id: 'u1', role: 'user', content: 'Preciso de um notebook', created_at: '2026-10-26T00:00:00Z' }, { id: 'a1', role: 'assistant', content: '<img src=x onerror=alert(1)>', created_at: '2026-10-26T00:00:01Z' }] })
     if (url !== '/api/ai/chat/stream') return undefined
     attempts += 1
     if (attempts === 1) return reply(503, apiError('ai_unavailable', 'IA indisponível.'))
-    return sseReply(['done', { conversation_id: 'conversation-1', request_id: 'request-1', expires_at: '2027-01-24T00:00:00Z', user_message: { id: 'u1', role: 'user', content: 'Preciso de um notebook', created_at: '2026-10-26T00:00:00Z' }, assistant_message: { id: 'a1', role: 'assistant', content: '<img src=x onerror=alert(1)>', created_at: '2026-10-26T00:00:01Z' } }])
+    return sseReply(['done', { conversation_id: 'conversation-1', request_id: JSON.parse(String(init?.body)).request_id, expires_at: '2027-01-24T00:00:00Z', user_message: { id: 'u1', role: 'user', content: 'Preciso de um notebook', created_at: '2026-10-26T00:00:00Z' }, assistant_message: { id: 'a1', role: 'assistant', content: '<img src=x onerror=alert(1)>', created_at: '2026-10-26T00:00:01Z' } }])
   })
   visit('/app/assistant')
   await screen.findByLabelText('Sua mensagem')

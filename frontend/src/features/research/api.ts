@@ -1,4 +1,4 @@
-import { ApiFailure, brokenStream, json, networkFailure, request, requestStream, requestVoid, streamFailure } from '../../api'
+import { ApiFailure, brokenStream, failureFrom, json, networkFailure, request, requestStream, requestVoid, send, streamFailure } from '../../api'
 import { safeHttpsUrl } from '../../lib/url'
 import { readEvents } from './sse'
 
@@ -64,6 +64,11 @@ function chatResult(value: unknown): value is ChatResult {
   return record(value) && text(value.conversation_id) && text(value.request_id) && message(value.user_message) &&
     value.user_message.role === 'user' && message(value.assistant_message) && value.assistant_message.role === 'assistant' && instant(value.expires_at)
 }
+function confirmedChat(value: unknown, requestId: string, conversationId: string | null): ChatResult {
+  if (!chatResult(value) || value.request_id !== requestId || !value.conversation_id ||
+    (conversationId !== null && value.conversation_id !== conversationId)) throw brokenStream()
+  return value
+}
 function page(value: unknown): value is ResearchPage {
   return record(value) && Array.isArray(value.items) && value.items.every((item: unknown) => summary(item) && record(item) &&
     (item.kind === 'conversation' || item.kind === 'comparison')) && (value.next_offset === null || integer(value.next_offset))
@@ -74,7 +79,13 @@ function capabilities(value: unknown): value is Capabilities {
     value.retention_days === 90 && value.max_message_chars === 2000 && value.user_daily_limit === 20
 }
 
-export type ChatStreamHandlers = { onDelta: (text: string) => void; onReset: () => void }
+export type ChatStage = 'generating' | 'retrying_without_search' | 'verifying'
+export type ChatStreamHandlers = {
+  onDelta?: (text: string) => void
+  onReset?: () => void
+  onActivity?: () => void
+  onProgress?: (stage: ChatStage) => void
+}
 
 function parse(data: string): unknown {
   try { return JSON.parse(data) } catch { throw brokenStream() }
@@ -91,16 +102,22 @@ function parse(data: string): unknown {
 async function chatStream(conversation_id: string | null, request_id: string, input: string, handlers: ChatStreamHandlers, signal?: AbortSignal): Promise<ChatResult> {
   const body = await requestStream('/ai/chat/stream', { ...json('POST', { conversation_id, request_id, message: input }), signal })
   try {
-    for await (const { event, data } of readEvents(body, signal)) {
-      if (event === 'delta') {
+    if (!signal?.aborted) handlers.onActivity?.()
+    for await (const { event, data } of readEvents(body, signal, handlers.onActivity)) {
+      if (event === 'progress') {
+        const value = parse(data)
+        if (!record(value) || !text(value.stage)) throw brokenStream()
+        const { stage } = value
+        if (stage === 'generating' || stage === 'retrying_without_search' || stage === 'verifying') handlers.onProgress?.(stage)
+      } else if (event === 'delta') {
         const value = parse(data)
         if (!record(value) || !text(value.text)) throw brokenStream()
-        handlers.onDelta(value.text)
-      } else if (event === 'reset') handlers.onReset()
-      else if (event === 'done') {
-        const value = parse(data)
-        if (!chatResult(value)) throw brokenStream()
-        return value
+        handlers.onDelta?.(value.text)
+      } else if (event === 'reset') {
+        if (!record(parse(data))) throw brokenStream()
+        handlers.onReset?.()
+      } else if (event === 'done') {
+        return confirmedChat(parse(data), request_id, conversation_id)
       } else if (event === 'error') throw streamFailure(parse(data))
     }
   } catch (failure) {
@@ -110,10 +127,33 @@ async function chatStream(conversation_id: string | null, request_id: string, in
   throw networkFailure()
 }
 
+async function chatRequest(conversationId: string | null, requestId: string, signal: AbortSignal) {
+  const response = await send(`/ai/chat/requests/${encodeURIComponent(requestId)}`, { signal, cache: 'no-store' })
+  let value: unknown
+  try { value = await response.json() } catch (error) {
+    if (error instanceof SyntaxError) throw brokenStream()
+    throw networkFailure()
+  }
+  const header = response.headers?.get('Retry-After')
+  const minimum = header && /^\d+$/.test(header) ? Number(header) : 0
+  if (!response.ok) {
+    const failure = failureFrom(response.status, value)
+    if (failure.status !== 503 || failure.code !== 'recovery_unavailable') throw failure
+    return { retryAfter: Math.max(minimum, failure.retryAfterSeconds ?? 0) }
+  }
+  if (response.status === 202 && record(value) && value.state === 'processing' &&
+    value.request_id === requestId && integer(value.retry_after_seconds)) {
+    return { retryAfter: Math.max(minimum, value.retry_after_seconds) }
+  }
+  if (response.status !== 200) throw brokenStream()
+  return confirmedChat(value, requestId, conversationId)
+}
+
 export const researchApi = {
   capabilities: () => request('/ai/capabilities', capabilities),
   chat: (conversation_id: string | null, request_id: string, input: string) => request('/ai/chat', chatResult, json('POST', { conversation_id, request_id, message: input })),
   chatStream,
+  chatRequest,
   conversation: (id: string) => request(`/ai/conversations/${encodeURIComponent(id)}`, conversation),
   deleteConversation: (id: string) => requestVoid(`/ai/conversations/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   comparison: (id: string) => request(`/comparisons/${encodeURIComponent(id)}`, comparison),
