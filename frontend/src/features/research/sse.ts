@@ -7,7 +7,7 @@ export type SseEvent = { event: string; data: string }
  * são ignorados. Um bloco sem a linha em branco final é descartado, como no padrão SSE. Com o
  * `signal` abortado, a leitura é cancelada e nenhum evento novo é entregue.
  */
-export async function* readEvents(body: ReadableStream<Uint8Array>, signal?: AbortSignal): AsyncGenerator<SseEvent> {
+export async function* readEvents(body: ReadableStream<Uint8Array>, signal?: AbortSignal, onActivity?: () => void): AsyncGenerator<SseEvent> {
   const reader = body.getReader()
   const cancel = () => { void reader.cancel().catch(() => undefined) }
   signal?.addEventListener('abort', cancel, { once: true })
@@ -20,6 +20,7 @@ export async function* readEvents(body: ReadableStream<Uint8Array>, signal?: Abo
       if (signal?.aborted) return
       const { value, done } = await reader.read()
       if (signal?.aborted) return
+      if (value?.byteLength) onActivity?.() // Inclui o ping, que não gera evento para a interface.
       buffer += done ? decoder.decode() : decoder.decode(value, { stream: true })
       for (;;) {
         const end = buffer.search(/[\r\n]/)

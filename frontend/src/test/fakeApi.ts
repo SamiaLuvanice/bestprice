@@ -142,12 +142,13 @@ export function sseReply(...events: [event: string, data: unknown][]) {
 }
 
 /** 0068: stream aberto controlado pelo teste, para observar a tela entre um evento e outro. */
-export function sseStream() {
+export function sseStream(init?: RequestInit) {
   const encoder = new TextEncoder()
   let controller!: ReadableStreamDefaultController<Uint8Array>
   let closed = false
   const body = new ReadableStream<Uint8Array>({ start(value) { controller = value }, cancel() { closed = true } })
   return {
+    requestId: JSON.parse(String(init?.body)).request_id as string,
     response: new Response(body, { status: 200, headers: sseHeaders }),
     send(event: string, data: unknown) { if (!closed) controller.enqueue(encoder.encode(sseBlock(event, data))) },
     close() { if (!closed) { closed = true; controller.close() } },

@@ -136,7 +136,7 @@ function dashboard(value: unknown): value is Dashboard {
 const genericFailureMessage = 'Não foi possível concluir a operação. Tente novamente.'
 const invalidResponseMessage = 'A API respondeu com dados inválidos.'
 
-function failureFrom(status: number, body: unknown): ApiFailure {
+export function failureFrom(status: number, body: unknown): ApiFailure {
   const error = record(body) && record(body.error) ? body.error : null
   const retryAfter = error?.retry_after_seconds
   // Lista malformada não é parcialmente aproveitada: sem campos confiáveis, a interface usa o alerta geral.
@@ -169,7 +169,7 @@ export function invalidResponse(status: number): ApiFailure {
   return new ApiFailure(status, 'invalid_response', invalidResponseMessage)
 }
 
-async function send(path: string, init?: RequestInit): Promise<Response> {
+export async function send(path: string, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(`/api${path}`, { credentials: 'same-origin', ...init })
   } catch {
@@ -218,7 +218,8 @@ export async function requestStream(path: string, init: RequestInit): Promise<Re
   const response = await send(path, init)
   if (!response.ok) throw failureFrom(response.status, await readJson(response))
   const type = response.headers.get('content-type') ?? ''
-  if (response.status !== 200 || !/^text\/event-stream\s*(;|$)/i.test(type) || !response.body) throw invalidResponse(response.status)
+  // Um 2xx ilegível pode corresponder a uma tentativa já salva. Preservar a chave no reenvio.
+  if (response.status !== 200 || !/^text\/event-stream\s*(;|$)/i.test(type) || !response.body) throw brokenStream()
   return response.body
 }
 

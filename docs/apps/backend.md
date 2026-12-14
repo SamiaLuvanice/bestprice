@@ -105,7 +105,8 @@ Recurso alheio, excluído ou expirado retorna 404 `research_not_found`.
 |---|---|
 | `GET /api/ai/capabilities` | Disponibilidade, provider/modelo, limites públicos e `web_search` (spec 0047); sem chave |
 | `POST /api/ai/chat` | `{conversation_id,request_id,message}`; devolve o par user/assistant, cada mensagem com `grounding`, e cria conversa somente no primeiro sucesso |
-| `POST /api/ai/chat/stream` | Mesmo corpo e mesmas regras de `/api/ai/chat`, com a resposta em Server-Sent Events (spec 0068, seção abaixo) |
+| `POST /api/ai/chat/stream` | Mesmo corpo e regras do chat JSON, com progresso e conclusão por SSE (0068, 0078 e 0079) |
+| `GET /api/ai/chat/requests/{request_id}` | Consulta privada da tentativa de chat, sem reservar cota nem gerar outra resposta (0079) |
 | `GET/DELETE /api/ai/conversations/{id}` | Recuperar conversa própria ou excluir com mensagens e conteúdo dos snapshots |
 | `POST /api/comparisons` | Salvar título, uso e 2–3 produtos manuais; 201, sem depender da IA |
 | `GET/PUT/DELETE /api/comparisons/{id}` | Ler, editar com `version` ou excluir; edição incrementa versão e limpa análise |
@@ -227,15 +228,21 @@ numa linha:
 
 | Evento | `data` |
 |---|---|
-| `delta` | `{"text": "trecho novo"}` |
-| `reset` | `{}`: descarta o texto parcial (recomeço sem busca) |
+| `progress` | `{"stage":"generating"}`, `{"stage":"retrying_without_search"}` ou `{"stage":"verifying"}` |
+| `reset` | `{}` indica que o servidor descartou a geração com busca |
+| `delta` | `{"text":"resposta aprovada e salva"}` em um único evento |
 | `done` | `ChatOutput`, idêntico ao JSON de `/api/ai/chat` |
 | `error` | `{"error": {status, code, message, retry_after_seconds}}` |
 
-A ordem é `delta* (reset delta*)? (done | error)`, e a conexão fecha depois do evento
-final. Um comentário `: ping` sai a cada 15 s sem eventos. A repetição de uma tentativa
-concluída (mesmo `request_id`, em qualquer das duas rotas) responde `200` com um único
-`done`, sem gerar nem consumir cota; as demais repetições seguem a tabela acima.
+A [spec 0079](../../specs/0079-sse-resiliente-com-progresso/spec.md) acrescenta
+`progress` sem expor conteúdo da geração. Uma tentativa nova emite `generating` ao
+começar a gerar e `verifying` antes de verificar o texto completo e as fontes. Se a
+pesquisa falhar, `reset` pode ser seguido por `retrying_without_search` quando começar
+a segunda chamada, ou por `error` se faltar tempo. O sucesso emite `delta` e `done`
+após a gravação. O stream termina em `done` ou `error`. Após 15 s sem eventos, sai o
+comentário `: ping`. Repetir um envio concluído com o mesmo corpo e `request_id` dentro
+da janela de 24 h devolve apenas `done` no SSE ou o resultado em JSON na outra rota.
+A repetição não gera resposta nem consome cota.
 
 O Gemini é chamado em `:streamGenerateContent?alt=sse` (`stream_chat` em `provider.py`;
 `generate_chat` agrega o mesmo iterador, então a rota JSON usa o mesmo parsing).
@@ -266,9 +273,33 @@ processo; acima disso, 503 `ai_unavailable` antes de reservar cota (repetições
 ocupam vaga). Threads produtoras não são interrompidas no desligamento: a tentativa
 fica `processing` e vence em 90 s.
 
-Validação local com Gemini simulado na fronteira HTTP, PostgreSQL e Nginx reais; o
-Gemini real com busca em stream e o caminho Cloudflare/Render seguem pendentes (AC13b).
-Ver [verificação 0068](../../specs/0068-assistente-respostas-em-stream/verification.md).
+A [verificação 0068](../../specs/0068-assistente-respostas-em-stream/verification.md)
+usou Gemini simulado na fronteira HTTP, PostgreSQL e Nginx reais. A
+[verificação 0079](../../specs/0079-sse-resiliente-com-progresso/verification.md)
+exercitou interrupções no Chromium com proxy Vite, API, PostgreSQL e provedor simulado.
+
+#### Recuperação da tentativa de chat — spec 0079
+
+`GET /api/ai/chat/requests/{request_id}` usa o cookie de sessão e o UUID no caminho.
+A rota consulta a tentativa do titular em `research_ai_requests`, inclusive antes de a
+primeira conversa existir. A leitura independe do provedor e não altera a tentativa.
+As respostas JSON incluem `Cache-Control: private, no-store`, inclusive em erros.
+
+| Resposta | Significado |
+|---|---|
+| 200 | `ChatOutput` salvo, com as mensagens e o mesmo `grounding` da conclusão |
+| 202 | `{"request_id":"<uuid>","state":"processing","retry_after_seconds":2}` e `Retry-After: 2` |
+| 401 ou 422 | Sessão inválida ou UUID malformado, respectivamente |
+| 404 `research_not_found` | Ausente, de outra conta, de comparação, de conversa excluída ou expirada, ou tentativa com 24 h ou mais |
+| 503 `recovery_unavailable` | Falha temporária no acesso ao banco durante a consulta ou autenticação, com `Retry-After: 2` |
+| 504 `ai_timeout` | Tentativa ainda pendente após 90 s desde a reserva |
+| Erro salvo | Status, código, mensagem e espera da falha definitiva original, inclusive 503 `research_unavailable` |
+
+O logger `uvicorn.error.ai_chat` registra em INFO o UUID da tentativa, a operação,
+o resultado e o código de erro quando aplicável. `accepted` indica geração iniciada,
+`pending` identifica a consulta em andamento, `recovered` indica que a API devolveu o
+resultado e `failed` identifica falha da consulta. Esses registros dispensam perguntas,
+respostas e fontes. A entrega HTTP não comprova a exibição no navegador.
 
 A UI informa antes do envio que Google processa o texto e pode usá-lo na modalidade
 gratuita, e orienta não incluir dados pessoais/confidenciais. O backend não adiciona

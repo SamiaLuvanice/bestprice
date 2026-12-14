@@ -4,6 +4,7 @@ import json
 import os
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
@@ -22,8 +23,17 @@ from app.products.models import User
 from app.research import models  # noqa: F401
 from app.research.models import AIRequest, AIUsage, Conversation, Message
 from app.research.provider import Delta, Generation, Reset, get_provider
-from app.research.routes import producer_sessions, research_user, stream_user
+from app.research.routes import (
+    chat_logger,
+    producer_sessions,
+    research_user,
+    stream_user,
+)
 from app.research.service import fingerprint, get_clock
+from app.research.streaming import Progress
+
+GENERATING = ("progress", {"stage": "generating"})
+VERIFYING = ("progress", {"stage": "verifying"})
 
 SEARCHED = {
     "status": "searched",
@@ -124,7 +134,8 @@ def test_stream_sends_checked_answer_then_done_equal_to_saved_conversation(strea
     client, _, _ = stream_env
     response, events = post_stream(client, chat_payload(message="Quanto custa?"))
     assert response.status_code == 200
-    assert [name for name, _ in events] == ["delta", "done"]
+    assert events[:2] == [GENERATING, VERIFYING]
+    assert [name for name, _ in events[2:]] == ["delta", "done"]
     assert [data for name, data in events if name == "delta"] == [{"text": "Olá, mundo."}]
     done = events[-1][1]
     assert set(done) == {"conversation_id", "request_id", "user_message", "assistant_message", "expires_at"}
@@ -146,10 +157,10 @@ def test_stream_headers_disable_cache_compression_and_proxy_buffering(stream_env
 def test_reset_is_forwarded_and_done_carries_grounding(stream_env, provider, clock) -> None:
     client, _, _ = stream_env
     unavailable = {"status": "unavailable", "sources": [], "search_suggestions_html": None}
-    provider.events = [Reset(), Delta("Sem busca."), Generation("Sem busca.", unavailable)]
+    provider.events = [Reset(), Progress("retrying_without_search"), Delta("Sem busca."), Generation("Sem busca.", unavailable)]
     _, events = post_stream(client, chat_payload())
-    assert [name for name, _ in events] == ["reset", "delta", "done"]
-    assert events[0][1] == {}
+    assert events[:4] == [GENERATING, ("reset", {}), ("progress", {"stage": "retrying_without_search"}), VERIFYING]
+    assert [name for name, _ in events[4:]] == ["delta", "done"]
     assert events[-1][1]["assistant_message"]["grounding"] == {**unavailable, "searched_at": "2026-12-03T12:00:00Z"}
 
 
@@ -159,7 +170,7 @@ def test_provider_error_during_stream_ends_with_error_and_saves_nothing(stream_e
     payload = chat_payload()
     response, events = post_stream(client, payload)
     assert response.status_code == 200
-    assert events == [("error", {"error": {
+    assert events == [GENERATING, ("error", {"error": {
         "status": 504, "code": "ai_timeout", "message": "A resposta demorou demais. Tente novamente.",
         "retry_after_seconds": None,
     }})]
@@ -179,7 +190,7 @@ def test_rate_limit_from_provider_keeps_retry_after_in_error_event(stream_env, p
     client, _, _ = stream_env
     provider.events = [ApiError(429, "ai_rate_limited", "A cota gratuita está temporariamente indisponível. Tente depois.", retry_after_seconds=60)]
     _, events = post_stream(client, chat_payload())
-    assert events == [("error", {"error": {
+    assert events == [GENERATING, ("error", {"error": {
         "status": 429, "code": "ai_rate_limited",
         "message": "A cota gratuita está temporariamente indisponível. Tente depois.", "retry_after_seconds": 60,
     }})]
@@ -217,6 +228,7 @@ def test_database_failure_while_saving_ends_with_research_unavailable(stream_env
 
     monkeypatch.setattr(service, "complete_chat", broken)
     response, events = post_stream(client, chat_payload())
+    assert events[:-1] == [GENERATING, VERIFYING]
     assert events[-1] == ("error", {"error": {
         "status": 503, "code": "research_unavailable",
         "message": "Não foi possível acessar suas pesquisas. Tente novamente.", "retry_after_seconds": None,
@@ -373,7 +385,7 @@ def test_client_disconnect_does_not_stop_generation_or_saving(live_server, provi
         with client.stream("POST", "/api/ai/chat/stream", json=chat_payload()) as response:
             assert response.status_code == 200
             first = next(response.iter_text())
-            assert first.startswith(": ping")  # A geração ainda não foi validada.
+            assert parse_events(first) == [GENERATING]
         # Connection closed before the final event; now the provider finishes.
         release.set()
         wait_until(lambda: attempt_state(engine) == "completed")
@@ -392,7 +404,7 @@ def test_other_requests_are_served_while_a_stream_waits_for_the_provider(live_se
         with httpx.Client(base_url=base_url, timeout=10) as streaming, httpx.Client(base_url=base_url, timeout=5) as other:
             with streaming.stream("POST", "/api/ai/chat/stream", json=chat_payload()) as response:
                 chunks = response.iter_text()
-                assert next(chunks).startswith(": ping")
+                assert parse_events(next(chunks)) == [GENERATING]
                 # Several concurrent requests while the producer is parked on the provider.
                 for _ in range(5):
                     assert other.get("/api/ai/capabilities").status_code == 200
@@ -413,6 +425,7 @@ def test_ping_comment_keeps_idle_stream_alive(live_server, provider, monkeypatch
     try:
         with httpx.Client(base_url=base_url, timeout=10) as client, client.stream("POST", "/api/ai/chat/stream", json=chat_payload()) as response:
             chunks = response.iter_text()
+            assert parse_events(next(chunks)) == [GENERATING]
             assert next(chunks).startswith(": ping")
             release.set()
             body = "".join(chunks)
@@ -468,7 +481,8 @@ def test_real_postgres_stream_persists_in_producer_session_and_replays(postgres_
     client, owner_id, engine = postgres_stream
     payload = chat_payload()
     _, events = post_stream(client, payload)
-    assert [name for name, _ in events] == ["delta", "done"]
+    assert events[:2] == [GENERATING, VERIFYING]
+    assert [name for name, _ in events[2:]] == ["delta", "done"]
     done = events[-1][1]
     with Session(engine) as session:
         attempt = session.scalar(select(AIRequest).where(AIRequest.user_id == owner_id))
@@ -503,7 +517,7 @@ def test_stream_without_final_event_ends_with_timeout_after_the_ceiling(live_ser
             body = client.post("/api/ai/chat/stream", json=chat_payload()).text
             elapsed = time.monotonic() - started
         events = parse_events(body)
-        assert [name for name, _ in events] == ["error"]
+        assert [name for name, _ in events] == ["progress", "error"]
         assert events[-1][1]["error"]["status"] == 504
         assert events[-1][1]["error"]["code"] == "ai_timeout"
         assert elapsed < 5
@@ -699,6 +713,148 @@ def processing_attempt(engine, owner_id, clock):
         return session.scalar(select(AIRequest.id).where(AIRequest.request_id == UUID(payload["request_id"]))), payload
 
 
+def recover(client, payload):
+    return client.get(f"/api/ai/chat/requests/{payload['request_id']}")
+
+
+def test_concurrent_recovery_on_postgres_preserves_messages_and_quota(postgres_stream, provider):
+    client, owner_id, engine = postgres_stream
+    first = post_stream(client, chat_payload())[1][-1][1]
+    payload = chat_payload(first["conversation_id"])
+    saved = post_stream(client, payload)[1][-1][1]
+    before = usage(engine)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lambda _: recover(client, payload), range(4)))
+    assert all(response.status_code == 200 and response.json() == saved for response in results)
+    assert usage(engine) == before and provider.calls == 2
+    with Session(engine) as session:
+        assert len(session.scalars(select(AIRequest).where(AIRequest.user_id == owner_id)).all()) == 2
+        rows = session.scalars(select(Message).where(Message.conversation_id == UUID(saved["conversation_id"])))
+        assert len(rows.all()) == 4
+
+
+@pytest.mark.parametrize("case", ["other_owner", "comparison", "deleted", "expired", "24h"])
+def test_inaccessible_chat_requests_are_indistinguishable(stream_env, clock, case):
+    client, _, engine = stream_env
+    unknown = recover(client, chat_payload())
+    assert unknown.status_code == 404
+    assert unknown.json()["error"]["code"] == "research_not_found"
+    payload = chat_payload()
+    saved = post_stream(client, payload)[1][-1][1]
+    if case == "other_owner":
+        app.dependency_overrides[research_user] = lambda: User(id=uuid4())
+    elif case == "comparison":
+        with Session(engine) as session:
+            session.scalar(select(AIRequest)).kind = "comparison"
+            session.commit()
+    elif case == "deleted":
+        assert client.delete(f"/api/ai/conversations/{saved['conversation_id']}").status_code == 204
+    elif case == "expired":
+        with Session(engine) as session:
+            session.scalar(select(Conversation)).expires_at = clock[0]
+            session.commit()
+    else:
+        clock[0] += timedelta(hours=24)
+    response = recover(client, payload)
+    assert response.status_code == 404
+    assert response.json() == unknown.json()
+    assert response.headers["cache-control"] == "private, no-store"
+
+
+def test_recovery_requires_session_and_valid_request_id(stream_env):
+    client, _, _ = stream_env
+    invalid = recover(client, {"request_id": "invalid"})
+    assert (invalid.status_code, invalid.json()["error"]["code"]) == (422, "validation_error")
+    app.dependency_overrides.pop(research_user)
+    unauthorized = recover(client, chat_payload())
+    assert (unauthorized.status_code, unauthorized.json()["error"]["code"]) == (401, "unauthenticated")
+    assert invalid.headers["cache-control"] == unauthorized.headers["cache-control"] == "private, no-store"
+
+
+@pytest.mark.parametrize("auth", [False, True])
+def test_only_temporary_recovery_failures_are_retryable(stream_env, auth):
+    from sqlalchemy.exc import OperationalError
+
+    from app.auth.routes import SESSION_COOKIE
+
+    client, _, _ = stream_env
+
+    class BrokenDatabase:
+        def scalar(self, *_args):
+            raise OperationalError("private SQL", {}, Exception("private"))
+
+    app.dependency_overrides[get_session] = BrokenDatabase
+    if auth:
+        app.dependency_overrides.pop(research_user)
+        client.cookies.set(SESSION_COOKIE, "private")
+    response = recover(client, chat_payload())
+    assert (response.status_code, response.json()["error"]["code"]) == (503, "recovery_unavailable")
+    assert response.headers["retry-after"] == "2"
+    assert response.json()["error"]["retry_after_seconds"] == 2
+    assert "private" not in response.text
+
+
+@pytest.mark.parametrize("status,code,wait", [(503, "research_unavailable", None), (429, "ai_rate_limited", 60)])
+def test_recovery_replays_terminal_errors_without_retry(stream_env, provider, status, code, wait):
+    client, _, _ = stream_env
+    provider.events = [ApiError(status, code, "Falha registrada.", retry_after_seconds=wait)]
+    payload = chat_payload()
+    post_stream(client, payload)
+    response = recover(client, payload)
+    assert (response.status_code, response.json()["error"]["code"]) == (status, code)
+    assert response.json()["error"]["message"] == "Falha registrada."
+    assert response.headers.get("retry-after") == (str(wait) if wait else None)
+    assert provider.calls == 1
+
+
+def test_recovery_records_only_safe_outcomes(stream_env, provider, clock, caplog, monkeypatch):
+    monkeypatch.setattr(chat_logger, "handlers", [caplog.handler])
+    monkeypatch.setattr(chat_logger, "propagate", False)
+    client, owner_id, engine = stream_env
+    payload = chat_payload(message="Um notebook para pesquisa confidencial")
+    provider.events = [Generation("resposta confidencial", SEARCHED)]
+    _, pending = processing_attempt(engine, owner_id, clock)
+    missing = chat_payload()
+    with caplog.at_level("INFO", logger=chat_logger.name):
+        _, events = post_stream(client, payload)
+        before = usage(engine)
+        saved = recover(client, payload)
+        assert saved.status_code == 200
+        assert saved.json() == events[-1][1]
+        assert saved.headers["cache-control"] == "private, no-store"
+        assert recover(client, pending).status_code == 202
+        assert recover(client, missing).status_code == 404
+    assert usage(engine) == before and provider.calls == 1
+    records = [record for record in caplog.records if record.name == chat_logger.name]
+    assert [(record.operation, record.outcome, record.request_id) for record in records] == [
+        ("stream", "accepted", payload["request_id"]),
+        ("recovery", "recovered", payload["request_id"]),
+        ("recovery", "pending", pending["request_id"]),
+        ("recovery", "failed", missing["request_id"]),
+    ]
+    assert records[-1].code == "research_not_found"
+    for marker in ("confidencial", "loja.example", "stream@example.com", "Loja X", "private"):
+        assert marker not in str([vars(record) for record in records])
+
+
+def test_recovery_is_read_only_and_keeps_initial_attempt_deadlines(stream_env, provider, clock):
+    client, owner_id, engine = stream_env
+    attempt_id, payload = processing_attempt(engine, owner_id, clock)
+    clock[0] += timedelta(seconds=89)
+    waiting = recover(client, payload)
+    assert waiting.status_code == 202
+    assert waiting.json() == {"request_id": payload["request_id"], "state": "processing", "retry_after_seconds": 2}
+    assert waiting.headers["retry-after"] == "2"
+    assert waiting.headers["cache-control"] == "private, no-store"
+    clock[0] += timedelta(seconds=1)
+    timeout = recover(client, payload)
+    assert (timeout.status_code, timeout.json()["error"]["code"]) == (504, "ai_timeout")
+    assert timeout.headers["cache-control"] == "private, no-store"
+    with Session(engine) as session:
+        assert session.get(AIRequest, attempt_id).state == "processing"
+    assert provider.calls == 0 and usage(engine) == []
+
+
 def test_storage_error_on_close_does_not_replace_the_recorded_error(stream_env, provider, clock) -> None:
     from app.research.schemas import ChatInput
     from app.research.service import run_chat_stream
@@ -708,7 +864,8 @@ def test_storage_error_on_close_does_not_replace_the_recorded_error(stream_env, 
     provider.events = [ApiError(504, "ai_timeout", "A resposta demorou demais. Tente novamente.")]
     published = []
     run_chat_stream(lambda: ClosingFails(engine), attempt_id, ChatInput.model_validate(payload), [], provider, lambda: clock[0], published.append)
-    [final] = published
+    assert published[:-1] == [Progress("generating")]
+    final = published[-1]
     assert final.code == "ai_timeout"
     with Session(engine) as session:
         assert session.get(AIRequest, attempt_id).error["code"] == "ai_timeout"
@@ -737,7 +894,8 @@ def test_producer_failure_outside_generation_marks_attempt_failed(stream_env, pr
             run()
     else:
         run()
-    [final] = published
+    assert published[:-1] == ([Progress("generating")] if failure == "interrupt" else [])
+    final = published[-1]
     assert (final.status_code, final.code) == (503, "ai_unavailable")
     with Session(engine) as session:
         attempt = session.get(AIRequest, attempt_id)
@@ -857,7 +1015,7 @@ def test_open_stream_holds_no_database_connection_and_still_renews_the_cookie(li
         ):
             assert response.status_code == 200
             chunks = response.iter_text()
-            assert next(chunks).startswith(": ping")
+            assert parse_events(next(chunks)) == [GENERATING]
             # Waiting for the model: neither the auth session nor the reservation keeps a connection.
             assert engine.pool.checkedout() == 0
             release.set()
@@ -877,9 +1035,9 @@ def test_stream_security_refusal_discards_all_chunks_and_is_replayed(stream_env,
     ]
     payload = chat_payload()
     _, events = post_stream(client, payload)
-    assert [name for name, _ in events] == ["error"]
+    assert events[:-1] == [GENERATING]
     assert "texto parcial privado" not in str(events)
-    assert events[0][1]["error"]["code"] == "ai_guardrail_blocked"
+    assert events[-1][1]["error"]["code"] == "ai_guardrail_blocked"
     assert any(getattr(record, "request_id", None) == payload["request_id"] for record in caplog.records)
     assert client.post("/api/ai/chat", json=payload).status_code == 422
     assert provider.calls == 1

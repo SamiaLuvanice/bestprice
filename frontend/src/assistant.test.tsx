@@ -153,12 +153,12 @@ it('nova conversa limpa o rascunho sem enviar', async () => {
 
 it('atualiza a ordem após envio em conversa existente sem duplicar entradas', async () => {
   let sent = false
-  setup((url) => {
+  setup((url, init) => {
     if (url.startsWith('/api/research?')) return reply(200, { items: (sent ? ['c1', 'c2'] : ['c2', 'c1']).map((id) => conversation(id)), next_offset: null })
     if (url === '/api/ai/conversations/c1') return reply(200, { ...conversation('c1'), messages: [] })
     if (url === '/api/ai/chat/stream') {
       sent = true
-      return sseReply(['done', { conversation_id: 'c1', request_id: 'r1', expires_at: conversation('c1').expires_at, user_message: { id: 'u1', role: 'user', content: 'Quero estudar', created_at: conversation('c1').created_at }, assistant_message: { id: 'a1', role: 'assistant', content: 'Qual seu orçamento?', created_at: conversation('c1').created_at } }])
+      return sseReply(['done', { conversation_id: 'c1', request_id: JSON.parse(String(init?.body)).request_id, expires_at: conversation('c1').expires_at, user_message: { id: 'u1', role: 'user', content: 'Quero estudar', created_at: conversation('c1').created_at }, assistant_message: { id: 'a1', role: 'assistant', content: 'Qual seu orçamento?', created_at: conversation('c1').created_at } }])
     }
     return undefined
   }, '/app/assistant/c1')
@@ -186,12 +186,12 @@ it('valida mensagem vazia e conserva o texto quando o envio falha', async () => 
 
 it('inclui a primeira conversa na lista após envio e mudança de URL', async () => {
   let sent = false
-  setup((url) => {
+  setup((url, init) => {
     if (url.startsWith('/api/research?')) return reply(200, { items: sent ? [conversation('c1', 'Minha primeira conversa')] : [], next_offset: null })
     if (url === '/api/ai/conversations/c1') return reply(200, { ...conversation('c1', 'Minha primeira conversa'), messages: [{ id: 'a1', role: 'assistant', content: 'Qual será o uso?', created_at: conversation('c1').created_at }] })
     if (url === '/api/ai/chat/stream') {
       sent = true
-      return sseReply(['done', { conversation_id: 'c1', request_id: 'r1', expires_at: conversation('c1').expires_at, user_message: { id: 'u1', role: 'user', content: 'Notebook', created_at: conversation('c1').created_at }, assistant_message: { id: 'a1', role: 'assistant', content: 'Qual será o uso?', created_at: conversation('c1').created_at } }])
+      return sseReply(['done', { conversation_id: 'c1', request_id: JSON.parse(String(init?.body)).request_id, expires_at: conversation('c1').expires_at, user_message: { id: 'u1', role: 'user', content: 'Notebook', created_at: conversation('c1').created_at }, assistant_message: { id: 'a1', role: 'assistant', content: 'Qual será o uso?', created_at: conversation('c1').created_at } }])
     }
     return undefined
   })

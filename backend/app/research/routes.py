@@ -8,14 +8,16 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import StreamingResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.routing import APIRoute
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.auth.routes import ClockDep as SessionClockDep
 from app.auth.routes import SessionDep, current_user
 from app.db import create_database_engine, get_session
-from app.errors import ApiError
+from app.errors import ApiError, api_error_handler, validation_error_handler
 from app.products.models import User
 from app.research import repository as repo
 from app.research import service
@@ -29,15 +31,23 @@ from app.research.schemas import (
     ComparisonOutput,
     ComparisonUpdate,
     ConversationOutput,
+    PendingChat,
     ResearchPage,
 )
 from app.research.serialization import comparison_output, conversation_output
 from app.research.settings import MODEL, ai_settings
-from app.research.streaming import PING, Delta, Reset, sse_event
+from app.research.streaming import PING, Delta, Progress, Reset, sse_event
 
 logger = logging.getLogger(__name__)
+# O servidor configura INFO apenas na hierarquia uvicorn. Não alterar o nível das bibliotecas.
+chat_logger = logging.getLogger("uvicorn.error.ai_chat")
 
 router = APIRouter(prefix="/api", tags=["research"])
+
+
+def log_chat(request_id: UUID, operation: str, outcome: str, code: str | None = None) -> None:
+    fields = {"request_id": str(request_id), "operation": operation, "outcome": outcome, "code": code}
+    chat_logger.info("ai_chat request_id=%(request_id)s operation=%(operation)s outcome=%(outcome)s code=%(code)s", fields, extra=fields)
 
 
 def database_guard(function):
@@ -235,6 +245,7 @@ async def start_stream(
         error = ApiError(503, *UNSTARTED_ERROR)
         await run_in_threadpool(fail_unstarted, sessions, attempt_id, error)
         raise error from exc
+    log_chat(payload.request_id, "stream", "accepted")
     return event_response(drain(queue))
 
 
@@ -259,6 +270,8 @@ async def drain(queue: asyncio.Queue) -> AsyncIterator[bytes]:
 
 
 def encode(event) -> bytes:
+    if isinstance(event, Progress):
+        return sse_event("progress", {"stage": event.stage})
     if isinstance(event, Delta):
         return sse_event("delta", {"text": event.text})
     if isinstance(event, Reset):
@@ -269,6 +282,53 @@ def encode(event) -> bytes:
             "retry_after_seconds": event.retry_after_seconds,
         }})
     return sse_event("done", event)
+
+
+class RecoveryRoute(APIRoute):
+    """A consulta é privada inclusive em erros de autenticação e validação."""
+
+    def get_route_handler(self):
+        handle = super().get_route_handler()
+
+        async def private_response(request: Request) -> Response:
+            try:
+                response = await handle(request)
+            except RequestValidationError as error:
+                response = validation_error_handler(request, error)
+            except (ApiError, SQLAlchemyError) as error:
+                # A autorização traduz erros SQL. Falhas salvas pelo produtor não têm essa causa.
+                if isinstance(error, SQLAlchemyError) or isinstance(error.__cause__, SQLAlchemyError):
+                    error = ApiError(503, "recovery_unavailable", "Não foi possível consultar a resposta agora.", retry_after_seconds=2)
+                # A sessão pode falhar antes da validação do caminho. Nunca registrar entrada livre.
+                try:
+                    request_id = UUID(request.path_params["request_id"])
+                except ValueError:
+                    pass
+                else:
+                    log_chat(request_id, "recovery", "failed", error.code)
+                response = api_error_handler(request, error)
+            response.headers["Cache-Control"] = "private, no-store"
+            return response
+
+        return private_response
+
+
+recovery_router = APIRouter(route_class=RecoveryRoute)
+
+
+@recovery_router.get("/ai/chat/requests/{request_id}", response_model=ChatOutput, responses={202: {"model": PendingChat}})
+def recover_chat(request_id: UUID, user: ResearchUser, session: SessionDep, clock: ClockDep):
+    result = service.recover_chat(session, user.id, request_id, clock())
+    if isinstance(result, PendingChat):
+        log_chat(request_id, "recovery", "pending")
+        return JSONResponse(
+            status_code=202, headers={"Retry-After": str(result.retry_after_seconds)}, content=result.model_dump(mode="json"),
+        )
+    log_chat(request_id, "recovery", "recovered")
+    return result
+
+
+router.include_router(recovery_router)
 
 
 @router.get("/ai/conversations/{resource_id}", response_model=ConversationOutput)
