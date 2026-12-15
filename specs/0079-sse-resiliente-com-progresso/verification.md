@@ -124,3 +124,48 @@ local isolado, separado do banco do fluxo no navegador.
 - `node .agents/scripts/docs-impact.mjs` identificou os guias de backend, frontend e arquitetura.
   Os três foram atualizados. A conferência de 88 links locais e das cercas Markdown passou.
   AGENTS.md e CLAUDE.md não exigiram mudanças.
+
+## 15/12/2026 — AC10 não aprovado no Narrador do Windows
+
+Em Chrome com o frontend de f657d2a e Narrador em português, usei o botão Enviar mensagem e escutei a saída de áudio do sistema. A API local simulou sessão e respostas. Para reproduzir, envie um texto em conversa nova, encerre o stream após 5 s de geração sem done e devolva a resposta na consulta após 11 s do envio. Repita na mesma conversa. Depois envie outra mensagem e devolva o evento de erro ai_timeout após 5 s.
+
+| Cenário | Fala observada |
+| --- | --- |
+| Nova, com queda | Uma recuperação e o título da conversa. Não ouvi o preparo nem a resposta final, embora a região de anúncio contivesse a resposta. |
+| Existente, com queda | Uma recuperação e uma resposta completa. Não ouvi o preparo. |
+| Existente, erro | Uma leitura de “A IA demorou para responder.” Não ouvi o preparo. |
+
+Não ouvi etapas de geração, consultas nem mensagens antigas. O ensaio não cobriu sucesso sem queda nem erro em conversa nova. Investigar se a perda de foco durante o envio e o foco no título após a navegação interrompem a fala. Repetir a matriz completa após a correção. O PR #442 já foi integrado em develop com CI aprovado.
+
+## 15/12/2026 — Correção do AC10 após a integração do PR #442
+
+O teste de foco falhou porque o navegador desabilitava o botão nativamente durante o envio. O teste de abertura de conversa também falhou porque o título recebia o foco durante a primeira resposta, inclusive em StrictMode. A revisão detectou uma regressão ao navegar na mesma rota. O foco no título agora depende da mudança do caminho e ignora a abertura automática. A troca de conversa continua limpando o anúncio.
+
+A escuta no Chrome com Narrador do Windows em português demonstrou que preservar o botão e retirar o foco automático do título ainda deixava o preparo inaudível. Com 400 ms de espera, a leitura do botão ainda se sobrepunha ao preparo. Os testes de desfecho rápido mostraram também que cancelar o aviso perdia o preparo. A versão seguinte separou as transições de foco dos anúncios em 1,2 s e combinou o texto pendente com o desfecho rápido. O envio, o progresso visual, a recuperação e a apresentação do resultado continuam imediatos.
+
+Ao clicar diretamente após digitar, o botão ainda tomava o foco. O teste de regressão confirmou a perda de foco do campo. O clique primário agora preserva o campo focado e o deixa somente para leitura durante o envio. O teste confirma também a retomada da edição após erro. A revisão independente das correções terminou sem bloqueios.
+
+### AC10 aprovado no Chrome com Narrador do Windows em português
+
+Escuta da saída de áudio do sistema em janela de visitante, com o frontend real servido por Vite e API e conta fictícias. Usei Tab e Enter no botão ou clique direto a partir do campo. Para o sucesso normal, a simulação emitiu progresso e done após 5 s. Para a recuperação, encerrou o corpo após 5 s e respondeu à consulta com 202 até o resultado ficar disponível aos 11 s. Para os casos rápidos, devolveu done ou erro ai_timeout em 100 ms.
+
+| Conversa | Caso | Fala do Assistente na versão corrigida |
+| --- | --- | --- |
+| Nova | Normal por teclado e rápida por clique | Preparo e resposta uma vez em cada envio |
+| Nova | Queda por clique | Preparo, recuperação e resposta uma vez cada |
+| Nova | Erro rápido por clique | Preparo e mensagem de erro uma vez cada |
+| Existente | Normal por clique | Preparo e resposta uma vez cada |
+| Existente | Queda por teclado | Preparo, recuperação e resposta uma vez cada |
+| Existente | Erro rápido por teclado | Preparo e mensagem de erro uma vez cada |
+
+Não ouvi etapas visuais, consultas ou histórico. Além dos anúncios da aplicação, o Narrador informou mudanças do controle e o título da janela. No erro rápido com o campo focado, ouvi também duas vezes a palavra digitada “erro” após a mensagem “A IA demorou para responder”, que foi lida uma vez. A mesma mensagem com o foco no botão não teve esse complemento. A escuta cobre este navegador e leitor. Não cobre NVDA, VoiceOver, nem envios sucessivos em menos de 1,2 s.
+
+Em frontend, passaram 55 testes com o comando abaixo. O detector de design não apontou achados no diretório research.
+
+~~~powershell
+node node_modules/vitest/vitest.mjs run --configLoader native --pool=threads src/features/research/AssistantPage.a11y.test.tsx src/features/research/AssistantPage.stream.test.tsx src/assistant.test.tsx src/features/research/HistoryPage.test.tsx
+~~~
+
+Na primeira execução completa, o lint incluiu o servidor temporário e a suíte encontrou o teste de regressão ainda em fase de falha. Retirei o servidor do diretório do frontend. Após a correção final, com VITEST_MAX_WORKERS=3, `node .agents/scripts/gates.mjs --scope frontend --skip-install` aprovou lint, 1.017 testes em 70 arquivos e build, inclusive as verificações de catálogo e fontes. O Vite avisou sobre chunks maiores que 500 kB. O servidor de escuta bloqueou fontes locais fora da lista permitida, portanto a escuta não atesta paridade visual.
+
+`node .agents/scripts/docs-impact.mjs` indicou docs/apps/frontend.md, atualizado após a revisão. AGENTS.md e CLAUDE.md foram conferidos e não precisaram de alteração.

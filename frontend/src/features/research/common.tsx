@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Button } from '../../components/ui/button'
 import { useModalFocus } from '../../lib/focus'
 
@@ -12,7 +12,7 @@ export function AIInformation() {
   </aside>
 }
 
-export function ResearchError({ text, onRetry }: { text: string; onRetry?: () => void }) {
+export function ResearchError({ text, onRetry }: { text: ReactNode; onRetry?: () => void }) {
   return <div className="research-error"><p role="alert">{text}</p>{onRetry && <Button variant="outline" onClick={onRetry}>Tentar novamente</Button>}</div>
 }
 

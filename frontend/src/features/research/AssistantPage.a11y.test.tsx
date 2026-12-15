@@ -6,7 +6,7 @@ import { App } from '../../App'
 import { fakeApi, reply, sseStream } from '../../test/fakeApi'
 
 // 0069: anúncios da resposta em stream para leitores de tela.
-afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers() })
 
 const at = '2026-12-03T12:00:00Z'
 const capabilities = { enabled: true, provider: 'google', model: 'gemini-2.5-flash-lite', retention_days: 90, max_message_chars: 2000, user_daily_limit: 20, web_search: false }
@@ -44,6 +44,112 @@ async function sendMessage(text = 'Notebook até R$ 3.500') {
 const announcer = () => document.getElementById('assistant-announcer')
 const liveText = () => Array.from(document.querySelectorAll('[aria-live], [role="status"], [role="log"], [role="alert"]')).map((node) => node.textContent ?? '').join(' | ')
 
+it('mantém o foco no campo ao clicar em enviar e permite editar novamente após erro', async () => {
+  const { streams } = setup('/app/assistant')
+  const user = userEvent.setup()
+  const submit = await screen.findByRole('button', { name: 'Enviar mensagem' })
+  await waitFor(() => expect(submit).toBeEnabled())
+  const input = screen.getByLabelText('Sua mensagem')
+  await user.type(input, 'Notebook')
+  await user.click(submit)
+  expect(input).toHaveFocus()
+  expect(input).toHaveAttribute('readonly')
+  await user.keyboard(' extra')
+  expect(input).toHaveValue('Notebook')
+  await act(async () => {
+    streams[0].send('error', { error: { status: 504, code: 'ai_timeout', message: 'A IA demorou para responder.', retry_after_seconds: null } })
+    streams[0].close()
+  })
+  expect(input).toHaveFocus()
+  await user.keyboard(' extra')
+  expect(input).toHaveValue('Notebook extra')
+})
+
+it('mantém o envio focado sem aceitar outro pedido durante o preparo', async () => {
+  const { streams } = setup('/app/assistant')
+  const user = userEvent.setup()
+  const submit = await screen.findByRole('button', { name: 'Enviar mensagem' })
+  await waitFor(() => expect(submit).toBeEnabled())
+  fireEvent.change(screen.getByLabelText('Sua mensagem'), { target: { value: 'Notebook' } })
+  await user.click(submit)
+  await waitFor(() => expect(announcer()).toHaveTextContent('Preparando uma resposta…'), { timeout: 2500 })
+  expect(submit).toBeEnabled()
+  expect(submit).toHaveFocus()
+  expect(submit).toHaveAttribute('aria-disabled', 'true')
+  await user.keyboard('{Enter}')
+  expect(streams).toHaveLength(1)
+})
+
+it('mantém o foco no link da rota atual e foca o título ao abrir o Histórico', async () => {
+  setup('/app/assistant')
+  const user = userEvent.setup()
+  const navigation = within(await screen.findByRole('navigation', { name: 'Espaço de compras' }))
+  const assistant = navigation.getByRole('link', { name: 'Assistente IA' })
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
+  await user.click(assistant)
+  await act(async () => { await new Promise<void>((resolve) => requestAnimationFrame(() => resolve())) })
+  expect(assistant).toHaveFocus()
+  await user.click(navigation.getByRole('link', { name: 'Histórico' }))
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Suas conversas' })).toHaveFocus())
+})
+
+it('separa os anúncios das mudanças de foco no envio e na abertura da conversa', async () => {
+  const { streams } = setup('/app/assistant')
+  const submit = await screen.findByRole('button', { name: 'Enviar mensagem' })
+  await waitFor(() => expect(submit).toBeEnabled())
+  fireEvent.change(screen.getByLabelText('Sua mensagem'), { target: { value: 'Notebook' } })
+  vi.useFakeTimers()
+  fireEvent.click(submit)
+  expect(announcer()).toHaveTextContent(/^$/)
+  await act(() => vi.advanceTimersByTimeAsync(1500))
+  expect(announcer()).toHaveTextContent('Preparando uma resposta…')
+  await act(async () => {
+    streams[0].send('done', done(streams[0].requestId, 'Resposta nova.', 'c9'))
+    streams[0].close()
+  })
+  expect(window.location.pathname).toBe('/app/assistant/c9')
+  expect(announcer()).toHaveTextContent(/^$/)
+  await act(() => vi.advanceTimersByTimeAsync(1500))
+  expect(announcer()).toHaveTextContent('Resposta nova.')
+})
+
+it.each(['erro', 'navegação'])('resolve o preparo ainda não publicado após %s', async (reason) => {
+  const { streams } = setup('/app/assistant')
+  const submit = await screen.findByRole('button', { name: 'Enviar mensagem' })
+  await waitFor(() => expect(submit).toBeEnabled())
+  fireEvent.change(screen.getByLabelText('Sua mensagem'), { target: { value: 'Notebook' } })
+  vi.useFakeTimers()
+  fireEvent.click(submit)
+  await act(async () => {
+    if (reason === 'erro') {
+      streams[0].send('error', { error: { status: 504, code: 'ai_timeout', message: 'A IA demorou para responder.', retry_after_seconds: null } })
+      streams[0].close()
+    } else {
+      fireEvent.click(screen.getByRole('link', { name: 'Assistente IA' }))
+    }
+  })
+  await act(() => vi.advanceTimersByTimeAsync(1500))
+  if (reason === 'erro') expect(screen.getByRole('alert')).toHaveTextContent('Preparando uma resposta… A IA demorou para responder.')
+  else expect(streams[0].cancelled).toBe(true)
+  expect(announcer()).toHaveTextContent(/^$/)
+})
+
+it('combina o preparo pendente e o desfecho rápido sem atrasar a conversa', async () => {
+  const { streams } = setup('/app/assistant')
+  const submit = await screen.findByRole('button', { name: 'Enviar mensagem' })
+  await waitFor(() => expect(submit).toBeEnabled())
+  fireEvent.change(screen.getByLabelText('Sua mensagem'), { target: { value: 'Notebook' } })
+  vi.useFakeTimers()
+  fireEvent.click(submit)
+  await act(async () => {
+    streams[0].send('done', done(streams[0].requestId, 'Resposta rápida.', 'c9'))
+    streams[0].close()
+  })
+  expect(window.location.pathname).toBe('/app/assistant/c9')
+  await act(() => vi.advanceTimersByTimeAsync(1500))
+  expect(announcer()).toHaveTextContent('Preparando uma resposta… Resposta de BestPrice IA: Resposta rápida.')
+})
+
 it.each([false, true])('anuncia a primeira resposta de uma conversa nova numa região que existe antes do conteúdo (StrictMode: %s)', async (strict) => {
   const { streams } = setup('/app/assistant', {}, strict)
   await waitFor(() => expect(screen.getByRole('button', { name: 'Enviar mensagem' })).toBeEnabled())
@@ -52,15 +158,18 @@ it.each([false, true])('anuncia a primeira resposta de uma conversa nova numa re
   expect(region).toHaveAttribute('aria-live', 'polite')
   expect(region).toHaveTextContent(/^$/)
   await sendMessage()
-  await waitFor(() => expect(region).toHaveTextContent('Preparando uma resposta…'))
+  await waitFor(() => expect(region).toHaveTextContent('Preparando uma resposta…'), { timeout: 2500 })
   await waitFor(() => expect(streams).toHaveLength(1))
   await act(async () => streams[0].send('delta', { text: 'Trecho parcial' }))
   expect(screen.queryByText('Trecho parcial')).not.toBeInTheDocument()
   expect(region).toHaveTextContent('Preparando uma resposta…')
   act(() => { streams[0].send('done', done(streams[0].requestId, 'Resposta completa da conversa nova.', 'c9')); streams[0].close() })
   await waitFor(() => expect(window.location.pathname).toBe('/app/assistant/c9'))
+  const heading = await screen.findByRole('heading', { name: 'Conversa c9' })
+  await act(async () => { await new Promise<void>((resolve) => requestAnimationFrame(() => resolve())) })
+  expect(heading).not.toHaveFocus()
   expect(announcer()).toBe(region)
-  expect(region).toHaveTextContent('Resposta completa da conversa nova.')
+  await waitFor(() => expect(region).toHaveTextContent('Resposta completa da conversa nova.'), { timeout: 2500 })
   expect(liveText().split('Resposta completa da conversa nova.')).toHaveLength(2)
 })
 
@@ -73,7 +182,7 @@ it('não anuncia o histórico ao abrir uma conversa existente', async () => {
 it('limpa o anúncio pendente e ignora o envio anterior ao trocar de conversa', async () => {
   const { streams } = setup('/app/assistant/c1')
   await sendMessage()
-  await waitFor(() => expect(announcer()).toHaveTextContent('Preparando uma resposta…'))
+  await waitFor(() => expect(announcer()).toHaveTextContent('Preparando uma resposta…'), { timeout: 2500 })
   await waitFor(() => expect(streams).toHaveLength(1))
   const user = userEvent.setup()
   await user.click(screen.getByRole('button', { name: 'Conversas recentes' }))
@@ -89,7 +198,7 @@ it('limpa o anúncio pendente e ignora o envio anterior ao trocar de conversa', 
 it('anuncia o erro do stream como alerta e limpa o anúncio pendente', async () => {
   const { streams } = setup('/app/assistant/c1')
   await sendMessage()
-  await waitFor(() => expect(announcer()).toHaveTextContent('Preparando uma resposta…'))
+  await waitFor(() => expect(announcer()).toHaveTextContent('Preparando uma resposta…'), { timeout: 2500 })
   await waitFor(() => expect(streams).toHaveLength(1))
   act(() => { streams[0].send('error', { error: { status: 504, code: 'ai_timeout', message: 'A IA demorou para responder.', retry_after_seconds: null } }); streams[0].close() })
   expect(await screen.findByRole('alert')).toHaveTextContent('A IA demorou para responder.')
@@ -101,7 +210,7 @@ it('não traz anúncio antigo ao voltar ao assistente vindo de outra tela', asyn
   await sendMessage()
   await waitFor(() => expect(streams).toHaveLength(1))
   act(() => { streams[0].send('done', done(streams[0].requestId, 'Resposta já anunciada.', 'c1')); streams[0].close() })
-  await waitFor(() => expect(announcer()).toHaveTextContent('Resposta já anunciada.'))
+  await waitFor(() => expect(announcer()).toHaveTextContent('Resposta já anunciada.'), { timeout: 2500 })
   const user = userEvent.setup()
   await user.click(within(document.getElementById('research-navigation')!).getByRole('link', { name: 'Histórico' }))
   await waitFor(() => expect(window.location.pathname).toBe('/app/history'))

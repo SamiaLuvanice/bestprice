@@ -1,5 +1,5 @@
 import { failureText, useCapabilities, type ResearchProps } from './state'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowUp } from 'lucide-react'
 import { ApiFailure } from '../../api'
@@ -18,7 +18,7 @@ const progressText: Record<SendStage, string> = {
   verifying: 'Verificando resposta…',
 }
 
-export function AssistantPage({ onUnauthenticated, initialDraft, announce }: ResearchProps & { initialDraft: string; announce: (text: string, keepOnNavigation?: boolean) => void }) {
+export function AssistantPage({ onUnauthenticated, initialDraft, announce }: ResearchProps & { initialDraft: string; announce: (text: string, transition?: 'preparing' | 'created') => string }) {
   const location = useLocation()
   const navigate = useNavigate()
   const id = location.pathname.split('/')[3] ?? null
@@ -26,7 +26,7 @@ export function AssistantPage({ onUnauthenticated, initialDraft, announce }: Res
   const [messages, setMessages] = useState<Message[]>([])
   const [title, setTitle] = useState('Assistente de compras')
   const [loading, setLoading] = useState(Boolean(id))
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ReactNode>(null)
   const [progress, setProgress] = useState<string | null>(null)
   const busy = progress !== null
   const [attempt, setAttempt] = useState(0)
@@ -64,7 +64,7 @@ export function AssistantPage({ onUnauthenticated, initialDraft, announce }: Res
       request.current = { id: crypto.randomUUID(), message: text, at: Date.now() }
     }
     lock.current = true; setProgress('Preparando uma resposta…'); setError(null)
-    announce('Preparando uma resposta…')
+    announce('Preparando uma resposta…', 'preparing')
     const controller = new AbortController()
     stream.current = controller
     const live = () => active.current && !controller.signal.aborted
@@ -79,14 +79,14 @@ export function AssistantPage({ onUnauthenticated, initialDraft, announce }: Res
       setInput(''); request.current = null
       setRevision((value) => value + 1)
       // Numa conversa nova, o anúncio precisa sobreviver à navegação para a conversa criada (0069).
-      announce(`Resposta de BestPrice IA: ${result.assistant_message.content}`, !id)
+      announce(`Resposta de BestPrice IA: ${result.assistant_message.content}`, id ? undefined : 'created')
       if (!id) navigate(`/app/assistant/${encodeURIComponent(result.conversation_id)}`, { replace: true })
     } catch (failure) {
       if (!live()) return
-      announce('')
+      const pending = announce('')
       if (failure instanceof ApiFailure && failure.status === 401) onUnauthenticated(failure.message)
       else {
-        setError(failureText(failure))
+        setError(<>{pending && <span className="sr-only">{pending} </span>}{failureText(failure)}</>)
         if (failure instanceof ApiFailure && failure.status !== 0 && failure.code !== 'request_in_progress') request.current = null
       }
     } finally {
@@ -111,9 +111,12 @@ export function AssistantPage({ onUnauthenticated, initialDraft, announce }: Res
     {!capabilities.data && !capabilities.error && <p role="status">Verificando disponibilidade do assistente…</p>}
     {capabilities.data && !capabilities.data.enabled && <p className="research-notice" role="status">O assistente está indisponível no momento. Suas pesquisas salvas continuam acessíveis.</p>}
     <form className="research-prompt assistant-composer" onSubmit={(event) => { event.preventDefault(); void send() }} aria-busy={busy}>
-      <label htmlFor="assistant-message">Sua mensagem</label><textarea id="assistant-message" value={input} maxLength={2000} disabled={busy || loading} rows={2} aria-describedby={`assistant-message-hint${remaining <= 200 ? ' assistant-character-count' : ''}`} placeholder={welcoming ? 'Ex.: notebook para estudar, até R$ 3.500' : 'Continue sua conversa…'} onChange={(event) => { setInput(event.target.value); request.current = null }} />
+      <label htmlFor="assistant-message">Sua mensagem</label><textarea id="assistant-message" value={input} maxLength={2000} disabled={loading} readOnly={busy} rows={2} aria-describedby={`assistant-message-hint${remaining <= 200 ? ' assistant-character-count' : ''}`} placeholder={welcoming ? 'Ex.: notebook para estudar, até R$ 3.500' : 'Continue sua conversa…'} onChange={(event) => { setInput(event.target.value); request.current = null }} />
       <p className="assistant-essential-notice">O Google processa suas mensagens. Na modalidade gratuita, o conteúdo pode ser usado para melhorar seus produtos. Não envie dados pessoais ou confidenciais.{capabilities.data?.web_search && <> {webSearchNotice}</>}</p>
-      <div className="assistant-composer-footer"><div><p id="assistant-message-hint" className="assistant-message-hint">Até 2.000 caracteres</p>{remaining <= 200 && <p id="assistant-character-count" className="assistant-character-count">{remaining} caracteres restantes</p>}</div><Button size="icon" disabled={busy || loading || !capabilities.data?.enabled} type="submit" aria-label={busy ? 'Enviando…' : 'Enviar mensagem'}><ArrowUp aria-hidden="true" /></Button></div>
+      <div className="assistant-composer-footer"><div><p id="assistant-message-hint" className="assistant-message-hint">Até 2.000 caracteres</p>{remaining <= 200 && <p id="assistant-character-count" className="assistant-character-count">{remaining} caracteres restantes</p>}</div><Button size="icon" disabled={loading || !capabilities.data?.enabled} aria-disabled={busy || undefined} className="aria-disabled:pointer-events-none aria-disabled:opacity-50" type="submit" aria-label="Enviar mensagem" onMouseDown={(event) => {
+        // Evita que a troca de foco por clique interrompa o anúncio do preparo.
+        if (event.button === 0 && document.activeElement?.id === 'assistant-message') event.preventDefault()
+      }}><ArrowUp aria-hidden="true" /></Button></div>
     </form>
     </div>
     <RecentConversations onUnauthenticated={onUnauthenticated} revision={revision} />

@@ -89,5 +89,5 @@
    campo esmaecido e o aviso em destaque. */
 .assistant-page .research-error [data-slot=button] { border-color:var(--color-brand); color:var(--color-brand); border-radius:var(--radius-md); font-size:14px; }
 .assistant-page .assistant-stage > p[role=status]:not(.research-notice) { color:var(--color-text); font-weight:600; }
-.assistant-page .assistant-composer:has(textarea:disabled) { background:var(--surface); border-color:var(--border); }
+.assistant-page .assistant-composer:has(textarea:disabled, textarea[readonly]) { background:var(--surface); border-color:var(--border); }
 .assistant-page .research-notice { background:var(--status-warning-soft); color:var(--status-warning); border:1px solid color-mix(in srgb, var(--status-warning) 25%, var(--background)); } /* IA indisponível (137:43) */
