@@ -17,11 +17,11 @@ Registrar Red pelo motivo previsto e Green por comportamento antes de marcar cad
 - [x] **T04 · AC01–03, AC10–11.** Testar e implementar leitura dos eventos com e sem progresso, etapas desconhecidas, dados inválidos, espera visual e anúncios. Verificar o contrato anterior nos dois sentidos.
 - [x] **T05 · AC04–09.** Testar e implementar recuperação cancelável com relógio simulado. Cobrir falta de cabeçalhos, silêncio, pings, interrupção após salvar, 202, espera mínima, indisponibilidade, 404, identificadores divergentes, prazo global, saída, troca de sessão e reenvio manual.
 - [x] **T06a · Fluxo local.** Exercitar navegador, proxy local, API e PostgreSQL com provedor controlado. Pausar etapas e interromper a rede em cada ponto. Comparar o resultado com o histórico, a quantidade de gerações, mensagens e cota com e sem queda.
-- [ ] **T06b · AC10.** Validar anúncio também com leitor de tela real e identificar a ferramenta.
+- [x] **T06b · AC10.** Validar anúncio também com leitor de tela real e identificar a ferramenta.
 
 ## Entrega
 
 - [x] Executar portões e relatório de complexidade. Anotar comandos, contagens, evidências por AC e limitações em verification.md.
 - [x] Solicitar revisão independente do código e QA do fluxo. Corrigir achados e repetir as verificações afetadas.
 - [x] Atualizar docs/PROGRESS.md, rodar docs-impact e sincronizar os documentos indicados.
-- [ ] Confirmar CI do [PR #442](https://github.com/SamiaLuvanice/bestprice/pull/442), finalizar AC10 e conferir a revisão antes de integrar.
+- [x] Confirmar CI do [PR #442](https://github.com/SamiaLuvanice/bestprice/pull/442). O AC10 foi corrigido e revisado após essa integração.

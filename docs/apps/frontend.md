@@ -818,7 +818,8 @@ A `ResearchArea` renderiza, só nas rotas do Assistente, a região
 `<p id="assistant-announcer" role="status" aria-live="polite" className="sr-only">`
 **fora** da `AssistantPage`. A página é recriada a cada navegação (`key={location.key}`);
 com a região no layout, ela já existe antes do conteúdo e sobrevive à ida para a conversa
-recém-criada. A página recebe `announce(text, keepOnNavigation?)`:
+recém-criada. A página usa `announce(text, transition?)` para preservar os anúncios
+durante a criação da conversa e coordená-los com as mudanças de foco:
 
 | Momento | Texto da região |
 |---|---|
@@ -826,15 +827,23 @@ recém-criada. A página recebe `announce(text, keepOnNavigation?)`:
 | Etapas, `delta`, `reset` e pings | Mantêm o anúncio anterior |
 | Início da recuperação | “Recuperando resposta…” uma vez, sem repetir a cada consulta |
 | `done` ou resultado recuperado | “Resposta de BestPrice IA: …” com o texto completo |
-| Erro | Região vazia e erro em `role="alert"` |
+| Erro | Região vazia e erro em `role="alert"`; o preparo pendente acompanha o alerta |
 | Qualquer navegação | Região vazia, exceto na ida para a conversa criada pelo próprio envio |
 
 O aviso visual fica fora da região de anúncio. A lista de mensagens não é `aria-live`,
 evitando a leitura do histórico. `AssistantPage.a11y.test.tsx` e
 `AssistantPage.stream.test.tsx` verificam o DOM em conversas novas e existentes, durante
-a recuperação e ao navegar. A escuta com leitor de tela real continua pendente. Ver
+a recuperação e ao navegar. O anúncio de preparo e a resposta de uma conversa recém-criada
+aguardam 1,2 s para evitar sobreposição com mudanças de foco. Se o desfecho chegar antes,
+o preparo pendente é combinado com a resposta ou com o alerta de erro, sem atrasar a
+exibição visual. Durante o envio, o campo permanece focável e somente leitura, e o botão
+usa `aria-disabled`; o envio duplicado é bloqueado. Na criação automática da conversa,
+o título não recebe foco para evitar interromper a resposta falada.
+
+A escuta com Chrome e Narrador do Windows confirmou preparo, recuperação e resposta ou
+erro nos cenários registrados na verificação da 0079. Ver
 [spec](../../specs/0069-anuncio-resposta-leitor-de-tela/spec.md) e
-[verificação](../../specs/0069-anuncio-resposta-leitor-de-tela/verification.md).
+[verificação da 0079](../../specs/0079-sse-resiliente-com-progresso/verification.md).
 
 ## Monitoramento em página única — spec 0063
 
