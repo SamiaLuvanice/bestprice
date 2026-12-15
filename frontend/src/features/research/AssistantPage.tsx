@@ -1,16 +1,24 @@
 import { failureText, useCapabilities, type ResearchProps } from './state'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowUp } from 'lucide-react'
 import { ApiFailure } from '../../api'
 import { Button } from '../../components/ui/button'
 import { researchApi, type Message } from './api'
+import { sendChat, type SendStage } from './sendChat'
 import { ResearchError, webSearchNotice } from './common'
 import { MessageGrounding } from './MessageGrounding'
 import { RecentConversations } from './RecentConversations'
 import assistantRobot from '../../assets/research/assistant-robot.png'
 
-export function AssistantPage({ onUnauthenticated, initialDraft, announce }: ResearchProps & { initialDraft: string; announce: (text: string, keepOnNavigation?: boolean) => void }) {
+const progressText: Record<SendStage, string> = {
+  recovering: 'Recuperando resposta…',
+  generating: 'Gerando resposta…',
+  retrying_without_search: 'Continuando sem pesquisa na web…',
+  verifying: 'Verificando resposta…',
+}
+
+export function AssistantPage({ onUnauthenticated, initialDraft, announce }: ResearchProps & { initialDraft: string; announce: (text: string, transition?: 'preparing' | 'created') => string }) {
   const location = useLocation()
   const navigate = useNavigate()
   const id = location.pathname.split('/')[3] ?? null
@@ -18,12 +26,11 @@ export function AssistantPage({ onUnauthenticated, initialDraft, announce }: Res
   const [messages, setMessages] = useState<Message[]>([])
   const [title, setTitle] = useState('Assistente de compras')
   const [loading, setLoading] = useState(Boolean(id))
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<ReactNode>(null)
+  const [progress, setProgress] = useState<string | null>(null)
+  const busy = progress !== null
   const [attempt, setAttempt] = useState(0)
   const [revision, setRevision] = useState(0)
-  // Texto parcial da resposta em stream (0068); `null` enquanto nenhum trecho chegou.
-  const [streaming, setStreaming] = useState<string | null>(null)
   const active = useRef(true)
   const lock = useRef(false)
   const stream = useRef<AbortController | null>(null)
@@ -56,37 +63,36 @@ export function AssistantPage({ onUnauthenticated, initialDraft, announce }: Res
     if (!request.current || request.current.message !== text || Date.now() - request.current.at >= 86_400_000) {
       request.current = { id: crypto.randomUUID(), message: text, at: Date.now() }
     }
-    lock.current = true; setBusy(true); setError(null); setStreaming(null)
-    announce('Preparando uma resposta…')
+    lock.current = true; setProgress('Preparando uma resposta…'); setError(null)
+    announce('Preparando uma resposta…', 'preparing')
     const controller = new AbortController()
     stream.current = controller
     const live = () => active.current && !controller.signal.aborted
     try {
-      const result = await researchApi.chatStream(id, request.current.id, text, {
-        // Os trechos não são anunciados; só limpam o aviso de preparo (0069).
-        onDelta: (chunk) => { if (live()) { announce(''); setStreaming((old) => (old ?? '') + chunk) } },
-        onReset: () => { if (live()) setStreaming(null) },
+      const result = await sendChat(id, request.current.id, text, (stage) => {
+        if (!live()) return
+        setProgress(progressText[stage])
+        if (stage === 'recovering') announce(progressText[stage])
       }, controller.signal)
       if (!live()) return
-      setStreaming(null)
       setMessages((old) => [...old, result.user_message, result.assistant_message])
       setInput(''); request.current = null
       setRevision((value) => value + 1)
       // Numa conversa nova, o anúncio precisa sobreviver à navegação para a conversa criada (0069).
-      announce(`Resposta de BestPrice IA: ${result.assistant_message.content}`, !id)
+      announce(`Resposta de BestPrice IA: ${result.assistant_message.content}`, id ? undefined : 'created')
       if (!id) navigate(`/app/assistant/${encodeURIComponent(result.conversation_id)}`, { replace: true })
     } catch (failure) {
       if (!live()) return
-      setStreaming(null); announce('')
+      const pending = announce('')
       if (failure instanceof ApiFailure && failure.status === 401) onUnauthenticated(failure.message)
       else {
-        setError(failureText(failure))
+        setError(<>{pending && <span className="sr-only">{pending} </span>}{failureText(failure)}</>)
         if (failure instanceof ApiFailure && failure.status !== 0 && failure.code !== 'request_in_progress') request.current = null
       }
     } finally {
       if (stream.current === controller) stream.current = null
       lock.current = false
-      if (active.current) { setBusy(false); setStreaming(null) }
+      if (active.current) setProgress(null)
     }
   }
   const welcoming = !id && messages.length === 0
@@ -99,16 +105,18 @@ export function AssistantPage({ onUnauthenticated, initialDraft, announce }: Res
     </section> : <div className="assistant-conversation-heading"><h1 tabIndex={-1}>{title}</h1></div>}
     {loading && <p role="status">Carregando conversa…</p>}
     {messages.length > 0 && <section className="assistant-messages" aria-label="Mensagens da conversa">{messages.map((message) => <article key={message.id} className={message.role === 'assistant' ? 'ai-message' : 'user-message'} aria-label={message.role === 'assistant' ? 'Resposta de BestPrice IA. Dados de mercado não verificados.' : 'Mensagem de você'}><div className="assistant-author">{message.role === 'assistant' && <img src={assistantRobot} alt="" width="48" height="49" />}<strong title={message.role === 'assistant' ? 'Resposta de IA. Preços, estoque e especificações não verificados.' : undefined}>{message.role === 'assistant' ? 'BestPrice IA' : 'Você'}</strong></div><p>{message.content}</p>{message.role === 'assistant' && <MessageGrounding grounding={message.grounding} />}</article>)}</section>}
-    {streaming !== null && <div className="assistant-messages"><article className="ai-message" aria-label="Resposta de BestPrice IA em andamento. Dados de mercado não verificados."><div className="assistant-author"><img src={assistantRobot} alt="" width="48" height="49" /><strong title="Resposta de IA. Preços, estoque e especificações não verificados.">BestPrice IA</strong></div><p>{streaming}</p></article></div>}
-    {busy && streaming === null && <p>Preparando uma resposta…</p>}
+    {busy && <p>{progress}</p>}
     {error && <ResearchError text={error} onRetry={id && messages.length === 0 ? () => setAttempt((value) => value + 1) : undefined} />}
     {capabilities.error && <ResearchError text={capabilities.error} onRetry={capabilities.retry} />}
     {!capabilities.data && !capabilities.error && <p role="status">Verificando disponibilidade do assistente…</p>}
     {capabilities.data && !capabilities.data.enabled && <p className="research-notice" role="status">O assistente está indisponível no momento. Suas pesquisas salvas continuam acessíveis.</p>}
     <form className="research-prompt assistant-composer" onSubmit={(event) => { event.preventDefault(); void send() }} aria-busy={busy}>
-      <label htmlFor="assistant-message">Sua mensagem</label><textarea id="assistant-message" value={input} maxLength={2000} disabled={busy || loading} rows={2} aria-describedby={`assistant-message-hint${remaining <= 200 ? ' assistant-character-count' : ''}`} placeholder={welcoming ? 'Ex.: notebook para estudar, até R$ 3.500' : 'Continue sua conversa…'} onChange={(event) => { setInput(event.target.value); request.current = null }} />
+      <label htmlFor="assistant-message">Sua mensagem</label><textarea id="assistant-message" value={input} maxLength={2000} disabled={loading} readOnly={busy} rows={2} aria-describedby={`assistant-message-hint${remaining <= 200 ? ' assistant-character-count' : ''}`} placeholder={welcoming ? 'Ex.: notebook para estudar, até R$ 3.500' : 'Continue sua conversa…'} onChange={(event) => { setInput(event.target.value); request.current = null }} />
       <p className="assistant-essential-notice">O Google processa suas mensagens. Na modalidade gratuita, o conteúdo pode ser usado para melhorar seus produtos. Não envie dados pessoais ou confidenciais.{capabilities.data?.web_search && <> {webSearchNotice}</>}</p>
-      <div className="assistant-composer-footer"><div><p id="assistant-message-hint" className="assistant-message-hint">Até 2.000 caracteres</p>{remaining <= 200 && <p id="assistant-character-count" className="assistant-character-count">{remaining} caracteres restantes</p>}</div><Button size="icon" disabled={busy || loading || !capabilities.data?.enabled} type="submit" aria-label={busy ? 'Enviando…' : 'Enviar mensagem'}><ArrowUp aria-hidden="true" /></Button></div>
+      <div className="assistant-composer-footer"><div><p id="assistant-message-hint" className="assistant-message-hint">Até 2.000 caracteres</p>{remaining <= 200 && <p id="assistant-character-count" className="assistant-character-count">{remaining} caracteres restantes</p>}</div><Button size="icon" disabled={loading || !capabilities.data?.enabled} aria-disabled={busy || undefined} className="aria-disabled:pointer-events-none aria-disabled:opacity-50" type="submit" aria-label="Enviar mensagem" onMouseDown={(event) => {
+        // Evita que a troca de foco por clique interrompa o anúncio do preparo.
+        if (event.button === 0 && document.activeElement?.id === 'assistant-message') event.preventDefault()
+      }}><ArrowUp aria-hidden="true" /></Button></div>
     </form>
     </div>
     <RecentConversations onUnauthenticated={onUnauthenticated} revision={revision} />

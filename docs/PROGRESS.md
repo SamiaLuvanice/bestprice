@@ -1,5 +1,15 @@
 # Progresso das specs
 
+## 0079 — Progresso e recuperação de respostas do Assistente via SSE
+
+**15/12/2026 — implementada.** A [spec](../specs/0079-sse-resiliente-com-progresso/spec.md)
+e o [plano](../specs/0079-sse-resiliente-com-progresso/plan.md) estão no [PR #442](https://github.com/SamiaLuvanice/bestprice/pull/442).
+O Assistente informa as etapas de geração e recupera a tentativa original após uma queda, preservando a validação integral da resposta.
+Em Chromium com PostgreSQL e IA simulada, os quatro envios consumiram quatro usos de cota, mesmo com três interrupções.
+Passaram 811 testes do backend, 1.010 do frontend e 117 de automação. Quatro testes do backend foram pulados.
+A revisão de código terminou sem achados pendentes. Após o PR #442, a correção do foco e da ordem dos anúncios passou em 1.017 testes do frontend. A escuta com Chrome e Narrador do Windows confirmou o AC10 em conversas novas e existentes, inclusive com quedas e erros rápidos.
+[Issue #441](https://github.com/SamiaLuvanice/bestprice/issues/441) · [Tarefas](../specs/0079-sse-resiliente-com-progresso/tasks.md) · [Verificação](../specs/0079-sse-resiliente-com-progresso/verification.md).
+
 ## 0078 — Guardrails do assistente
 
 **10/12/2026 — implementada.** O [PR #437](https://github.com/SamiaLuvanice/bestprice/pull/437) integrou em `develop` as verificações de entrada e saída do chat, do SSE e da análise de comparações. [Issue #354](https://github.com/SamiaLuvanice/bestprice/issues/354) · [Verificação](../specs/0078-guardrails-do-assistente/verification.md).

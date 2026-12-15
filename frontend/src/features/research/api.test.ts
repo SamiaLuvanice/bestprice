@@ -141,6 +141,8 @@ it('falha de rede antes da resposta segue a mensagem atual', async () => {
 })
 
 it.each([
+  ['progresso inválido', block('progress', { stage: 4 }) + block('done', chatDone)],
+  ['identificador de envio divergente', block('done', { ...chatDone, request_id: 'outra' })],
   ['trecho com dados fora do contrato', block('delta', { text: 1 }) + block('done', chatDone)],
   ['evento com JSON inválido', 'event: delta\ndata: {texto\n\n'],
   ['error sem status HTTP válido', block('error', { error: { code: 'ai_timeout', message: 'Demorou.' } })],

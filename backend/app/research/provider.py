@@ -22,6 +22,7 @@ from app.research.streaming import (
     Delta,
     GeminiStream,
     Generation,
+    Progress,
     Reset,
     check_provider_safety,
     sse_data,
@@ -65,7 +66,7 @@ MIN_FALLBACK_SECONDS = 5.0
 TIMEOUT_ERROR = ("ai_timeout", "A resposta demorou demais. Tente novamente.")
 INVALID_ERROR = ("ai_invalid_response", "O assistente retornou uma resposta inválida. Tente novamente.")
 
-StreamEvent = Delta | Reset | Generation
+StreamEvent = Delta | Progress | Reset | Generation
 
 
 @dataclass
@@ -101,7 +102,7 @@ class GeminiProvider:
         raise ApiError(502, *INVALID_ERROR)  # pragma: no cover - stream_chat always ends with a Generation
 
     def stream_chat(self, history: list[dict[str, str]]) -> Iterator[StreamEvent]:
-        """Yield Delta/Reset events and finally one Generation; raise ApiError on failure."""
+        """Yield stream events and finally one Generation; raise ApiError on failure."""
         self.ensure_available()
         contents = bounded_context(history)
         if not self.settings.web_search_enabled:
@@ -119,6 +120,7 @@ class GeminiProvider:
         remaining = budget_end - self.monotonic()
         if remaining < MIN_FALLBACK_SECONDS:
             raise ApiError(504, *TIMEOUT_ERROR)
+        yield Progress("retrying_without_search")
         # One free-tier retry without the tool and within the remaining budget; its errors are the existing ones.
         for event in self.plain_stream(contents, self.monotonic() + min(CALL_TIMEOUT_SECONDS, remaining)):
             yield Generation(event.text, dict(UNAVAILABLE_GROUNDING)) if isinstance(event, Generation) else event

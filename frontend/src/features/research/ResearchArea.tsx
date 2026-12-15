@@ -37,12 +37,7 @@ function ResearchLayout({ user, children, onUnauthenticated, onLoggedOut, monito
   const current = navigation.find((item) => location.pathname === item.href || location.pathname.startsWith(`${item.href}/`))?.label ?? (location.pathname.startsWith('/app/compare') ? 'Comparador' : 'Dashboard')
   useEffect(() => {
     document.title = `${current} · BestPrice AI`
-    const previousFocus = document.activeElement
-    const frame = requestAnimationFrame(() => {
-      if (document.activeElement === previousFocus || document.activeElement === document.body) document.querySelector<HTMLElement>('.research-body h1')?.focus()
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [location.pathname, current])
+  }, [current])
   async function logout() {
     if (lock.current) return
     lock.current = true
@@ -135,11 +130,45 @@ export function ResearchArea({ user, clock, onUnauthenticated, onLoggedOut }: Re
   // Qualquer navegação limpa o anúncio, exceto a que o próprio envio faz para a conversa criada.
   const [announcement, setAnnouncement] = useState('')
   const keepAnnouncement = useRef(false)
-  const announce = useCallback((text: string, keepOnNavigation = false) => { keepAnnouncement.current = keepOnNavigation; setAnnouncement(text) }, [])
+  const pending = useRef<{ timer: number; text: string } | null>(null)
+  const announce = useCallback((text: string, transition?: 'preparing' | 'created') => {
+    const previous = pending.current
+    keepAnnouncement.current = transition === 'created'
+    if (previous && text && !transition) {
+      // Uma queda ou resposta rápida compartilha a fala que ainda aguarda o foco.
+      previous.text += ' ' + text
+      return ''
+    }
+    window.clearTimeout(previous?.timer)
+    pending.current = null
+    if (!transition) {
+      setAnnouncement(text)
+      // O erro é falado pelo próprio alerta, com o preparo que ainda faltava.
+      return previous?.text ?? ''
+    }
+    setAnnouncement('')
+    // O Narrador prioriza a mudança do botão e a troca de página. Só a fala espera.
+    const timer = window.setTimeout(() => {
+      setAnnouncement(pending.current?.text ?? '')
+      pending.current = null
+    }, 1200)
+    pending.current = { timer, text: previous ? previous.text + ' ' + text : text }
+    return ''
+  }, [])
+  useEffect(() => () => window.clearTimeout(pending.current?.timer), [])
+  useEffect(() => {
+    // O foco no título interrompe a primeira resposta falada na navegação automática.
+    if (keepAnnouncement.current) return
+    const previousFocus = document.activeElement
+    const frame = requestAnimationFrame(() => {
+      if (document.activeElement === previousFocus || document.activeElement === document.body) document.querySelector<HTMLElement>('.research-body h1')?.focus()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [location.pathname])
   useEffect(() => {
     if (keepAnnouncement.current) keepAnnouncement.current = false
-    else setAnnouncement('')
-  }, [location.key])
+    else announce('')
+  }, [location.key, announce])
   let page: ReactNode
   // 0063: a visão geral virou a página única; o endereço antigo é substituído, sem entrada extra no histórico.
   if (location.pathname === '/app/monitoring/overview') page = <Navigate to="/app/monitoring" replace />
