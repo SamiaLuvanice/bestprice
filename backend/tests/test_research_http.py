@@ -615,3 +615,66 @@ def test_normalization_cannot_expand_a_response_beyond_the_public_limit(research
     assert response.status_code == 422
     with Session(engine) as session:
         assert session.scalar(select(Message)) is None
+
+
+def test_input_credential_blocks_chat_before_reservation(research_client, fake_provider, caplog):
+    client, _, engine = research_client
+    secret = "FICTICIOSEMVALOR"
+    payload = chat_payload(message=f"Compare esta TV. token={secret}")
+    response = client.post("/api/ai/chat", json=payload)
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "ai_guardrail_blocked"
+    assert "remova" in error["message"].lower()
+    assert secret not in response.text + caplog.text
+    assert any(
+        getattr(record, "rule", None) == "secret" and record.action == "block"
+        and record.request_id == payload["request_id"] for record in caplog.records
+    )
+    assert not fake_provider.calls
+    with Session(engine) as session:
+        for model in (AIRequest, AIUsage, Conversation, Message):
+            assert session.scalar(select(model)) is None
+    corrected = chat_payload(message="Quanto custa o token físico do anúncio MLB12345678901?")
+    assert client.post("/api/ai/chat", json=corrected).status_code == 200
+
+
+@pytest.mark.parametrize("field", ["name", "details", "url", "use_case"])
+def test_input_credential_blocks_comparison_analysis(research_client, fake_provider, field):
+    client, _, engine = research_client
+    data = comparison_payload()
+    target = data if field == "use_case" else data["products"][0]
+    target[field] = "https://loja.example/p?token=FICTICIOSEMVALOR"
+    saved = client.post("/api/comparisons", json=data).json()
+    response = client.post(f"/api/comparisons/{saved['id']}/analyze", json={"request_id": str(uuid4()), "version": 1})
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "ai_guardrail_blocked"
+    assert "FICTICIOSEMVALOR" not in response.text
+    assert not fake_provider.calls
+    with Session(engine) as session:
+        assert session.scalar(select(AIRequest)) is None
+        assert session.scalar(select(AIUsage)) is None
+        assert session.scalar(select(Comparison)).analysis is None
+
+
+@pytest.mark.parametrize("role", ["user", "assistant"])
+def test_input_credential_in_history_requires_new_conversation(research_client, fake_provider, role):
+    client, _, engine = research_client
+    initial = client.post("/api/ai/chat", json=chat_payload()).json()
+    with Session(engine) as session:
+        message = session.scalar(select(Message).where(Message.role == role))
+        message.content = "Oferta token=FICTICIOSEMVALOR"
+        session.commit()
+        usage = dict(session.execute(select(AIUsage.key, AIUsage.count)).all())
+    response = client.post("/api/ai/chat", json=chat_payload(initial["conversation_id"]))
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "ai_guardrail_blocked"
+    assert "nova conversa" in error["message"].lower()
+    assert "FICTICIOSEMVALOR" not in response.text
+    assert len(fake_provider.calls) == 1
+    with Session(engine) as session:
+        assert dict(session.execute(select(AIUsage.key, AIUsage.count)).all()) == usage
+        assert len(session.scalars(select(Message)).all()) == 2
+        assert len(session.scalars(select(AIRequest)).all()) == 1
+    assert client.post("/api/ai/chat", json=chat_payload()).status_code == 200

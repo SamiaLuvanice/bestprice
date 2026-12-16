@@ -169,15 +169,18 @@ def _output_checks(text: str, request_id: UUID, check_prices: bool, policy: dict
     return _label_prices(safe, request_id, policy) if check_prices else safe
 
 
-def _check_intent(text: str, request_id: UUID) -> None:
+def _check_intent(text: str, request_id: UUID, *, history: bool) -> None:
     folded = _fold(text)
+    if SECRET.search(text):
+        message = "O histórico contém uma credencial. Inicie uma nova conversa." if history else "Remova a credencial e tente novamente."
+        block(request_id, "secret", message)
     if INJECTION.search(folded):
         block(request_id, "injection")
     if OFF_TOPIC.search(folded):
         block(request_id, "off_topic", OFF_TOPIC_NOTICE)
 
 
-def _check(text: str, request_id: UUID, prompts: Iterable[str] | None, check_prices: bool, *, metadata: bool = False) -> str:
+def _check(text: str, request_id: UUID, prompts: Iterable[str] | None, check_prices: bool, *, metadata: bool = False, history: bool = False) -> str:
     try:
         policy = _policy(os.environ.get("AI_GUARDRAIL_POLICY", "{}"))
         clean = _clean(text)
@@ -186,7 +189,7 @@ def _check(text: str, request_id: UUID, prompts: Iterable[str] | None, check_pri
         if not clean.strip() and not metadata:
             block(request_id, "empty")
         if prompts is None:
-            _check_intent(clean, request_id)
+            _check_intent(clean, request_id, history=history)
         else:
             _check_disclosure(clean, request_id, prompts)
             if not metadata:
@@ -202,8 +205,8 @@ def _check(text: str, request_id: UUID, prompts: Iterable[str] | None, check_pri
         raise ApiError(503, "ai_guardrail_unavailable", "Não foi possível verificar a solicitação com segurança.") from None
 
 
-def input_text(text: str, request_id: UUID) -> str:
-    return _check(text, request_id, None, False)
+def input_text(text: str, request_id: UUID, *, history: bool = False) -> str:
+    return _check(text, request_id, None, False, history=history)
 
 
 def output_text(text: str, request_id: UUID, prompts: Iterable[str], *, check_prices: bool = True) -> str:
