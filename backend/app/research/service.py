@@ -208,7 +208,7 @@ def chat_context(session: Session, conversation_id: UUID | None, message: str, r
     history = []
     if conversation_id is not None:
         for row in repo.recent_context(session, conversation_id, remaining, len(CONTEXT_DATA_LABEL)):
-            content = guardrails.input_text(row.content, request_id)
+            content = guardrails.input_text(row.content, request_id, history=True)
             if row.role == "assistant":
                 content = guardrails.output_text(content, request_id, SYSTEM_PROMPTS)
             history.append({"role": row.role, "content": content})

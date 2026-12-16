@@ -1,5 +1,9 @@
 # Progresso das specs
 
+## 0080 — Privacidade na entrada do assistente
+
+**16/12/2026 — pronta.** A [spec](../specs/0080-privacidade-na-entrada-do-assistente/spec.md) bloqueia credenciais reconhecidas antes do consumo de cota no chat, SSE e análise de comparações. Os oito casos de regressão passaram e a revisão independente aprovou o diff. [Issue #446](https://github.com/SamiaLuvanice/bestprice/issues/446) · [Verificação](../specs/0080-privacidade-na-entrada-do-assistente/verification.md).
+
 ## 0079 — Progresso e recuperação de respostas do Assistente via SSE
 
 **15/12/2026 — implementada.** A [spec](../specs/0079-sse-resiliente-com-progresso/spec.md)
