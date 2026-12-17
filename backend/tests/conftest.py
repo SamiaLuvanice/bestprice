@@ -52,3 +52,21 @@ def login_limiter() -> Iterator[FakeLoginLimiter]:
         yield limiter
     finally:
         app.dependency_overrides.pop(get_login_limiter, None)
+
+
+_PRICE_NOTICE = "\n\nPreços mencionados são valores não verificados."
+_GLOBAL_WARNING = "R$ 100 e R$ 120. Todos os preços não foram verificados."
+
+
+@pytest.fixture(params=[
+    ("Estoque confirmado. Preço de R$ 100.", "Estoque confirmado. Preço de R$ 100." + _PRICE_NOTICE),
+    ("Estoque não confirmado. Preço de R$ 100.", "Estoque não confirmado. Preço de R$ 100." + _PRICE_NOTICE),
+    (
+        "Oferta A por R$ 100 (não verificado). Oferta B por R$ 120.",
+        "Oferta A por R$ 100 (não verificado). Oferta B por R$ 120 (não verificado).",
+    ),
+    (_GLOBAL_WARNING, _GLOBAL_WARNING),
+    ("Estoque não confirmado. Preço confirmado de R$ 100.", None),
+], ids=["stock", "unknown-stock", "partial", "global", "blocked"])
+def price_response(request):
+    return request.param

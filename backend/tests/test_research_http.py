@@ -678,3 +678,24 @@ def test_input_credential_in_history_requires_new_conversation(research_client, 
         assert len(session.scalars(select(Message)).all()) == 2
         assert len(session.scalars(select(AIRequest)).all()) == 1
     assert client.post("/api/ai/chat", json=chat_payload()).status_code == 200
+
+
+@pytest.mark.parametrize("mode", ["chat", "comparison"])
+def test_price_response(research_client, fake_provider, price_response, mode):
+    client, _, _ = research_client
+    text, expected = price_response
+    fake_provider.generate = lambda history: text
+    if mode == "chat":
+        response = client.post("/api/ai/chat", json=chat_payload())
+        field = "assistant_message"
+    else:
+        saved = client.post("/api/comparisons", json=comparison_payload()).json()
+        response = client.post(f"/api/comparisons/{saved['id']}/analyze", json={"request_id": str(uuid4()), "version": 1})
+        field = "analysis"
+    if expected is None:
+        assert response.status_code == 422
+        assert response.json()["error"]["code"] == "ai_guardrail_blocked"
+        assert "Estoque" not in response.text and "R$" not in response.text
+    else:
+        assert response.status_code == 200
+        assert response.json()[field]["content"] == expected

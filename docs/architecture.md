@@ -135,6 +135,10 @@ O navegador lê a resposta por `fetch`. Uma thread com sessão própria gera e s
 mesmo que a conexão caia. A rota libera a conexão de autenticação antes de transmitir
 e cada processo admite até oito gerações em stream. O servidor verifica a entrada
 antes de reservar cota e a geração completa antes de salvar e emitir texto (0078).
+O chat JSON, o SSE e a análise de comparações usam a mesma regra de saída para
+distinguir a confirmação de estoque da confirmação de preço e verificar se cada
+valor tem aviso ([0081](../specs/0081-avisos-de-preco/spec.md)). Se a regra bloquear
+a resposta, o SSE envia `error` sem emitir nenhum `delta` de texto.
 
 A [0079](../specs/0079-sse-resiliente-com-progresso/spec.md) acrescenta `progress`
 aos eventos `reset`, `delta`, `done` e `error`. A interface exibe etapas até receber
