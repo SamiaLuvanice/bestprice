@@ -154,7 +154,7 @@ def test_rate_limited_answer_does_not_depend_on_the_account_existing(harness: Ha
     assert with_account.headers["retry-after"] == without_account.headers["retry-after"]
 
 
-def test_every_credential_failure_runs_exactly_one_scrypt_of_equal_cost(
+def test_every_credential_failure_runs_exactly_one_bcrypt_of_equal_cost(
     harness: Harness, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls: list[tuple[int, str]] = []
@@ -176,8 +176,8 @@ def test_every_credential_failure_runs_exactly_one_scrypt_of_equal_cost(
         assert harness.login(email, password).status_code == 401, name
         assert len(calls) == 1, name
         password_length, stored = calls[0]
-        # Mesmo formato e parâmetros scrypt (custo vem de n, r, p; não do tamanho da senha).
-        assert stored.split("$")[0] == "scrypt", name
+        # Mesmo formato bcrypt (custo vem de rounds; não do tamanho da senha).
+        assert stored.startswith("$2b$12$"), name
         assert stored in (harness.stored_hash, DUMMY_PASSWORD_HASH), name
         assert password_length <= 1024, name
     calls.clear()
@@ -185,10 +185,19 @@ def test_every_credential_failure_runs_exactly_one_scrypt_of_equal_cost(
     assert calls == []  # corpo malformado não chega à verificação
 
 
-def test_dummy_hash_uses_the_same_scrypt_parameters_as_real_hashes() -> None:
-    method, salt, digest = DUMMY_PASSWORD_HASH.split("$")
-    real_method, real_salt, real_digest = hash_password("qualquer-senha-123").split("$")
-    assert (method, len(salt), len(digest)) == (real_method, len(real_salt), len(real_digest))
+def test_dummy_hash_uses_the_same_bcrypt_parameters_as_real_hashes() -> None:
+    real = hash_password("qualquer-senha-123")
+    assert DUMMY_PASSWORD_HASH.startswith("$2b$12$")
+    assert real.startswith("$2b$12$")
+    assert len(DUMMY_PASSWORD_HASH) == len(real)
+
+
+def test_legacy_scrypt_hash_does_not_authenticate() -> None:
+    legacy = (
+        "scrypt$0123456789abcdef0123456789abcdef$"
+        "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+    )
+    assert not routes.verify_password("senha-validada-123", legacy)
 
 
 def test_openapi_documents_the_login_limit_and_json_body() -> None:
