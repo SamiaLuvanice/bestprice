@@ -102,3 +102,38 @@ def test_contact_in_shared_offer_query_is_masked_before_sending():
     result = guardrails.input_text(f"Compare {url} com outra oferta.", REQUEST_ID)
     assert "cliente" not in result
     assert guardrails.MASK in result
+
+
+@pytest.mark.parametrize("stock", ["Estoque confirmado.", "Estoque não confirmado."])
+def test_stock_does_not_qualify_price(stock):
+    text = f"{stock} Preço de R$ 100."
+    assert guardrails.output_text(text, REQUEST_ID, PROMPTS) == text + "\n\nPreços mencionados são valores não verificados."
+
+
+def test_only_unlabeled_offer_gets_a_notice():
+    first = "Oferta A por R$ 100 (não verificado). Oferta B por R$ 120"
+    assert guardrails.output_text(first + ".", REQUEST_ID, PROMPTS) == first + " (não verificado)."
+
+
+def test_joint_price_and_stock_claim_is_blocked():
+    with pytest.raises(ApiError):
+        guardrails.output_text("Preço e estoque confirmados: R$ 100.", REQUEST_ID, PROMPTS)
+
+
+def test_stock_verb_cannot_hide_a_price_in_a_list():
+    with pytest.raises(ApiError):
+        guardrails.output_text("Confirmei o estoque, o preço de R$ 100 e o prazo.", REQUEST_ID, PROMPTS)
+
+
+@pytest.mark.parametrize("text", [
+    "R$ 100 e R$ 120 (ambos não verificados).",
+    "Todos os preços são não verificados. R$ 100 e R$ 120.",
+    "Preço não verificado: R$ 1.299,90. B por 120 reais (não confirmado).",
+])
+def test_complete_warnings_are_preserved(text):
+    assert guardrails.output_text(text, REQUEST_ID, PROMPTS) == text
+
+
+def test_directional_warning_only_covers_preceding_prices():
+    text = "R$ 100. Preços acima não verificados. B por R$ 120"
+    assert guardrails.output_text(text + ".", REQUEST_ID, PROMPTS) == text + " (não verificado)."

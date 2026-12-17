@@ -52,9 +52,23 @@ SECRET = re.compile(
     re.IGNORECASE,
 )
 URL = re.compile(r'''\b(?:https?://|[a-z][a-z0-9+.-]*://|javascript:|data:|mailto:)[^\s<>"']*''', re.IGNORECASE)
-PRICE = re.compile(r"(?:(?:R\$|BRL|US\$|\$|€)\s*\d|\d[\d.,]*\s*(?:reais|dolares|euros)\b)", re.IGNORECASE)
-QUALIFIED = re.compile(r"\b(?:nao|nunca)\s+(?:(?:foram|foi|e|sao)\s+)?(?:verificad|confirmad|garantid|conferid)[oa]s?\b")
-CLAIM = re.compile(r"\b(?:(?:verificad|confirmad|garantid|conferid)[oa]s?|verifiquei|confirmei|verificamos|confirmamos)\b")
+AMOUNT = r"\d+(?:[.,]\d+)*"
+PRICE = re.compile(rf"(?:R\$|BRL|US\$|\$|€)\s*{AMOUNT}|{AMOUNT}\s*(?:reais|d[oó]lares|euros)\b", re.IGNORECASE)
+STATUS_ROOT = r"(?:verificad|confirmad|garantid|conferid)"
+STATUS = rf"{STATUS_ROOT}[oa]s?\b"
+QUALIFIED = re.compile(rf"\b(?:nao|nunca)\s+(?:(?:foram|foi|e|sao)\s+)?{STATUS}")
+CLAIM = re.compile(rf"\b(?:{STATUS}|verifiquei|confirmei|verificamos|confirmamos)\b")
+STOCK_STATUS = re.compile(
+    rf"\bestoque\s+(?:(?:nao|nunca)\s+)?(?:(?:foi|esta|e)\s+)?{STATUS_ROOT}o\b"
+    r"|\b(?:verifiquei|confirmei|verificamos|confirmamos)\s+(?:o\s+)?estoque\b(?=\s*(?:[.!?;]|$))"
+)
+PRICE_WARNING = re.compile(
+    r"\b(?:precos|valores)(?:\s+(?:mencionados|indicados|citados|informados))?"
+    rf"(?:\s+(?P<direction>acima|abaixo))?\s+(?:sao\s+)?{QUALIFIED.pattern}"
+)
+BOTH_PRICES = re.compile(rf"^\s*[(,–—:-]?\s*ambos\s+{QUALIFIED.pattern}")
+BEFORE_PRICE = re.compile(rf"\b(?:preco|valor)\s+{QUALIFIED.pattern}\s*(?:de|:)?\s*$")
+AFTER_PRICE = re.compile(rf"^\s*[(,–—:-]?\s*{QUALIFIED.pattern}")
 
 
 def audit(request_id: UUID, rule: str, action: str) -> None:
@@ -147,18 +161,55 @@ def _check_disclosure(text: str, request_id: UUID, prompts: Iterable[str]) -> No
         block(request_id, "secret")
 
 
-def _label_prices(text: str, request_id: UUID, policy: dict[str, str]) -> str:
+def _covered_prices(text: str, prices: list[re.Match[str]]) -> set[int]:
     folded = _fold(text)
-    if not PRICE.search(folded):
+    count = len(prices)
+    if count == 2 and BOTH_PRICES.match(_fold(text[prices[-1].end():])):
+        return {0, 1}
+    covered = set()
+    for warning in PRICE_WARNING.finditer(folded):
+        direction = warning["direction"]
+        if not direction:
+            return set(range(count))
+        # Conta valores em vez de reutilizar índices após normalizar acentos.
+        split = len(PRICE.findall(folded, 0, warning.start()))
+        covered.update(range(split) if direction == "acima" else range(split, count))
+    return covered
+
+
+def _missing_labels(text: str, prices: list[re.Match[str]]) -> list[int]:
+    covered = _covered_prices(text, prices)
+    missing = []
+    for index, price in enumerate(prices):
+        if index in covered:
+            continue
+        before = _fold(text[max(0, price.start() - 64):price.start()])
+        after = _fold(text[price.end():price.end() + 64])
+        if not BEFORE_PRICE.search(before) and not AFTER_PRICE.match(after):
+            missing.append(price.end())
+    return missing
+
+
+def _label_prices(text: str, request_id: UUID, policy: dict[str, str]) -> str:
+    prices = list(PRICE.finditer(text))
+    if not prices:
         return text
+    folded = STOCK_STATUS.sub("estoque", _fold(text))
     if CLAIM.search(QUALIFIED.sub("", folded)):
         block(request_id, "price_claim")
-    if QUALIFIED.search(folded):
+
+    missing = _missing_labels(text, prices)
+    if len(missing) < len(prices):
         if policy["price_labeled"] == "block":
             block(request_id, "price_labeled")
         audit(request_id, "price_labeled", "log")
+    if not missing:
         return text
     _adjust(request_id, "price", policy)
+    if len(missing) < len(prices):
+        for end in reversed(missing):
+            text = text[:end] + " (não verificado)" + text[end:]
+        return text
     return text + "\n\n" + PRICE_NOTICE
 
 
