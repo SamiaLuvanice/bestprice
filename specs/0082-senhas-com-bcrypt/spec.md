@@ -3,7 +3,7 @@ numero: 0082
 titulo: Senhas com bcrypt
 tipo: melhoria
 prioridade: P2
-status: pronta
+status: implementada
 toca: [backend]
 depende_de: [0011, 0048, 0057, 0059]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/450
