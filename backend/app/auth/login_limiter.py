@@ -1,9 +1,9 @@
 """Limite de falhas de login por origem + e-mail e por origem.
 
-Só falhas contam, mas a falha só é conhecida depois do scrypt. Para manter o limite exato
-sob concorrência sem segurar o lock durante o scrypt, a falha é reservada antes (sob o lock
-da origem, com commit) e, no sucesso, a reserva é desfeita. Origem e e-mail ficam guardados
-só como HMAC-SHA256 com segredo; nunca em claro nem em log.
+Só falhas contam, mas a falha só é conhecida depois da verificação bcrypt. Para manter o
+limite exato sob concorrência sem segurar o lock durante o bcrypt, a falha é reservada
+antes (sob o lock da origem, com commit) e, no sucesso, a reserva é desfeita. Origem e
+e-mail ficam guardados só como HMAC-SHA256 com segredo; nunca em claro nem em log.
 """
 
 import hashlib
@@ -94,7 +94,7 @@ class PostgresLoginLimiter:
         session.add(reservation)
         session.flush()
         reservation_id = reservation.id
-        session.commit()  # solta o lock antes do scrypt
+        session.commit()  # solta o lock antes do bcrypt
         return reservation_id
 
     def record_success(self, session: Session, reservation_id: int, source_key: str, account_key: str) -> None:

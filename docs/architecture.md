@@ -174,6 +174,14 @@ sempre ligado, a API não inicia em stage/production sem os dois segredos. Detal
 [backend](apps/backend.md#limite-de-tentativas-de-login--spec-0057) e pré-condição de
 Stage em [infraestrutura](apps/infraestrutura.md#limite-de-tentativas-de-login-em-stage--spec-0057).
 
+A spec 0082 grava senhas de conta com bcrypt em `app/auth/security.py`: pré-hash
+SHA-256 da senha em UTF-8 e depois `bcrypt` com `rounds=12` (dependência `bcrypt` no
+backend). Cadastro, provisionamento e redefinição pela operação usam o mesmo caminho;
+limites 12–1024 e o contrato HTTP não mudam. Hashes no formato anterior (`scrypt$…`)
+não autenticam e não há migração automática — em ambiente de teste, recriar ou
+redefinir a senha. Detalhes em
+[backend](apps/backend.md#cadastro-self-service--spec-0048).
+
 A spec 0060 dá à sessão duração por uso: ela termina após 24 horas sem requisição
 autenticada ou 7 dias após o login, o que vier primeiro. As regras ficam em
 `app/auth/sessions.py`; `current_user` usa o relógio injetado e, quando o novo término

@@ -13,7 +13,7 @@ from app.auth.accounts import (
     add_account,
     normalize_email,
 )
-from app.auth.security import verify_password
+from app.auth.security import hash_password, verify_password
 from app.db import Base
 from app.products.models import User
 
@@ -143,13 +143,21 @@ def sqlite_session():
     engine.dispose()
 
 
-def test_add_account_creates_normalized_user_with_scrypt_hash(sqlite_session) -> None:
+def test_add_account_creates_normalized_user_with_bcrypt_hash(sqlite_session) -> None:
     user = add_account(sqlite_session, " Ana@Exemplo.com ", "senha-validada-123")
     sqlite_session.commit()
     stored = sqlite_session.scalar(select(User))
     assert stored.id == user.id and stored.email == "ana@exemplo.com"
-    assert stored.password_hash.startswith("scrypt$") and "senha-validada-123" not in stored.password_hash
+    assert stored.password_hash.startswith("$2b$12$") and "senha-validada-123" not in stored.password_hash
     assert verify_password("senha-validada-123", stored.password_hash)
+
+
+def test_hash_password_accepts_1024_character_password() -> None:
+    password = "a" * 1024
+    stored = hash_password(password)
+    assert stored.startswith("$2b$12$")
+    assert verify_password(password, stored)
+    assert not verify_password(password[:-1] + "b", stored)
 
 
 def test_add_account_does_not_commit(sqlite_session) -> None:

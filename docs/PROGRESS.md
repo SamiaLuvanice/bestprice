@@ -1,5 +1,16 @@
 # Progresso das specs
 
+## 0082 — Senhas com bcrypt
+
+**17/12/2026 — pronta; implementação em revisão.** A [spec](../specs/0082-senhas-com-bcrypt/spec.md)
+troca o hash de senha de `hashlib.scrypt` para bcrypt com pré-hash SHA-256 (`rounds=12`)
+em `app/auth/security.py` (dependência `bcrypt`). Limites 12–1024 e contrato HTTP
+permanecem; hashes legados `scrypt$…` não autenticam e não há migração automática —
+recriar ou redefinir a senha em ambiente de teste. [Issue #450](https://github.com/SamiaLuvanice/bestprice/issues/450),
+branch `feature/0082-issue-450-senhas-bcrypt`. Backend: Ruff e pytest **720 passed,
+129 skipped**. Revisão independente e merge em `develop` ainda pendentes. Ver
+[verificação](../specs/0082-senhas-com-bcrypt/verification.md).
+
 ## 0081 — Avisos de preço no assistente
 
 **17/12/2026 — pronta.** A [spec](../specs/0081-avisos-de-preco/spec.md) distingue estoque de preço e completa avisos parciais nas respostas do chat, SSE e análise de comparações. A revisão independente aprovou as correções. [Issue #448](https://github.com/SamiaLuvanice/bestprice/issues/448) · [Verificação](../specs/0081-avisos-de-preco/verification.md).

@@ -41,7 +41,7 @@ def reset_password(session: Session, email: str, password: str) -> None:
     violations = account_rule_violations(user.email, password)
     if violations:
         raise AccountRuleError(violations)
-    # O scrypt roda antes da trava: a linha da conta fica bloqueada só pelo DELETE, UPDATE e COMMIT.
+    # O bcrypt roda antes da trava: a linha da conta fica bloqueada só pelo DELETE, UPDATE e COMMIT.
     new_hash = hash_password(password)
     try:
         # Espera logins que já leram a conta (FOR SHARE) e bloqueia os novos até o commit.

@@ -117,7 +117,7 @@ def test_passwords_and_source_ips_never_leak(engine, client: TestClient, hash_se
         hashes = connection.execute(text(
             "SELECT u.password_hash FROM users AS u WHERE u.email IN (:a, :b) ORDER BY u.email",
         ), {"a": email, "b": f"v6-{email}"}).scalars().all()
-        assert len(hashes) == 2 and all(value.startswith("scrypt$") for value in hashes)
+        assert len(hashes) == 2 and all(value.startswith("$2b$12$") for value in hashes)
         expected_ipv4 = hmac.new(hash_secret.encode(), IPV4.encode(), hashlib.sha256).hexdigest()
         expected_ipv6 = hmac.new(hash_secret.encode(), IPV6_PREFIX.encode(), hashlib.sha256).hexdigest()
         counts = dict(connection.execute(text(
@@ -151,7 +151,7 @@ def test_unexpected_database_error_does_not_log_password_ip_or_parameters(
     db.create_database_engine.cache_clear()
     marker = "marcador-do-hash-" + secrets.token_hex(8)
     # Erro inesperado no INSERT: o hash não cabe em VARCHAR(255).
-    monkeypatch.setattr(accounts, "hash_password", lambda _password: "scrypt$" + marker + "x" * 300)
+    monkeypatch.setattr(accounts, "hash_password", lambda _password: "$2b$12$" + marker + "x" * 300)
     config = SignupSettings(
         enabled=True, rate_limit_attempts=5, rate_limit_window=timedelta(minutes=60),
         trusted_proxy_secret=PROXY_SECRET, source_hash_secret=hash_secret,
