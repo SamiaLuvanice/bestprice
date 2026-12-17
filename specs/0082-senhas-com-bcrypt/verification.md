@@ -58,7 +58,12 @@ uv run pytest \
 Run [50159834839](https://github.com/SamiaLuvanice/bestprice/actions/runs/50159834839): **success**.
 Todos os checks: `quality / Backend`, `Frontend`, `Automation`, `PR policy`, `Commit policy`, `Secrets`, agregador `CI`, Cloudflare Pages.
 
-## Pendências
+## Integração
 
-- Contas locais com hash `scrypt$…` precisam ser recriadas ou redefinidas após o merge (sem migração automática — esperado pela spec).
-- Merge em `develop` ainda pendente (PR #452 aberta, `MERGEABLE`; CI verde; revisão de código humana no GitHub conforme ruleset).
+- PR #452 **MERGED** em `develop` em 2026-12-17 (`b8bd20f`). Issue #450 fechada.
+- Spec marcada `implementada` (chore #453).
+
+## Pendências operacionais
+
+- Contas locais com hash `scrypt$…` precisam ser recriadas ou redefinidas (sem migração automática — esperado pela spec).
+- Branch órfã `feature/0082-issue-450-senhas-bcrypt` (PR #451) pode ser removida com confirmação explícita (`-D` / delete remoto).
