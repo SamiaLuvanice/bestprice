@@ -6,10 +6,13 @@
 troca o hash de senha de `hashlib.scrypt` para bcrypt com pré-hash SHA-256 (`rounds=12`)
 em `app/auth/security.py` (dependência `bcrypt`). Limites 12–1024 e contrato HTTP
 permanecem; hashes legados `scrypt$…` não autenticam e não há migração automática —
-recriar ou redefinir a senha em ambiente de teste. [Issue #450](https://github.com/SamiaLuvanice/bestprice/issues/450),
-branch `feature/0082-issue-450-senhas-bcrypt`. Backend: Ruff e pytest **720 passed,
-129 skipped**. Revisão independente e merge em `develop` ainda pendentes. Ver
-[verificação](../specs/0082-senhas-com-bcrypt/verification.md).
+recriar ou redefinir a senha em ambiente de teste. [Issue #450](https://github.com/SamiaLuvanice/bestprice/issues/450) ·
+[PR #452](https://github.com/SamiaLuvanice/bestprice/pull/452) (`feature/0082-issue-450-bcrypt-senhas`;
+a #451 foi fechada por falha de PR policy sem `Refs #450` no commit chore). CI da #452
+verde (Backend, Frontend, Automation, PR/Commit policy, Secrets, agregador CI).
+`arch-reviewer`: aprovado sem bloqueantes (achado baixo: timing residual com hash legado,
+esperado por AC05). QA: AC01–AC06 aprovados (133 testes focados). Merge em `develop`
+ainda pendente. Ver [verificação](../specs/0082-senhas-com-bcrypt/verification.md).
 
 ## 0081 — Avisos de preço no assistente
 
