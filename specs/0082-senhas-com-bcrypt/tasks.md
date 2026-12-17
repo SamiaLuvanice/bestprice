@@ -19,4 +19,4 @@ Cada tarefa só fecha com evidência registrada em `verification.md`.
 
 - [x] D1 — `docs/apps/backend.md` sem menções operacionais a scrypt para senhas de usuário.
 - [x] D2 — `verification.md` com comandos e resultados reais.
-- [ ] D3 — `doc-sync-onboarding` por último; PR para `develop` com `Closes #450`.
+- [x] D3 — `doc-sync-onboarding` por último; PR para `develop` com `Closes #450`.
