@@ -1,5 +1,15 @@
 # Progresso das specs
 
+## 0083 — Viabilidade de fontes de ofertas do Mercado Livre Brasil
+
+**20/12/2026 — pronta.** A [análise da #459](../specs/0083-viabilidade-fonte-ofertas/fontes.md)
+recomenda somente dados fictícios. Faltam licença, custo confirmado e amostra
+autorizada para medir cobertura. A coleta da página pública foi descartada.
+O piloto real (#469) e a homologação dependente (#471) seguem bloqueados.
+A [spec](../specs/0083-viabilidade-fonte-ofertas/spec.md) preserva o fluxo por
+URL e a validação oficial da #127. A revisão independente aprovou a decisão
+documental e a QA confirmou [AC01–AC08](../specs/0083-viabilidade-fonte-ofertas/verification.md).
+
 ## 0082 — Senhas com bcrypt
 
 **17/12/2026 — implementada.** A [PR #452](https://github.com/SamiaLuvanice/bestprice/pull/452)
