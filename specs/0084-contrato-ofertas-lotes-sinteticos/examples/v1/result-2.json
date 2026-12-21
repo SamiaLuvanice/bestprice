@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "source": "synthetic",
+  "run_id": "lote-2",
+  "counts": {
+    "changed": 1,
+    "unchanged": 1
+  },
+  "results": [
+    {
+      "index": 0,
+      "external_id": "A",
+      "reason": "changed"
+    },
+    {
+      "index": 1,
+      "external_id": "C",
+      "reason": "unchanged"
+    }
+  ]
+}
