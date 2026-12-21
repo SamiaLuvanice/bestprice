@@ -3,7 +3,7 @@ numero: 0084
 titulo: Contrato de ofertas e lotes sintéticos do Mercado Livre Brasil
 tipo: feature
 prioridade: P1
-status: pronta
+status: implementada
 toca: [contrato]
 depende_de: [0013, 0031]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/460
