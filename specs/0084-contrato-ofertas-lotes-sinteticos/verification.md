@@ -84,8 +84,9 @@ aprovados (59 + 58). Os pulados não entram no total de aprovações.
   `node .agents/scripts/gates.mjs --scope frontend --only test`, 1.016
   passaram e um teste de detalhe excedeu 15 segundos. Em `frontend/`,
   `npm test -- --run src/dashboard/detail.test.tsx --maxWorkers=1` aprovou
-  os 27 testes do arquivo isolado sem mudar o limite. A suíte completa
-  passou no CI.
+  os 27 testes do arquivo isolado sem mudar o limite. Após encerrar a
+  suíte de backend, repeti o portão completo com `VITEST_MAX_WORKERS=4`.
+  Os 1.017 testes passaram em 70 arquivos, com o mesmo limite de tempo.
 - A primeira execução de `node .agents/scripts/gates.mjs --scope backend`
   começou durante a edição dos testes. Lint falhou na versão intermediária.
   Pytest teve 859 aprovações, 4 pulos e 3 falhas. Duas ocorreram porque
@@ -101,3 +102,10 @@ aprovados (59 + 58). Os pulados não entram no total de aprovações.
   Nenhum documento mapeado foi impactado. Os hooks locais passaram após
   excluir da sessão do commit a configuração Git temporária de autenticação,
   cujo valor vazio se perdia nos subprocessos. Nenhum hook foi desabilitado.
+
+Na revisão `1edf40e`, a edição da descrição do PR acionou outro CI e
+cancelou a execução disparada pelo push. O
+[CI da edição](https://github.com/SamiaLuvanice/bestprice/actions/runs/50808076660)
+passou. A execução cancelada deixou um check de falha na mesma revisão.
+O registro final foi publicado em um commit documental separado para
+obter uma execução única de CI no novo SHA.
