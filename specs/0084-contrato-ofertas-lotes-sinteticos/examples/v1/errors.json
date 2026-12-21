@@ -1,0 +1,122 @@
+[
+  {
+    "status": 400,
+    "body": {
+      "code": "invalid_json",
+      "field": null,
+      "message": "O conteúdo enviado não é um JSON válido."
+    }
+  },
+  {
+    "status": 401,
+    "body": {
+      "code": "unauthenticated",
+      "field": null,
+      "message": "Autenticação necessária."
+    }
+  },
+  {
+    "status": 403,
+    "body": {
+      "code": "forbidden",
+      "field": null,
+      "message": "Sem permissão para enviar ofertas."
+    }
+  },
+  {
+    "status": 403,
+    "body": {
+      "code": "synthetic_forbidden",
+      "field": "source",
+      "message": "Dados fictícios só são aceitos na demonstração local."
+    }
+  },
+  {
+    "status": 404,
+    "body": {
+      "code": "not_found",
+      "field": null,
+      "message": "Oferta não encontrada."
+    }
+  },
+  {
+    "status": 409,
+    "body": {
+      "code": "run_conflict",
+      "field": "run_id",
+      "message": "Esta execução já recebeu um lote diferente."
+    }
+  },
+  {
+    "status": 410,
+    "body": {
+      "code": "expired",
+      "field": null,
+      "message": "Esta oferta já expirou."
+    }
+  },
+  {
+    "status": 413,
+    "body": {
+      "code": "payload_too_large",
+      "field": null,
+      "message": "O lote ultrapassa o limite de 262144 bytes."
+    }
+  },
+  {
+    "status": 422,
+    "body": {
+      "code": "invalid_field",
+      "field": "items.0.price",
+      "message": "Preço inválido."
+    }
+  },
+  {
+    "status": 422,
+    "body": {
+      "code": "unsupported_version",
+      "field": "version",
+      "message": "Versão de contrato não aceita."
+    }
+  },
+  {
+    "status": 422,
+    "body": {
+      "code": "invalid_cursor",
+      "field": "cursor",
+      "message": "O cursor não é válido para esta consulta."
+    }
+  },
+  {
+    "status": 422,
+    "body": {
+      "code": "invalid_range",
+      "field": "min_price",
+      "message": "O preço mínimo não pode superar o máximo."
+    }
+  },
+  {
+    "status": 429,
+    "body": {
+      "code": "rate_limited",
+      "field": null,
+      "message": "Limite de requisições atingido. Tente novamente em instantes."
+    }
+  },
+  {
+    "status": 503,
+    "body": {
+      "code": "disabled",
+      "field": null,
+      "message": "A descoberta de ofertas está desativada."
+    }
+  },
+  {
+    "status": 503,
+    "body": {
+      "code": "source_unavailable",
+      "field": null,
+      "message": "A fonte de ofertas está temporariamente indisponível."
+    }
+  }
+]
