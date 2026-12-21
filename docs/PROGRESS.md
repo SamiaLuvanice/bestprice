@@ -2,13 +2,16 @@
 
 ## 0084 — Contrato de ofertas e lotes sintéticos
 
-**21/12/2026 — pronta.** A [spec da #460](../specs/0084-contrato-ofertas-lotes-sinteticos/spec.md)
+**21/12/2026 — implementada.** A [spec da #460](../specs/0084-contrato-ofertas-lotes-sinteticos/spec.md)
 define o [contrato v1](../specs/0084-contrato-ofertas-lotes-sinteticos/plan.md)
 e dois lotes fictícios. A [verificação](../specs/0084-contrato-ofertas-lotes-sinteticos/verification.md)
 registra 19 testes offline aprovados e o aceite de QA. A revisão independente
 aprovou o desempate entre campanhas e a paginação após correções.
-O [PR #473](https://github.com/SamiaLuvanice/bestprice/pull/473) aguarda
-integração. Nenhuma rota foi ativada. #469 e #471 seguem bloqueadas.
+O [PR #473](https://github.com/SamiaLuvanice/bestprice/pull/473) integrou a
+entrega em `develop` (`497d83f`) e fechou a
+[#460](https://github.com/SamiaLuvanice/bestprice/issues/460). O
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/50855985060)
+passou. Nenhuma rota foi ativada. #469 e #471 seguem bloqueadas.
 
 ## 0083 — Viabilidade de fontes de ofertas do Mercado Livre Brasil
 

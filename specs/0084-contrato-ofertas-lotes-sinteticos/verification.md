@@ -109,3 +109,16 @@ cancelou a execução disparada pelo push. O
 passou. A execução cancelada deixou um check de falha na mesma revisão.
 O registro final foi publicado em um commit documental separado para
 obter uma execução única de CI no novo SHA.
+
+## Integração em develop · 21/12/2026
+
+O [CI do PR #473](https://github.com/SamiaLuvanice/bestprice/actions/runs/50855035277)
+passou após a saída do rascunho. A revisão independente e a QA já estavam
+registradas acima. `gh pr view 473` confirmou a integração em `develop`
+no commit `497d83f`. `gh issue view 460` confirmou o fechamento da tarefa.
+O [CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/50855985060)
+passou nesse commit. Após o merge, a worktree e as branches da #460 foram removidas.
+
+A [#474](https://github.com/SamiaLuvanice/bestprice/issues/474) registra o
+encerramento documental da spec. O aceite da #460 cobre o contrato, os
+lotes fictícios e a validação offline.
