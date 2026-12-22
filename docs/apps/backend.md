@@ -142,7 +142,7 @@ A série comparável (`discovery_price_observations`) guarda só `first` e `chan
 | `DISCOVERY_RATE_LIMIT_PER_MINUTE` | `30` | Inteiro de 1 a 1000 |
 | `DISCOVERY_RETENTION_DAYS` | `7` | Inteiro de 1 a 365 |
 
-`discovery_settings()` roda no `lifespan`, depois de `login_settings()`: valor fora da faixa, ou token curto com a descoberta ligada, impede a API de iniciar, e a mensagem nunca repete o valor. Com a descoberta desligada, o token não é exigido. Como `synthetic` é a única origem aceita, em `stage` e `production` a rota não aceita lote algum enquanto não existir a fonte real (#469). Ainda não há workflow, Compose nem `.env.example` com estas variáveis, e a rota não foi exercitada em Stage.
+`discovery_settings()` roda no `lifespan`, depois de `login_settings()`: valor fora da faixa, ou token curto com a descoberta ligada, impede a API de iniciar, e a mensagem nunca repete o valor. Com a descoberta desligada, o token não é exigido. Como `synthetic` é a única origem aceita, em `stage` e `production` a rota não aceita lote algum enquanto não existir a fonte real (#469). O `.env.example` e o Compose local trazem as cinco variáveis (descoberta desligada por padrão); o `render.yaml` e os workflows não as definem, então Stage fica com a descoberta desligada, e a rota não foi exercitada em Stage.
 
 ## Assistência e pesquisas privadas — spec 0034
 

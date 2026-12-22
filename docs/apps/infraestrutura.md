@@ -171,6 +171,15 @@ rede real. Não houve chave, custo, alteração de Stage ou promoção nesta tar
 As rotas `/app/*` e os aliases anteriores dependem do mesmo fallback SPA; os
 testes locais não comprovam abertura direta dessa revisão no deploy público.
 
+## Ingestão de ofertas em Stage — spec 0086
+
+A entrada interna de lotes de ofertas (`POST /api/internal/discovery/v1/batches`) vem desligada
+(`DISCOVERY_ENABLED=false`) em `.env.example` e no Compose, e o `render.yaml` não define nenhuma
+variável `DISCOVERY_*`: em Stage ela responde `503 disabled`. Ligá-la exige `DISCOVERY_ENABLED=true`
+e um `DISCOVERY_SERVICE_TOKEN` de pelo menos 32 caracteres guardado só no ambiente; sem o token a API
+não inicia. Em `stage` e `production` a origem fictícia nunca é aceita, então não há lote útil
+enquanto não existir a fonte real (#469). Nada disto foi exercitado em Stage.
+
 ## Cadastro self-service em Stage — spec 0048
 
 O cadastro é desligado por padrão em todos os ambientes (`SIGNUP_ENABLED=false` em

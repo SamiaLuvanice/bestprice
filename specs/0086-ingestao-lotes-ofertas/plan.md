@@ -45,9 +45,9 @@ JSON devolvido com esses arquivos, os mesmos que n8n e a SPA vão consumir.
 | `DISCOVERY_RATE_LIMIT_PER_MINUTE` | `30` | 1–1000. |
 | `DISCOVERY_RETENTION_DAYS` | `7` | 1–365. Quanto tempo uma oferta vencida é mantida. |
 
-`.env.example` precisa listar as variáveis. Eu não pude ler esse arquivo nesta
-sessão (leitura bloqueada pela política de auto mode); a atualização fica como
-pendência explícita para quem puder editá-lo.
+O `.env.example` e o `docker-compose.yml` repassam as variáveis, com a descoberta
+desligada por padrão. O `render.yaml` não as define de propósito: em Stage a
+descoberta continua desligada.
 
 ## Persistência
 
@@ -144,5 +144,4 @@ offline da 0084 permanece.
   Teste cobre o corpo sem `Content-Length` correto.
 - Rota síncrona em threadpool: leitura do corpo é assíncrona, o trabalho de
   banco é síncrono. Nenhum psycopg síncrono no event loop.
-- O desvio do `.env.example` pode deixar a documentação de variáveis atrás do
-  código. Registrado como pendência.
+- Quem ligar a descoberta no Compose precisa definir `DISCOVERY_SERVICE_TOKEN`; sem ele a API não inicia.

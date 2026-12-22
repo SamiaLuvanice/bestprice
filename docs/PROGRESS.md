@@ -9,7 +9,7 @@ padrão, e guarda execuções, ofertas e a série de preço comparável no
 PostgreSQL. Reenvio com a mesma chave devolve o resultado original, conteúdo
 diferente é conflito e lotes simultâneos não duplicam. Nada toca o
 acompanhamento pessoal. Os portões do backend passaram (969 testes, 4 pulados
-que não são da descoberta). Pendentes: `.env.example`, Stage e a integração
+que não são da descoberta). Pendentes: Stage e a integração
 real. Ver [verificação e limites](../specs/0086-ingestao-lotes-ofertas/verification.md).
 
 ## 0085 — Jornada de descoberta e detalhe de ofertas no Figma
