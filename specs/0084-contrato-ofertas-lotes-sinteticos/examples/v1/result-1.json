@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "source": "synthetic",
+  "run_id": "lote-1",
+  "counts": {
+    "first": 3,
+    "duplicate": 1,
+    "conditional": 1,
+    "ambiguous_listing": 2,
+    "expired": 1,
+    "unknown_validity": 1,
+    "unavailable": 1,
+    "missing_price": 1,
+    "invalid_destination": 1
+  },
+  "results": [
+    {
+      "index": 0,
+      "external_id": "A",
+      "reason": "first"
+    },
+    {
+      "index": 1,
+      "external_id": "B",
+      "reason": "first"
+    },
+    {
+      "index": 2,
+      "external_id": "C",
+      "reason": "first"
+    },
+    {
+      "index": 3,
+      "external_id": "A2",
+      "reason": "duplicate"
+    },
+    {
+      "index": 4,
+      "external_id": "D",
+      "reason": "conditional"
+    },
+    {
+      "index": 5,
+      "external_id": "E",
+      "reason": "ambiguous_listing"
+    },
+    {
+      "index": 6,
+      "external_id": "F",
+      "reason": "ambiguous_listing"
+    },
+    {
+      "index": 7,
+      "external_id": "G",
+      "reason": "expired"
+    },
+    {
+      "index": 8,
+      "external_id": "H",
+      "reason": "unknown_validity"
+    },
+    {
+      "index": 9,
+      "external_id": "I",
+      "reason": "unavailable"
+    },
+    {
+      "index": 10,
+      "external_id": "J",
+      "reason": "missing_price"
+    },
+    {
+      "index": 11,
+      "external_id": "K",
+      "reason": "invalid_destination"
+    }
+  ]
+}

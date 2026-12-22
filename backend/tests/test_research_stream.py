@@ -1044,3 +1044,32 @@ def test_stream_security_refusal_discards_all_chunks_and_is_replayed(stream_env,
     with Session(engine) as session:
         assert session.scalar(select(Message)) is None
         assert session.scalar(select(AIRequest)).result is None
+
+
+def test_input_credential_prevents_stream_opening(stream_env, provider):
+    client, _, engine = stream_env
+    payload = chat_payload(message="Compare esta TV. token=FICTICIOSEMVALOR")
+    response = client.post("/api/ai/chat/stream", json=payload)
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "ai_guardrail_blocked"
+    assert "FICTICIOSEMVALOR" not in response.text
+    assert provider.calls == 0
+    with Session(engine) as session:
+        for model in (AIRequest, AIUsage, Conversation, Message):
+            assert session.scalar(select(model)) is None
+
+
+def test_stream_price_response(stream_env, provider, price_response):
+    client, _, engine = stream_env
+    text, expected = price_response
+    provider.events = [Delta(text[:12]), Delta(text[12:]), Generation(text, None)]
+    response, events = post_stream(client, chat_payload())
+    if expected is None:
+        assert [name for name, _ in events] == ["progress", "progress", "error"]
+        assert events[-1][1]["error"]["code"] == "ai_guardrail_blocked"
+        assert text[:12] not in response.text and "R$" not in response.text
+        with Session(engine) as session:
+            assert session.scalar(select(Message)) is None
+    else:
+        assert [data["text"] for name, data in events if name == "delta"] == [expected]
+        assert events[-1][1]["assistant_message"]["content"] == expected

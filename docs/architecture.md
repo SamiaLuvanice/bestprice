@@ -135,6 +135,10 @@ O navegador lê a resposta por `fetch`. Uma thread com sessão própria gera e s
 mesmo que a conexão caia. A rota libera a conexão de autenticação antes de transmitir
 e cada processo admite até oito gerações em stream. O servidor verifica a entrada
 antes de reservar cota e a geração completa antes de salvar e emitir texto (0078).
+O chat JSON, o SSE e a análise de comparações usam a mesma regra de saída para
+distinguir a confirmação de estoque da confirmação de preço e verificar se cada
+valor tem aviso ([0081](../specs/0081-avisos-de-preco/spec.md)). Se a regra bloquear
+a resposta, o SSE envia `error` sem emitir nenhum `delta` de texto.
 
 A [0079](../specs/0079-sse-resiliente-com-progresso/spec.md) acrescenta `progress`
 aos eventos `reset`, `delta`, `done` e `error`. A interface exibe etapas até receber
@@ -146,6 +150,8 @@ nova cota. Detalhes em
 [frontend](apps/frontend.md#resposta-do-assistente-em-stream--spec-0068). Sem opt-in e chave, geração retorna indisponibilidade;
 comparações e pesquisas salvas continuam acessíveis. A configuração gratuita e a
 qualidade do modelo real permanecem pendentes; o app não audita billing Google.
+
+No chat (JSON ou SSE) e na análise de comparações, o backend verifica o contexto antes de reservar cota ou chamar o Gemini. Uma credencial reconhecida em qualquer trecho, inclusive no histórico recuperado do PostgreSQL, bloqueia a solicitação inteira. A [regra de entrada da spec 0080](apps/backend.md#segurança-do-assistente) distingue a mensagem atual do histórico para orientar a recuperação.
 
 A spec 0048 acrescenta o cadastro self-service em `app/auth`, desligado por padrão.
 A SPA consulta `GET /api/auth/signup` para mostrar “Criar conta” e a rota
@@ -167,6 +173,14 @@ antes de qualquer outra checagem, e a SPA mostra a espera em minutos. Como o log
 sempre ligado, a API não inicia em stage/production sem os dois segredos. Detalhes em
 [backend](apps/backend.md#limite-de-tentativas-de-login--spec-0057) e pré-condição de
 Stage em [infraestrutura](apps/infraestrutura.md#limite-de-tentativas-de-login-em-stage--spec-0057).
+
+A spec 0082 grava senhas de conta com bcrypt em `app/auth/security.py`: pré-hash
+SHA-256 da senha em UTF-8 e depois `bcrypt` com `rounds=12` (dependência `bcrypt` no
+backend). Cadastro, provisionamento e redefinição pela operação usam o mesmo caminho;
+limites 12–1024 e o contrato HTTP não mudam. Hashes no formato anterior (`scrypt$…`)
+não autenticam e não há migração automática — em ambiente de teste, recriar ou
+redefinir a senha. Detalhes em
+[backend](apps/backend.md#cadastro-self-service--spec-0048).
 
 A spec 0060 dá à sessão duração por uso: ela termina após 24 horas sem requisição
 autenticada ou 7 dias após o login, o que vier primeiro. As regras ficam em

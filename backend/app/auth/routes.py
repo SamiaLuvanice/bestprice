@@ -280,7 +280,7 @@ LOGIN_OPENAPI = {"requestBody": {"required": True, "content": {
 
 
 def _authenticate(session: Session, payload: LoginRequest) -> User | None:
-    """Toda falha de credencial roda exatamente um scrypt de custo igual: o tempo não revela a conta."""
+    """Toda falha de credencial roda exatamente um bcrypt de custo igual: o tempo não revela a conta."""
     # O login não aplica o formato nome@domínio.tld: contas antigas continuam entrando.
     if len(payload.password) > PASSWORD_MAX_CHARS or len(payload.email) > EMAIL_MAX_CHARS:
         verify_password(DUMMY_PASSWORD, DUMMY_PASSWORD_HASH)

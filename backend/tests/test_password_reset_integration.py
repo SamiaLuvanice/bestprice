@@ -216,7 +216,7 @@ def reset_in_new_session(engine, email: str) -> None:
 
 
 def test_race_login_in_progress_cannot_keep_a_session_after_the_reset(engine) -> None:
-    """Login já leu a conta (scrypt em curso): o reset espera e apaga também a sessão criada."""
+    """Login já leu a conta (bcrypt em curso): o reset espera e apaga também a sessão criada."""
     email, user_id = new_account(engine)
     errors: list[BaseException] = []
     with Session(engine) as login_session:

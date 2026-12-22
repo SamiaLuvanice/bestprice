@@ -1,5 +1,59 @@
 # Progresso das specs
 
+## 0085 — Jornada de descoberta e detalhe de ofertas no Figma
+
+**22/12/2026 — implementada.** A [spec da #461](../specs/0085-figma-jornada-de-ofertas/spec.md)
+entrega 22 quadros desktop e 22 mobile no arquivo BestPrice IA, na versão
+`2435811645034021788`. O protótipo demonstra filtro, detalhe e volta à lista,
+incluindo a expiração de uma oferta. Salvar ou remover um favorito preserva a
+explicação por IA ou o aviso de indisponibilidade. O Monitoramento continua
+acessível pela navegação. A responsável pelo produto aprovou essa versão do
+Figma em 22/12/2026. O [PR #477](https://github.com/SamiaLuvanice/bestprice/pull/477)
+integrou a entrega em `develop` (`5984663`) e fechou a
+[issue #461](https://github.com/SamiaLuvanice/bestprice/issues/461). O
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/51074042231) passou.
+Ver [quadros e evidências](../specs/0085-figma-jornada-de-ofertas/verification.md).
+
+## 0084 — Contrato de ofertas e lotes sintéticos
+
+**21/12/2026 — implementada.** A [spec da #460](../specs/0084-contrato-ofertas-lotes-sinteticos/spec.md)
+define o [contrato v1](../specs/0084-contrato-ofertas-lotes-sinteticos/plan.md)
+e dois lotes fictícios. A [verificação](../specs/0084-contrato-ofertas-lotes-sinteticos/verification.md)
+registra 19 testes offline aprovados e o aceite de QA. A revisão independente
+aprovou o desempate entre campanhas e a paginação após correções.
+O [PR #473](https://github.com/SamiaLuvanice/bestprice/pull/473) integrou a
+entrega em `develop` (`497d83f`) e fechou a
+[#460](https://github.com/SamiaLuvanice/bestprice/issues/460). O
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/50855985060)
+passou. Nenhuma rota foi ativada. #469 e #471 seguem bloqueadas.
+
+## 0083 — Viabilidade de fontes de ofertas do Mercado Livre Brasil
+
+**20/12/2026 — pronta.** A [análise da #459](../specs/0083-viabilidade-fonte-ofertas/fontes.md)
+recomenda somente dados fictícios. Faltam licença, custo confirmado e amostra
+autorizada para medir cobertura. A coleta da página pública foi descartada.
+O piloto real (#469) e a homologação dependente (#471) seguem bloqueados.
+A [spec](../specs/0083-viabilidade-fonte-ofertas/spec.md) preserva o fluxo por
+URL e a validação oficial da #127. A revisão independente aprovou a decisão
+documental e a QA confirmou [AC01–AC08](../specs/0083-viabilidade-fonte-ofertas/verification.md).
+
+## 0082 — Senhas com bcrypt
+
+**17/12/2026 — implementada.** A [PR #452](https://github.com/SamiaLuvanice/bestprice/pull/452)
+integrou em `develop` (`b8bd20f`) a troca de `hashlib.scrypt` para bcrypt com pré-hash
+SHA-256 (`rounds=12`) em `app/auth/security.py`. Limites 12–1024 e contrato HTTP
+permanecem; hashes `scrypt$…` não autenticam (sem migração). A #451 foi fechada por PR
+policy. CI verde; `arch-reviewer` aprovou; QA AC01–AC06 aprovados. [Issue #450](https://github.com/SamiaLuvanice/bestprice/issues/450)
+fechada. Ver [verificação](../specs/0082-senhas-com-bcrypt/verification.md).
+
+## 0081 — Avisos de preço no assistente
+
+**17/12/2026 — pronta.** A [spec](../specs/0081-avisos-de-preco/spec.md) distingue estoque de preço e completa avisos parciais nas respostas do chat, SSE e análise de comparações. A revisão independente aprovou as correções. [Issue #448](https://github.com/SamiaLuvanice/bestprice/issues/448) · [Verificação](../specs/0081-avisos-de-preco/verification.md).
+
+## 0080 — Privacidade na entrada do assistente
+
+**16/12/2026 — pronta.** A [spec](../specs/0080-privacidade-na-entrada-do-assistente/spec.md) bloqueia credenciais reconhecidas antes do consumo de cota no chat, SSE e análise de comparações. Os oito casos de regressão passaram e a revisão independente aprovou o diff. [Issue #446](https://github.com/SamiaLuvanice/bestprice/issues/446) · [Verificação](../specs/0080-privacidade-na-entrada-do-assistente/verification.md).
+
 ## 0079 — Progresso e recuperação de respostas do Assistente via SSE
 
 **15/12/2026 — implementada.** A [spec](../specs/0079-sse-resiliente-com-progresso/spec.md)

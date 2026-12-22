@@ -1,0 +1,34 @@
+[
+  {
+    "at": "2027-01-15T10:00:00Z",
+    "request": "batch-1",
+    "response": "result-1",
+    "visible": ["A", "B", "C", "D"],
+    "comparable": ["A", "B", "C"],
+    "history_size": 3
+  },
+  {
+    "at": "2027-01-15T10:05:00Z",
+    "request": "batch-1",
+    "response": "result-1",
+    "visible": ["A", "B", "C", "D"],
+    "comparable": ["A", "B", "C"],
+    "history_size": 3
+  },
+  {
+    "at": "2027-01-15T10:30:00Z",
+    "request": "batch-2",
+    "response": "result-2",
+    "visible": ["A", "C", "B", "D"],
+    "comparable": ["A", "C", "B"],
+    "history_size": 4
+  },
+  {
+    "at": "2027-01-15T11:00:00Z",
+    "request": null,
+    "response": null,
+    "visible": ["A", "C", "D"],
+    "comparable": ["A", "C"],
+    "history_size": 4
+  }
+]
