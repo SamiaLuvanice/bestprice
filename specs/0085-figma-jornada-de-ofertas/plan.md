@@ -31,13 +31,15 @@ frames, navegação de protótipo e documentação, sem código de aplicação.
 - O carregamento preserva o local dos resultados. O vazio geral se distingue
   da busca sem resultados. A falha mantém a consulta para nova tentativa.
 - Favoritos é uma ação opcional separada no detalhe. A explicação da IA usa uma
-  região opcional abaixo dos dados com estado indisponível independente do preço.
-  A atribuição, quando exigida, fica junto à procedência e usa texto da fonte.
+  região opcional abaixo dos dados. O protótipo tem quatro combinações por
+  plataforma. A ação de salvar ou remover liga quadros com o mesmo conteúdo de
+  IA e preserva a rolagem. A atribuição, quando exigida, fica junto à procedência
+  e usa texto da fonte.
 
 ## Riscos e verificação
 
 Em mobile, o quarto destino precisa caber com rótulo e área de toque. O título
-longo deve quebrar sem empurrar o preço para fora do cartão. Validar dois pontos
-de partida, cada quadro, reações e dimensões. A ordem por teclado e a semântica
-da aplicação serão verificadas quando a SPA for implementada. A evidência do
+longo deve quebrar sem empurrar o preço para fora do cartão. Validar os pontos
+de partida da jornada e de favoritos, os quadros, as transições e as dimensões.
+A ordem por teclado e a semântica da aplicação serão verificadas quando a SPA for implementada. A evidência do
 Figma fica em [verification.md](verification.md) com o status da aprovação.

@@ -3,8 +3,9 @@
 ## Versão e pontos de partida
 
 Arquivo [BestPrice IA](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA).
-Versão **0085 — Descoberta e detalhe de ofertas**, ID `2435806620443673739`,
-salva em 22/12/2026. Pontos de partida no modo Apresentar:
+Versão **0085 — Favoritos independentes da explicação por IA**, ID `2435811645034021788`,
+salva em 22/12/2026. A versão anterior da jornada era `2435806620443673739`.
+Pontos de partida no modo Apresentar:
 [Desktop](https://www.figma.com/proto/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=356-862&page-id=6%3A83&starting-point-node-id=356%3A862&scaling=scale-down&content-scaling=fixed) e
 [Mobile](https://www.figma.com/proto/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=356-995&page-id=6%3A521&starting-point-node-id=356%3A995&scaling=scale-down&content-scaling=fixed).
 Os links usam as permissões do arquivo existente.
@@ -32,8 +33,10 @@ para acomodar as instruções.
 | B · Oferta vencida | `/app/ofertas/B` | [357:346](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-346) | [357:2049](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-2049) |
 | C · Título longo e sem imagem | `/app/ofertas/C` | [357:647](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-647) | [357:2359](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-2359) |
 | D · R$ 90,00 com cupom | `/app/ofertas/D` | [356:1407](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=356-1407) | [357:1733](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-1733) |
-| A · Favoritos e IA indisponível | Variante de `/app/ofertas/A` | [357:423](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-423) | [357:2129](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-2129) |
-| A · Favorito salvo e explicação opcional | Variante de `/app/ofertas/A` | [357:535](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-535) | [357:2244](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-2244) |
+| A · Sem favorito e IA indisponível | Variante de `/app/ofertas/A` | [357:423](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-423) | [357:2129](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-2129) |
+| A · Favorito salvo e IA indisponível | Variante de `/app/ofertas/A` | [357:3397](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-3397) | [357:3629](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-3629) |
+| A · Sem favorito e explicação por IA | Variante de `/app/ofertas/A` | [357:3494](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-3494) | [357:3729](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-3729) |
+| A · Favorito salvo e explicação por IA | Variante de `/app/ofertas/A` | [357:535](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-535) | [357:2244](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-2244) |
 | Entrada do Monitoramento | `/produtos` (existente) | [356:1601](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=356-1601) | [357:1948](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-1948) |
 | Saída simulada à loja | Interação de detalhe | [356:1648](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=356-1648) | [357:2002](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-2002) |
 | Handoff · Foco e semântica | Anotação de design | [357:1014](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-1014) | [357:2737](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-2737) |
@@ -41,8 +44,8 @@ para acomodar as instruções.
 ## Critérios de aceite
 
 - **AC01 — demonstrado.** A auditoria pela API de plugins do editor encontrou
-  20 quadros por plataforma, 527 nós de texto no desktop, 478 no mobile e
-  75 instâncias dos componentes existentes em cada página. SF Pro e Geist
+  22 quadros por plataforma, 611 nós de texto no desktop, 560 no mobile e
+  83 instâncias dos componentes existentes em cada página. SF Pro e Geist
   Mono são as famílias dos nós de texto. Os nomes, lojas, destino
   `ofertas.invalid` e horários exibidos são exemplos sintéticos da 0084.
   A imagem fictícia do fone preto foi gerada com o ImageGen e inserida como
@@ -58,7 +61,7 @@ para acomodar as instruções.
   filtrada nos dois formatos. Ao voltar do estado vencido, a lista manteve
   os filtros e exibiu somente A e C. O destino mobile **Monitorar** abriu o
   quadro com campo de link e ação **Monitorar preço**. A auditoria registrou
-  98 nós com interações em cada plataforma.
+  108 nós com interações em cada plataforma.
 - **AC03 — demonstrado.** As duas páginas têm os estados vinculados na
   tabela. Em mobile, cliquei em **Tentar novamente** e observei o
   carregamento seguido da lista geral. A busca simulada por **Microfone**
@@ -82,6 +85,18 @@ para acomodar as instruções.
   de produto e design está pendente. Use a versão acima e os dois pontos de
   partida para revisar a entrada de Ofertas e a navegação mobile com quatro
   destinos.
+
+- **AC06 — demonstrado.** A auditoria confirmou as oito transições de clique
+  de favoritos nos dois formatos. Cada clique alterna apenas entre os dois
+  quadros com o mesmo estado de IA. Os oito destinos preservam a rolagem.
+  No modo Apresentar, salvei e removi em desktop com explicação disponível e
+  conferi o mesmo resumo. Em mobile, salvei e removi com IA indisponível e
+  conferi a mesma mensagem antes e depois.
+
+| Explicação | Desktop | Mobile |
+| --- | --- | --- |
+| Disponível | [Iniciar com resumo](https://www.figma.com/proto/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-3494&page-id=6%3A83&starting-point-node-id=357%3A3494&scaling=scale-down&content-scaling=fixed) | [Iniciar com resumo](https://www.figma.com/proto/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-3729&page-id=6%3A521&starting-point-node-id=357%3A3729&scaling=scale-down&content-scaling=fixed) |
+| Indisponível | [Iniciar com aviso](https://www.figma.com/proto/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-423&page-id=6%3A83&starting-point-node-id=357%3A423&scaling=scale-down&content-scaling=fixed) | [Iniciar com aviso](https://www.figma.com/proto/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-2129&page-id=6%3A521&starting-point-node-id=357%3A2129&scaling=scale-down&content-scaling=fixed) |
 
 ## Método e limites
 
@@ -108,11 +123,13 @@ words, people, accessories, or packaging.”
 - `node .agents/scripts/gates.mjs --scope automation --skip-install` passou
   na repetição autorizada, com **117 testes aprovados**, projeções do harness
   válidas e orçamento de imagens aprovado. Na primeira execução, quatro
-  testes de automação falharam no ambiente restrito e um foi pulado.
+  testes de automação falharam no ambiente restrito e um foi pulado. A revisão
+  de favoritos repetiu os portões com os 117 testes aprovados.
 - `git diff --check` passou. A revisão do diff conferiu os links de spec,
   o escopo somente de design e a rastreabilidade dos critérios. Revisão
   independente e aprovação de design pendentes.
 - `node .agents/scripts/docs-impact.mjs` não listou documentos do mapa
   de impacto. O andamento consta em [PROGRESS.md](../../docs/PROGRESS.md).
-- Gates de backend e frontend fora do escopo desta entrega de design. O CI
-  do PR fará a validação de integração.
+- Gates locais de backend e frontend fora do escopo desta entrega de design.
+  O [CI da entrega inicial](https://github.com/SamiaLuvanice/bestprice/actions/runs/51068528277)
+  passou com backend, frontend e automação. O PR #477 acompanha o CI da revisão.

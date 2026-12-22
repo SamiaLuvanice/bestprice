@@ -6,3 +6,4 @@
 - [x] T4 — Conectar e conferir a navegação do protótipo nos dois formatos.
 - [x] T5 — Salvar a versão, registrar evidência e a pendência de aprovação, executar portões aplicáveis e preparar o PR.
 - [ ] T6 — Obter a aprovação de design e a revisão do PR.
+- [x] T7 — Conferir que salvar e remover favorito preservam a explicação ou o aviso de IA nos dois formatos.

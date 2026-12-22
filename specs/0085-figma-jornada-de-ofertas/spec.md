@@ -40,7 +40,8 @@ lista e detalhe, o detalhe sinaliza o vencimento e oferece voltar à lista.
 
 A vitrine é utilizável com os dados do contrato. Favoritos e explicação por
 IA são incrementos opcionais. Cada um ocupa uma região que pode ser omitida
-e salvar um favorito é uma ação distinta de monitorar um anúncio.
+e salvar um favorito é uma ação distinta de monitorar um anúncio. Salvar ou
+remover um favorito preserva a explicação exibida ou o aviso de indisponibilidade.
 
 ## Critérios de aceite
 
@@ -49,6 +50,7 @@ e salvar um favorito é uma ação distinta de monitorar um anúncio.
 - [ ] **AC03** — Há exemplos de carregamento, vitrine vazia, busca sem resultados, oferta vencida, erro com nova tentativa, IA indisponível, imagem ausente e título longo.
 - [ ] **AC04** — A condição do preço aparece em texto. A primeira observação fica sem selo de queda e a referência comercial se distingue do preço anterior. O desenho indica foco, ordem de teclado, rótulos e requisitos de contraste. Origem, horário, validade, motivo da ordenação e eventual atribuição têm lugar definido.
 - [ ] **AC05** — O handoff identifica a aprovação de design ou registra a aprovação como pendente e indica os quadros para revisão.
+- [ ] **AC06** — Em desktop e mobile, salvar ou remover um favorito mantém o estado atual da explicação por IA. Com explicação disponível, o mesmo resumo permanece visível. Com IA indisponível, o aviso permanece visível.
 
 ## Fora de escopo
 
