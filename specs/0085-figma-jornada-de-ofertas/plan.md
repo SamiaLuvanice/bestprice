@@ -16,9 +16,10 @@ frames, navegação de protótipo e documentação, sem código de aplicação.
 ## Fluxo e conteúdo
 
 - Na lista, busca por termo, categoria e filtro de preço comparável. O exemplo
-  usa Áudio e a faixa de R$ 80,00 a R$ 100,00 para demonstrar A, B e C ordenados
-  pelo preço comparável, com desempate do contrato. D aparece na lista geral
-  com cupom. O motivo começa pela ordem selecionada e fica explícito no detalhe.
+  usa Áudio e a faixa de R$ 80,00 a R$ 100,00. D aparece com cupom na lista
+  geral. Ao ordenar por menor preço comparável, o contrato 0084 determina A,
+  B e C. O protótipo aprovado exibe A, C e B e ilustra o desempate por recência
+  no detalhe. A SPA deve usar ID crescente no empate e explicar a ordem exibida.
 - O detalhe usa a sequência título, preço, condição, validade, link externo e
   procedência, com histórico quando houver observações comparáveis. Uma
   referência comercial aparece como informação da fonte. A saída do protótipo

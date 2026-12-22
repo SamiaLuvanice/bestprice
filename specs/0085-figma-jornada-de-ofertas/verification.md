@@ -81,11 +81,9 @@ para acomodar as instruções.
   Contrastes medidos nos tokens usados: texto secundário sobre superfície
   **5,57:1**, foco rosa sobre superfície **5,37:1**, texto sobre verde de
   ação **12,41:1**, aviso de condição **5,51:1** e texto de queda **6,01:1**.
-- **AC05 — pendência registrada.** A aprovação da referência pela responsável
-  de produto e design está pendente. Use a versão acima e os dois pontos de
-  partida para revisar a entrada de Ofertas e a navegação mobile com quatro
-  destinos.
-
+- **AC05 — aprovado.** A responsável pelo produto aprovou expressamente em
+  22/12/2026 o design da versão Figma `2435811645034021788`, com os quadros
+  desktop e mobile vinculados acima.
 - **AC06 — demonstrado.** A auditoria confirmou as oito transições de clique
   de favoritos nos dois formatos. Cada clique alterna apenas entre os dois
   quadros com o mesmo estado de IA. Os oito destinos preservam a rolagem.
@@ -99,6 +97,13 @@ para acomodar as instruções.
 | Indisponível | [Iniciar com aviso](https://www.figma.com/proto/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-423&page-id=6%3A83&starting-point-node-id=357%3A423&scaling=scale-down&content-scaling=fixed) | [Iniciar com aviso](https://www.figma.com/proto/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=357-2129&page-id=6%3A521&starting-point-node-id=357%3A2129&scaling=scale-down&content-scaling=fixed) |
 
 ## Método e limites
+
+- **Desempate por preço.** Na consulta do cenário das 10h30 UTC, o protótipo
+  aprovado exibe A, C e B sob **Menor preço comparável** e ilustra um desempate
+  por recência no detalhe. B e C custam R$ 99,90. O desempate por ID crescente
+  no [contrato 0084](../0084-contrato-ofertas-lotes-sinteticos/plan.md) produz A,
+  B e C. A implementação da SPA deve seguir o contrato para a posição e sua
+  explicação. A diferença no protótipo fica registrada para revisão no PR #477.
 
 O MCP oficial abriu o arquivo, identificou componentes e criou os primeiros
 quadros. O limite do Starter interrompeu as demais chamadas. Com autorização
@@ -124,12 +129,17 @@ words, people, accessories, or packaging.”
   na repetição autorizada, com **117 testes aprovados**, projeções do harness
   válidas e orçamento de imagens aprovado. Na primeira execução, quatro
   testes de automação falharam no ambiente restrito e um foi pulado. A revisão
-  de favoritos repetiu os portões com os 117 testes aprovados.
+  de favoritos repetiu os portões com os 117 testes aprovados. O registro da
+  aprovação executou novamente os portões com **117 testes aprovados**.
 - `git diff --check` passou. A revisão do diff conferiu os links de spec,
-  o escopo somente de design e a rastreabilidade dos critérios. Revisão
-  independente e aprovação de design pendentes.
+  o escopo somente de design e a rastreabilidade dos critérios. A revisão
+  independente e a conferência documental de QA identificaram o desempate
+  ilustrativo e validaram a rastreabilidade dos quadros e dos cenários.
+  A revisão no GitHub permanece aberta.
 - `node .agents/scripts/docs-impact.mjs` não listou documentos do mapa
   de impacto. O andamento consta em [PROGRESS.md](../../docs/PROGRESS.md).
 - Gates locais de backend e frontend fora do escopo desta entrega de design.
   O [CI da entrega inicial](https://github.com/SamiaLuvanice/bestprice/actions/runs/51068528277)
-  passou com backend, frontend e automação. O PR #477 acompanha o CI da revisão.
+  passou com backend, frontend e automação. O [CI da revisão de favoritos](https://github.com/SamiaLuvanice/bestprice/actions/runs/51070382112)
+  também passou no commit `d31c166`. O [PR #477](https://github.com/SamiaLuvanice/bestprice/pull/477)
+  acompanha o CI da aprovação e a revisão no GitHub.

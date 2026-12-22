@@ -49,7 +49,7 @@ remover um favorito preserva a explicação exibida ou o aviso de indisponibilid
 - [ ] **AC02** — Em ambos os formatos, a pessoa aplica filtros, abre uma oferta, inspeciona as condições e volta à lista com os filtros e a posição preservados. A entrada por link é acessível pela navegação de Monitoramento.
 - [ ] **AC03** — Há exemplos de carregamento, vitrine vazia, busca sem resultados, oferta vencida, erro com nova tentativa, IA indisponível, imagem ausente e título longo.
 - [ ] **AC04** — A condição do preço aparece em texto. A primeira observação fica sem selo de queda e a referência comercial se distingue do preço anterior. O desenho indica foco, ordem de teclado, rótulos e requisitos de contraste. Origem, horário, validade, motivo da ordenação e eventual atribuição têm lugar definido.
-- [ ] **AC05** — O handoff identifica a aprovação de design ou registra a aprovação como pendente e indica os quadros para revisão.
+- [x] **AC05** — O handoff identifica a aprovação de design ou registra a aprovação como pendente e indica os quadros para revisão.
 - [ ] **AC06** — Em desktop e mobile, salvar ou remover um favorito mantém o estado atual da explicação por IA. Com explicação disponível, o mesmo resumo permanece visível. Com IA indisponível, o aviso permanece visível.
 
 ## Fora de escopo
@@ -57,11 +57,17 @@ remover um favorito preserva a explicação exibida ou o aviso de indisponibilid
 Alterações na SPA, ingestão, remodelagem do Assistente, coleta de ofertas reais,
 publicação externa do protótipo e implementação de favoritos ou IA.
 
-## Perguntas em aberto
+## Design aprovado
 
-A entrada proposta é um quarto destino principal, **Ofertas**. A revisão de
-design valida esse posicionamento e a densidade no rodapé mobile. A linha de
-atribuição só aparece quando a fonte fornecer o texto. Nesta demonstração a
-origem é sintética e os horários são exibidos em Brasília.
+A responsável pelo produto aprovou em 22/12/2026 a versão Figma
+`2435811645034021788` do BestPrice IA, com a entrada **Ofertas** como quarto
+destino no desktop e no mobile. A [verificação](verification.md) registra os
+quadros aprovados e os fluxos interativos. No exemplo do Figma, C aparece
+antes de B ao ordenar pelo menor preço. Na implementação, o empate segue
+por ID crescente, conforme o [contrato 0084](../0084-contrato-ofertas-lotes-sinteticos/plan.md).
+
+A linha de atribuição só aparece quando a fonte fornecer o texto. Na
+referência aprovada, a origem é sintética e os horários são exibidos em
+Brasília.
 
 [Prompt do implementador](prompt-implementador.md)
