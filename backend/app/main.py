@@ -9,6 +9,9 @@ from pydantic import BaseModel
 from app.auth.routes import router as auth_router
 from app.auth.sessions import renewed_session_cookie
 from app.auth.settings import login_settings, signup_settings
+from app.discovery.errors import DiscoveryError, discovery_error_handler
+from app.discovery.routes import router as discovery_router
+from app.discovery.settings import discovery_settings
 from app.errors import ApiError, api_error_handler, validation_error_handler
 from app.health import database_available
 from app.marketplace.oauth_routes import router as marketplace_oauth_router
@@ -27,6 +30,7 @@ async def lifespan(_app: FastAPI):
     # Falha rápida: configuração inválida do cadastro ou do limite de login impede a API de subir.
     signup_settings()
     login_settings()
+    discovery_settings()
     cleanup_task = asyncio.create_task(cleanup_loop())
     try:
         yield
@@ -38,6 +42,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.add_exception_handler(ApiError, api_error_handler)
+app.add_exception_handler(DiscoveryError, discovery_error_handler)
 app.add_exception_handler(RequestValidationError, validation_error_handler)
 app.middleware("http")(renewed_session_cookie)
 app.include_router(auth_router)
@@ -45,6 +50,7 @@ app.include_router(product_router)
 app.include_router(dashboard_router)
 app.include_router(marketplace_oauth_router)
 app.include_router(research_router)
+app.include_router(discovery_router)
 
 
 @app.get("/api/health", response_model=HealthResponse)

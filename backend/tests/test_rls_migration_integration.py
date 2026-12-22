@@ -28,6 +28,11 @@ PUBLIC_TABLES = {
     "signup_attempts",
     "login_failures",
     "worker_heartbeats",
+    "discovery_runs",
+    "discovery_offers",
+    "discovery_price_observations",
+    "discovery_run_items",
+    "discovery_request_attempts",
 }
 
 
