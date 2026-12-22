@@ -2,13 +2,16 @@
 
 ## 0085 — Jornada de descoberta e detalhe de ofertas no Figma
 
-**22/12/2026 — pronta, design aprovado.** A [spec da #461](../specs/0085-figma-jornada-de-ofertas/spec.md)
+**22/12/2026 — implementada.** A [spec da #461](../specs/0085-figma-jornada-de-ofertas/spec.md)
 entrega 22 quadros desktop e 22 mobile no arquivo BestPrice IA, na versão
 `2435811645034021788`. O protótipo demonstra filtro, detalhe e volta à lista,
 incluindo a expiração de uma oferta. Salvar ou remover um favorito preserva a
 explicação por IA ou o aviso de indisponibilidade. O Monitoramento continua
 acessível pela navegação. A responsável pelo produto aprovou essa versão do
-Figma em 22/12/2026. A entrega segue para revisão no [PR #477](https://github.com/SamiaLuvanice/bestprice/pull/477).
+Figma em 22/12/2026. O [PR #477](https://github.com/SamiaLuvanice/bestprice/pull/477)
+integrou a entrega em `develop` (`5984663`) e fechou a
+[issue #461](https://github.com/SamiaLuvanice/bestprice/issues/461). O
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/51074042231) passou.
 Ver [quadros e evidências](../specs/0085-figma-jornada-de-ofertas/verification.md).
 
 ## 0084 — Contrato de ofertas e lotes sintéticos

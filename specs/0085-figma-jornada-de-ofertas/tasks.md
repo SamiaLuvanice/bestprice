@@ -7,4 +7,5 @@
 - [x] T5 — Salvar a versão, registrar evidência e a pendência de aprovação, executar portões aplicáveis e preparar o PR.
 - [x] T6 — Registrar a aprovação da versão Figma pela responsável pelo produto.
 - [x] T7 — Conferir que salvar e remover favorito preservam a explicação ou o aviso de IA nos dois formatos.
-- [ ] T8 — Revisar o PR #477 antes da integração. O desempate ilustrativo está registrado na verificação.
+- [x] T8 — Revisar o PR #477 e registrar o desempate ilustrativo observado na referência.
+- [x] T9 — Integrar o PR #477 em `develop`, conferir o fechamento da issue #461 e confirmar o CI pós-merge.
