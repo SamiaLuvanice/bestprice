@@ -123,6 +123,30 @@ descartável cobrem upgrade com RLS ativo, downgrade e o inventário RLS de
 promoção). Ver [backend](apps/backend.md) e a
 [verificação 0067](../specs/0067-prontidao-alertas-operacionais/verification.md).
 
+A migration `20261222_discovery_ingestion.py` (revisão `20261222discoveryingest`, após
+`20261203workerheartbeat`; spec 0086) cria as cinco tabelas da ingestão de ofertas, mapeadas em
+`backend/app/discovery/models.py` e registradas em `backend/alembic/env.py`, e habilita RLS em todas,
+sem políticas, como nas demais tabelas `public`; o head do código passa a `20261222discoveryingest`.
+Nenhuma tem chave estrangeira para `users`, `products` ou `tracked_products`: a descoberta é separada do
+acompanhamento pessoal, e o downgrade apenas remove as cinco tabelas, sem tocar em dado pessoal. O
+inventário RLS de `test_rls_migration_integration.py` inclui as novas tabelas. Os testes de
+integração da migration (`test_discovery_migration_integration.py`) exigem `TEST_DATABASE_URL`; esta
+sincronização de documentação não os executou, e a revisão não foi aplicada em Stage.
+
+| Tabela discovery | Conteúdo e relação principal |
+|---|---|
+| `discovery_runs` | Um lote recebido: `source`, `run_id`, `content_hash` (SHA-256 do conteúdo canônico), `received_at`, `counts` JSON; única por `(source, run_id)`, o que dá a idempotência |
+| `discovery_offers` | Oferta atual por identidade única `(source, listing_id, seller_id, variant)`: título, categoria, destino, `price` e `reference_price` `NUMERIC(12,2)` (positivos), moeda `BRL`, frete, condição, `expires_at` (sempre maior que `last_observed_at`), `first_observed_at`, `last_observed_at` (última consulta aceita) e `last_changed_at` (última mudança de preço, nulo antes dela); `last_run_id` com `ON DELETE SET NULL` |
+| `discovery_price_observations` | Série comparável: só `first` e `changed` (CHECK em `reason`), `price` positivo e `observed_at`; única por `(offer_id, observed_at)`; cascata com a oferta, `run_id` com `SET NULL` |
+| `discovery_run_items` | Resultado de cada item do lote: PK `(run_id, position)`, `external_id` e `reason`; cascata com a execução, `offer_id` com `SET NULL`; permite repetir a resposta de um lote já recebido |
+| `discovery_request_attempts` | Pedidos recentes para o limite por minuto: `id` `BIGINT GENERATED ALWAYS AS IDENTITY` e `attempted_at` `timestamptz`, com índice por instante; sem relação com outras tabelas |
+
+A retenção é de 7 dias por padrão (`DISCOVERY_RETENTION_DAYS`, 1 a 365): `purge_database`, na partida da API e a cada
+hora, apaga ofertas cuja validade passou além da retenção e execuções recebidas além dela, com observações e itens em
+cascata; as tentativas do limite são apagadas pela própria verificação, que descarta as anteriores à janela de 1
+minuto. Uma única chave de lock consultivo de escrita serializa os lotes e a própria purga, e o limite usa outra. Ver
+[backend](apps/backend.md#ingestão-de-lotes-de-ofertas--spec-0086).
+
 Valores monetários persistem como `NUMERIC(18,2)`; o cliente Mercado Livre já entrega o preço arredondado a centavos (`ROUND_HALF_UP`), então o valor comparado é o mesmo persistido. Instantes usam colunas com fuso; `backend/app/db.py` executa `SET TIME ZONE 'UTC'` em cada nova conexão SQLAlchemy (em autocommit, para sobreviver a rollbacks), e a API serializa os instantes com `Z` independentemente do fuso padrão do servidor. Há índices para próxima consulta, vínculos ativos por usuário, histórico por publicação e instante, histórico por publicação e preço (`ix_price_history_product_price`, spec 0066), eventos por publicação e notificações por usuário. Os detalhes de colunas e constraints estão nos modelos e na migration. Histórico e publicação são compartilhados; vínculo, alerta, sessão e notificação têm escopo individual.
 
 Cadastro e atualização de uma mesma publicação são serializados por `pg_try_advisory_lock` (chave derivada do `external_id`), de nível de sessão e mantido em conexão dedicada em AUTOCOMMIT; a sessão de domínio confirma a leitura antes da chamada HTTP externa, para que nenhuma transação fique aberta durante a consulta. A API espera até 5 segundos pela trava e o worker não espera. A avaliação e a edição de um alerta usam trava de linha em `price_alerts` no PostgreSQL; a avaliação compartilhada trava os alertas da publicação em ordem de chave primária e as rotas travam apenas o alerta envolvido, o que evita deadlock entre alertas de usuários distintos. Depois de esperar outra transação, a sessão recarrega o estado do alerta antes de decidir a notificação ou a próxima revisão. Criação, edição e exclusão de alerta e interrupção do monitoramento também travam e recarregam `tracked_products` antes de decidir pelo estado `active`. A restrição única de `notifications` permanece como proteção adicional. Testes com duas sessões confirmaram uma notificação por episódio, revisões sequenciais, alerta desabilitado nas duas ordens de edição/interrupção e um alerta com uma notificação no cadastro simultâneo; a segunda tentativa retorna `alert_already_exists`.
