@@ -28,6 +28,10 @@ Um teste existente precisou mudar: `test_operational_readiness.py` fixa a revis�
 (`HEAD`), que passou de `20261203workerheartbeat` para `20261222discoveryingest`. A mudança é
 a esperada de qualquer migração nova, sem afrouxar o teste. O teste de RLS ganhou as cinco tabelas novas.
 
+## Integração · 22/12/2026
+
+O [PR #482](https://github.com/SamiaLuvanice/bestprice/pull/482) foi integrado em `develop` no commit `0c2153e`, com todos os checks do CI verdes na versão final (`dc51b70`), e fechou a [issue #462](https://github.com/SamiaLuvanice/bestprice/issues/462). O [CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/51147500953) de `develop` passou. A spec passou a `implementada` na [issue #483](https://github.com/SamiaLuvanice/bestprice/issues/483). Continuam pendentes, sem evidência: exercitar a rota, a migração e a purga em Stage, e a integração com a fonte real (#469).
+
 ## `/verify` final · 22/12/2026
 
 `TEST_DATABASE_URL=… node .agents/scripts/gates.mjs`, todos os portões do `harness.yaml`, com PostgreSQL real, sobre o código final:

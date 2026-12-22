@@ -3,7 +3,7 @@ numero: 0086
 titulo: Ingestão de lotes de ofertas com histórico preservado
 tipo: feature
 prioridade: P1
-status: pronta
+status: implementada
 toca: [backend, contrato]
 depende_de: [0013, 0067, 0084]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/462
