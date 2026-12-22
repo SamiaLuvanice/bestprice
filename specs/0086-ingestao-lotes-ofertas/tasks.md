@@ -8,6 +8,6 @@
 - [x] T6 · Rota, configuração, credencial de serviço, limite de pedidos, tamanho e erros planos, com testes HTTP. Verifica: AC08, AC09, AC11.
 - [x] T7 · Ligar a retenção ao `purge_database` e a configuração à partida da API. Verifica: AC07, AC08.
 - [x] T8 · Portões do backend (`gates.mjs --scope backend`, inclui ruff e complexidade) com contagem positiva (969 aprovados, 4 pulados que não são da descoberta).
-- [ ] T9 · Revisão independente feita pelo arch-reviewer (achados corrigidos), `docs-impact`, `verification.md` e `docs/PROGRESS.md` feitos. QA independente feito (achados corrigidos). Pendentes: commit e PR para `develop` com `Closes #462`.
+- [x] T9 · Revisão independente (arch-reviewer) e QA independente feitas, com os achados corrigidos; `docs-impact`, `verification.md` e `docs/PROGRESS.md` sincronizados; [PR #482](https://github.com/SamiaLuvanice/bestprice/pull/482) integrado em `develop` (`0c2153e`) com CI verde.
 
 Fora desta entrega: lista e detalhe, indicadores, n8n, interface e fonte real.
