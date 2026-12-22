@@ -135,11 +135,26 @@ words, people, accessories, or packaging.”
   o escopo somente de design e a rastreabilidade dos critérios. A revisão
   independente e a conferência documental de QA identificaram o desempate
   ilustrativo e validaram a rastreabilidade dos quadros e dos cenários.
-  A revisão no GitHub permanece aberta.
+  A revisão do commit `f6e0348` confirmou o registro do desempate antes da
+  integração.
 - `node .agents/scripts/docs-impact.mjs` não listou documentos do mapa
   de impacto. O andamento consta em [PROGRESS.md](../../docs/PROGRESS.md).
 - Gates locais de backend e frontend fora do escopo desta entrega de design.
   O [CI da entrega inicial](https://github.com/SamiaLuvanice/bestprice/actions/runs/51068528277)
   passou com backend, frontend e automação. O [CI da revisão de favoritos](https://github.com/SamiaLuvanice/bestprice/actions/runs/51070382112)
-  também passou no commit `d31c166`. O [PR #477](https://github.com/SamiaLuvanice/bestprice/pull/477)
-  acompanha o CI da aprovação e a revisão no GitHub.
+  também passou no commit `d31c166`. O [CI do PR #477 após a saída do rascunho](https://github.com/SamiaLuvanice/bestprice/actions/runs/51072284489)
+  foi aprovado no commit `f6e0348`.
+
+## Integração em develop · 22/12/2026
+
+`gh pr view 477` confirmou o merge do [PR #477](https://github.com/SamiaLuvanice/bestprice/pull/477)
+em `develop` no commit `5984663`. `gh issue view 461` confirmou o fechamento
+nativo da [issue #461](https://github.com/SamiaLuvanice/bestprice/issues/461).
+`gh run view 51074042231` confirmou o [CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/51074042231)
+com backend, frontend, automação, segurança e o check agregador **CI**
+aprovados no SHA da integração. A política de commits e a política de PR
+foram puladas na execução de `push`, conforme o workflow.
+
+A conclusão cobre o desenho aprovado no Figma e o protótipo com dados
+sintéticos. O registro de encerramento documental está vinculado à
+[issue #478](https://github.com/SamiaLuvanice/bestprice/issues/478).
