@@ -57,6 +57,13 @@ services:
       DISCOVERY_SYNTHETIC_ENABLED: ${DISCOVERY_SYNTHETIC_ENABLED:-false}
       DISCOVERY_RATE_LIMIT_PER_MINUTE: ${DISCOVERY_RATE_LIMIT_PER_MINUTE:-30}
       DISCOVERY_RETENTION_DAYS: ${DISCOVERY_RETENTION_DAYS:-7}
+      DISCOVERY_SYNTHETIC_DIR: /app/synthetic
+    volumes:
+      # Lotes fictícios da spec 0084: só lidos quando a origem sintética está liberada (spec 0087).
+      - ./specs/0084-contrato-ofertas-lotes-sinteticos/examples/v1:/app/synthetic:ro
+    networks:
+      - default
+      - automation
     depends_on:
       db:
         condition: service_healthy
@@ -85,5 +92,35 @@ services:
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
 
+  # Agenda da coleta de ofertas (spec 0087). Só sobe com COMPOSE_PROFILES=n8n e não alcança o banco.
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.49.9
+    profiles: ["n8n"]
+    environment:
+      BESTPRICE_API_URL: http://backend:8000
+      # O fluxo lê BESTPRICE_API_URL por expressão. Não acrescente segredo a este ambiente: a
+      # credencial fica cifrada no n8n, e a chave de cifra, no volume.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      GENERIC_TIMEZONE: America/Sao_Paulo
+      TZ: America/Sao_Paulo
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "168"
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - n8n-data:/home/node/.n8n
+    networks:
+      - automation
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+
+networks:
+  automation:
+
 volumes:
   db-data:
+  n8n-data:
