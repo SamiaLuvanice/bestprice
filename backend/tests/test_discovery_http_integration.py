@@ -148,7 +148,7 @@ def test_the_batch_log_has_run_source_and_counts_but_no_secret_or_payload(engine
         post(document, token="errado-" + TOKEN)  # 403
         post(document, token=None)  # 401
         post({**document, "version": 2})  # 422
-    messages = [r.getMessage() for r in caplog.records if r.name == "app.discovery.service"]
+    messages = [r.getMessage() for r in caplog.records if r.name == "uvicorn.error.discovery"]
     assert len(messages) == 1 and "lote-1" in messages[0] and "synthetic" in messages[0] and "first" in messages[0]
     for sentinel in (TOKEN, "errado-" + TOKEN, "TITULO-SENTINELA", "ofertas.invalid"):
         assert sentinel not in caplog.text

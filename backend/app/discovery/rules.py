@@ -11,6 +11,11 @@ from decimal import Decimal
 
 from app.discovery.schemas import DESTINATION_PATTERN, Entry
 
+# Motivos de `rejection`: a entrada não foi aceita. `duplicate` e `stale` são só redundância.
+REFUSALS = frozenset({
+    "invalid_destination", "ambiguous_listing", "unknown_validity", "expired",
+    "unavailable", "missing_price", "unknown_shipping", "future",
+})
 Key = tuple[str, str, str]  # publicação, vendedor e variante
 
 

@@ -5,9 +5,11 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import delete, func, select, tuple_
+from sqlalchemy import update as sql_update
 from sqlalchemy.orm import Session
 
 from app.discovery.models import (
+    DiscoveryExecution,
     DiscoveryOffer,
     DiscoveryPriceObservation,
     DiscoveryRun,
@@ -113,6 +115,20 @@ def save_items(
     )
 
 
+def find_execution(session: Session, execution_id: str) -> DiscoveryExecution | None:
+    return session.scalar(select(DiscoveryExecution).where(DiscoveryExecution.execution_id == execution_id))
+
+
+def update_execution(session: Session, execution_id: str, attempt: int, values: dict[str, object]) -> bool:
+    """Falso quando a tentativa informada já não é a atual, e então nada foi escrito."""
+    result = session.execute(
+        sql_update(DiscoveryExecution)
+        .where(DiscoveryExecution.execution_id == execution_id, DiscoveryExecution.attempt == attempt)
+        .values(**values),
+    )
+    return bool(result.rowcount)
+
+
 def purge_expired_discovery(session: Session, now: datetime, retention: timedelta) -> tuple[int, int]:
     """Apaga ofertas vencidas e execuções além da retenção (limite inclusivo). Não confirma.
 
@@ -122,4 +138,5 @@ def purge_expired_discovery(session: Session, now: datetime, retention: timedelt
     cutoff = now - retention
     offers = session.execute(delete(DiscoveryOffer).where(DiscoveryOffer.expires_at <= cutoff)).rowcount or 0
     runs = session.execute(delete(DiscoveryRun).where(DiscoveryRun.received_at <= cutoff)).rowcount or 0
+    session.execute(delete(DiscoveryExecution).where(DiscoveryExecution.started_at <= cutoff))
     return offers, runs

@@ -127,6 +127,34 @@ class DiscoveryRunItem(Base):
     )
 
 
+class DiscoveryExecution(Base):
+    """Coleta de uma janela, que agrupa os lotes de uma origem. `(source, window_start)` é a chave."""
+
+    __tablename__ = "discovery_executions"
+    __table_args__ = (
+        UniqueConstraint("source", "window_start", name="uq_discovery_execution_window"),
+        UniqueConstraint("execution_id", name="uq_discovery_execution_id"),
+        CheckConstraint(
+            "status IN ('running', 'succeeded', 'partial', 'failed')", name="ck_discovery_execution_status",
+        ),
+        Index("ix_discovery_executions_started_at", "started_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    source: Mapped[str] = mapped_column(String(16), nullable=False)
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    execution_id: Mapped[str] = mapped_column(String(48), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    attempt: Mapped[int] = mapped_column(Integer, nullable=False)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Vencido com a execução em andamento, indica que o processo caiu e a janela pode ser retomada.
+    lease_expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    batches_total: Mapped[int] = mapped_column(Integer, nullable=False)
+    batches: Mapped[list] = mapped_column(JSON().with_variant(JSONB(), "postgresql"), nullable=False)
+    error: Mapped[str | None] = mapped_column(String(32), nullable=True)
+
+
 class DiscoveryRequestAttempt(Base):
     """Pedido autenticado que contou para o limite por minuto do serviço."""
 

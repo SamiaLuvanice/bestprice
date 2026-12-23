@@ -87,3 +87,12 @@ class Batch(BaseModel):
     source: Literal["synthetic"]
     run_id: Identifier
     items: list[Entry] = Field(min_length=1, max_length=MAX_ITEMS)
+
+
+class ExecutionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    version: Annotated[int, Field(strict=True, ge=1, le=1)]
+    source: Literal["synthetic"]
+    # Hora cheia: o disparo manual e o da agenda na mesma hora geram a mesma chave.
+    window: Annotated[Instant, Field(pattern=r"T[0-9]{2}:00:00Z$")]

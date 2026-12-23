@@ -32,6 +32,7 @@ PUBLIC_TABLES = {
     "discovery_offers",
     "discovery_price_observations",
     "discovery_run_items",
+    "discovery_executions",
     "discovery_request_attempts",
 }
 
