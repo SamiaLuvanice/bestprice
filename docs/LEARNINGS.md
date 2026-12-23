@@ -565,3 +565,21 @@ posicionamento fixo de uma área autônoma dentro de outra navegação fixa.
 **Referências:** Issue #225; `frontend/src/features/research/ResearchArea.tsx`,
 `research.css`, `frontend/tests/visual/assistant.spec.ts` e
 [verificação da spec 0040](../specs/0040-assistente-ia-com-robo/verification.md).
+
+## 2026-12-23 — Esperar o foco da rota antes de abrir um menu no teste
+
+**Contexto:** um teste de logout falhou de forma intermitente no CI. Depois de voltar para
+`/produtos`, o foco no título, agendado em `requestAnimationFrame`, caiu depois do clique no
+menu da conta e o fechou. O mesmo teste só conferia o caminho `/login`, e continuava passando
+sem as guardas contra resposta tardia, porque o roteador redireciona qualquer navegação sem
+sessão.
+
+**Princípio:** após navegar, espere o foco agendado pela rota (`toHaveFocus` no título) antes de
+abrir menus ou painéis que fecham ao perder o foco. Num teste de redirecionamento, confira
+também a query (`returnTo`), e verifique que o teste falha sem a proteção que ele cobre.
+
+**Anti-pattern:** interagir assim que o título aparece; aceitar como prova de proteção só o
+destino final de um redirecionamento.
+
+**Referências:** Issue #488; `frontend/src/navigation/routes.test.tsx`,
+`frontend/src/dashboard/AccountArea.tsx`.
