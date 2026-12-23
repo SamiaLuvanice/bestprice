@@ -1,5 +1,6 @@
 """SQL da ingestão de ofertas. Nenhuma tabela do acompanhamento pessoal é lida ou escrita aqui."""
 
+import uuid
 from collections.abc import Sequence
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -8,6 +9,7 @@ from sqlalchemy import delete, func, select, tuple_
 from sqlalchemy import update as sql_update
 from sqlalchemy.orm import Session
 
+from app.discovery.assessment import PricePoint
 from app.discovery.models import (
     DiscoveryExecution,
     DiscoveryOffer,
@@ -62,6 +64,23 @@ def current_state(session: Session, offers: dict[Key, DiscoveryOffer]) -> dict[K
         key: Current(observed_at=offer.last_observed_at, series_price=latest_price.get(key))
         for key, offer in offers.items()
     }
+
+
+def load_series(session: Session, offer_ids: Sequence[uuid.UUID]) -> dict[uuid.UUID, list[PricePoint]]:
+    """Série comparável de cada oferta, da observação mais antiga à mais recente."""
+    series: dict[uuid.UUID, list[PricePoint]] = {offer_id: [] for offer_id in offer_ids}
+    if not series:
+        return series
+    rows = session.execute(
+        select(
+            DiscoveryPriceObservation.offer_id, DiscoveryPriceObservation.observed_at, DiscoveryPriceObservation.price,
+        )
+        .where(DiscoveryPriceObservation.offer_id.in_(list(series)))
+        .order_by(DiscoveryPriceObservation.offer_id, DiscoveryPriceObservation.observed_at),
+    )
+    for offer_id, observed_at, price in rows:
+        series[offer_id].append(PricePoint(observed_at, price))
+    return series
 
 
 def save_offers(
