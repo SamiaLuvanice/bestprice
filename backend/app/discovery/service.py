@@ -8,14 +8,16 @@ locks por identidade. Se a transação falha, nada é registrado e o mesmo lote 
 import hashlib
 import json
 import logging
+from collections.abc import Sequence
 from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.discovery import repository
+from app.discovery.assessment import Assessment, assess, history_allowed
 from app.discovery.errors import run_conflict
-from app.discovery.models import DiscoveryRun
+from app.discovery.models import DiscoveryOffer, DiscoveryRun
 from app.discovery.rules import evaluate, identity
 from app.discovery.schemas import Batch
 
@@ -75,3 +77,9 @@ def receive_batch(session: Session, batch: Batch, digest: str, now: datetime) ->
     # Só identificador, origem e contagens: nunca a carga, os destinos nem a credencial.
     logger.info("discovery batch run_id=%r source=%s counts=%s", batch.run_id, batch.source, evaluation.counts)
     return response
+
+
+def assess_offers(session: Session, offers: Sequence[DiscoveryOffer], now: datetime) -> list[Assessment]:
+    """Avalia ofertas já lidas, na mesma ordem (spec 0088). Só lê, e só das fontes que permitem histórico."""
+    series = repository.load_series(session, [offer.id for offer in offers if history_allowed(offer.source)])
+    return [assess(offer, series.get(offer.id, []), now) for offer in offers]
