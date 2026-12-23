@@ -29,7 +29,7 @@ from app.products.models import (
 EXAMPLES = Path(__file__).resolve().parents[2] / "specs/0084-contrato-ofertas-lotes-sinteticos/examples/v1"
 DISCOVERY_TABLES = (
     "discovery_runs", "discovery_offers", "discovery_price_observations",
-    "discovery_run_items", "discovery_request_attempts",
+    "discovery_run_items", "discovery_executions", "discovery_request_attempts",
 )
 PERSONAL_TABLES = (
     "users", "products", "tracked_products", "price_history", "price_alerts", "notifications",

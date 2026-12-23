@@ -1,0 +1,538 @@
+{
+  "id": "bestpriceOfertas",
+  "name": "BestPrice - Coleta de ofertas",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "bestprice-01",
+      "name": "Execução manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "bestprice-02",
+      "name": "Agenda por hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "janela",
+              "name": "janela",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bestprice-03",
+      "name": "Parâmetros da retomada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "Deixe vazio para a hora atual. Para retomar, informe a janela que falhou, por exemplo 2026-12-23T17:00:00Z.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// A chave é a hora cheia em UTC: o disparo manual e o da agenda na mesma hora usam a mesma janela.\nconst HORA = 3600000;\nconst informada = String($input.first().json.janela ?? '').trim();\nconst agora = Date.now();\nconst atual = new Date(Math.floor(agora / HORA) * HORA).toISOString().replace('.000Z', 'Z');\nreturn [{ json: {\n  janela: informada || atual,\n  inicio: new Date(agora).toISOString(),\n  etapa: 'iniciar',\n  falhas: 0,\n} }];"
+      },
+      "id": "bestprice-04",
+      "name": "Definir janela",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "bestprice-05",
+      "name": "Estado",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        660,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-etapa",
+              "leftValue": "={{ $json.etapa }}",
+              "rightValue": "consultar",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bestprice-06",
+      "name": "Consultar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.BESTPRICE_API_URL }}/api/internal/discovery/v1/executions/{{ $json.execution_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "bestprice-07",
+      "name": "Consultar andamento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "bestpriceDiscovery",
+          "name": "BestPrice - descoberta"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.BESTPRICE_API_URL }}/api/internal/discovery/v1/executions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ version: 1, source: 'synthetic', window: $json.janela }) }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "bestprice-08",
+      "name": "Iniciar ou retomar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        200
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "bestpriceDiscovery",
+          "name": "BestPrice - descoberta"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decide o próximo passo a partir da resposta do BestPrice. Não calcula preço nem grava nada.\nconst ESPERAS = [5, 10, 20, 40, 60]; // segundos entre tentativas após falha passageira\nconst CONSULTA = 5; // segundos entre consultas de andamento\nconst LIMITE = 10 * 60; // duração máxima do fluxo, em segundos\n\n// O nó HTTP entrega texto: em modo JSON, uma página HTML viraria erro sem o status da resposta.\nfunction lerCorpo(texto) {\n  try {\n    const corpo = JSON.parse(texto);\n    return corpo && typeof corpo === 'object' ? corpo : {};\n  } catch {\n    return {};\n  }\n}\n\nfunction avaliar(estado, resposta, agora) {\n  const http = Number(resposta.statusCode) || 0;\n  const corpo = lerCorpo(resposta.data);\n  const base = {\n    janela: estado.janela,\n    inicio: estado.inicio,\n    falhas: estado.falhas,\n    execution_id: corpo.execution_id || estado.execution_id || null,\n    http,\n  };\n  const parar = (motivo) => ({ ...base, acao: 'parar', motivo, fim: new Date(agora).toISOString() });\n  const continuar = (etapa, espera, falhas) => {\n    const decorrido = (agora - Date.parse(estado.inicio)) / 1000;\n    if (decorrido + espera > LIMITE) return parar('tempo_maximo');\n    return { ...base, acao: 'continuar', etapa, espera, falhas };\n  };\n  const repetir = (motivo, espera) => {\n    if (base.falhas >= ESPERAS.length) return parar(`tentativas_esgotadas:${motivo}`);\n    return continuar('iniciar', espera ?? ESPERAS[base.falhas], base.falhas + 1);\n  };\n\n  if (http === 429) {\n    const cabecalho = String(resposta.headers?.['retry-after'] ?? '').trim();\n    return repetir('rate_limited', /^\\d+$/.test(cabecalho) ? Number(cabecalho) : undefined);\n  }\n  if (corpo.code === 'disabled') return parar('disabled');\n  if (http === 0 || http >= 500) return repetir(corpo.code || (http ? `http_${http}` : 'sem_conexao'));\n  if (http !== 200 && http !== 202) return parar(corpo.code || `http_${http}`);\n\n  if (corpo.status === 'running') return continuar('consultar', CONSULTA, base.falhas);\n  if (corpo.status === 'failed') {\n    return corpo.error === 'run_conflict' ? parar('run_conflict') : repetir(corpo.error || 'failed');\n  }\n  if (corpo.status !== 'succeeded' && corpo.status !== 'partial') return parar('resposta_inesperada');\n  return {\n    ...base,\n    acao: corpo.status === 'succeeded' ? 'total' : 'parcial',\n    resultado: corpo.status,\n    tentativa: corpo.attempt,\n    contagens: corpo.counts,\n    lotes: corpo.batches,\n    execucao_iniciada: corpo.started_at,\n    execucao_terminada: corpo.finished_at,\n    fim: new Date(agora).toISOString(),\n  };\n}\n\nreturn [{ json: avaliar($('Estado').last().json, $input.first().json, Date.now()) }];"
+      },
+      "id": "bestprice-09",
+      "name": "Avaliar resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "cond-continuar",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "continuar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "continuar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "cond-total",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "total",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "total"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "cond-parcial",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "parcial",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "parcial"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "cond-parar",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "parar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "parar"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bestprice-10",
+      "name": "Decidir",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1540,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.espera }}",
+        "unit": "seconds"
+      },
+      "id": "bestprice-11",
+      "name": "Aguardar",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        -120
+      ],
+      "webhookId": "bestprice-descoberta-espera"
+    },
+    {
+      "parameters": {},
+      "id": "bestprice-12",
+      "name": "Sucesso total",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        60
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "bestprice-13",
+      "name": "Sucesso parcial",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.motivo }} | janela {{ $json.janela }} | execução {{ $json.execution_id ?? 'não iniciada' }}"
+      },
+      "id": "bestprice-14",
+      "name": "Parar com erro",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "Execução manual": {
+      "main": [
+        [
+          {
+            "node": "Parâmetros da retomada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parâmetros da retomada": {
+      "main": [
+        [
+          {
+            "node": "Definir janela",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agenda por hora": {
+      "main": [
+        [
+          {
+            "node": "Definir janela",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Definir janela": {
+      "main": [
+        [
+          {
+            "node": "Estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado": {
+      "main": [
+        [
+          {
+            "node": "Consultar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar?": {
+      "main": [
+        [
+          {
+            "node": "Consultar andamento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Iniciar ou retomar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar andamento": {
+      "main": [
+        [
+          {
+            "node": "Avaliar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iniciar ou retomar": {
+      "main": [
+        [
+          {
+            "node": "Avaliar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avaliar resposta": {
+      "main": [
+        [
+          {
+            "node": "Decidir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir": {
+      "main": [
+        [
+          {
+            "node": "Aguardar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sucesso total",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sucesso parcial",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parar com erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar": {
+      "main": [
+        [
+          {
+            "node": "Estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "executionTimeout": 900,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}

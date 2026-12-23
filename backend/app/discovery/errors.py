@@ -71,6 +71,10 @@ def unsupported_version() -> DiscoveryError:
     return DiscoveryError(422, "unsupported_version", "Versão de contrato não aceita.", field="version")
 
 
+def execution_not_found() -> DiscoveryError:
+    return DiscoveryError(404, "not_found", "Execução não encontrada.")
+
+
 def run_conflict() -> DiscoveryError:
     return DiscoveryError(409, "run_conflict", "Esta execução já recebeu um lote diferente.", field="run_id")
 

@@ -19,6 +19,7 @@ Execute conforme a regra única em `.agents/rules/task-done-criteria.md`: quando
 |---|---|
 | Setup, comandos e execução local | `README.md` |
 | Componentes, dependências, fluxo entre SPA/API/banco e integrações | `docs/architecture.md` |
+| Fluxos do n8n e sua operação | `automation/n8n/README.md` e `docs/apps/infraestrutura.md` |
 | Esquema persistido, migrations, relações e índices | `docs/database.md` |
 | Rotas FastAPI, configuração e operação do backend | `docs/apps/backend.md` |
 | Fluxos React, estados visíveis e comunicação HTTP | `docs/apps/frontend.md` |

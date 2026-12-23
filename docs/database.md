@@ -126,23 +126,28 @@ promoção). Ver [backend](apps/backend.md) e a
 A migration `20261222_discovery_ingestion.py` (revisão `20261222discoveryingest`, após
 `20261203workerheartbeat`; spec 0086) cria as cinco tabelas da ingestão de ofertas, mapeadas em
 `backend/app/discovery/models.py` e registradas em `backend/alembic/env.py`, e habilita RLS em todas,
-sem políticas, como nas demais tabelas `public`; o head do código passa a `20261222discoveryingest`.
+sem políticas, como nas demais tabelas `public`.
 Nenhuma tem chave estrangeira para `users`, `products` ou `tracked_products`: a descoberta é separada do
 acompanhamento pessoal, e o downgrade apenas remove as cinco tabelas, sem tocar em dado pessoal. O
 inventário RLS de `test_rls_migration_integration.py` inclui as novas tabelas. Os testes de
 integração da migration (`test_discovery_migration_integration.py`) exigem `TEST_DATABASE_URL`; esta
 sincronização de documentação não os executou, e a revisão não foi aplicada em Stage.
 
+A migration `20261223_discovery_executions.py` (revisão `20261223discoveryexec`, head do código; spec 0087)
+acrescenta `discovery_executions`, também com RLS, sem políticas e sem relação com o domínio pessoal. O
+downgrade remove só essa tabela. Não foi aplicada em Stage.
+
 | Tabela discovery | Conteúdo e relação principal |
 |---|---|
 | `discovery_runs` | Um lote recebido: `source`, `run_id`, `content_hash` (SHA-256 do conteúdo canônico), `received_at`, `counts` JSON; única por `(source, run_id)`, o que dá a idempotência |
 | `discovery_offers` | Oferta atual por identidade única `(source, listing_id, seller_id, variant)`: título, categoria, destino, `price` e `reference_price` `NUMERIC(12,2)` (positivos), moeda `BRL`, frete, condição, `expires_at` (sempre maior que `last_observed_at`), `first_observed_at`, `last_observed_at` (última consulta aceita) e `last_changed_at` (última mudança de preço, nulo antes dela); `last_run_id` com `ON DELETE SET NULL` |
 | `discovery_price_observations` | Série comparável: só `first` e `changed` (CHECK em `reason`), `price` positivo e `observed_at`; única por `(offer_id, observed_at)`; cascata com a oferta, `run_id` com `SET NULL` |
-| `discovery_run_items` | Resultado de cada item do lote: PK `(run_id, position)`, `external_id` e `reason`; cascata com a execução, `offer_id` com `SET NULL`; permite repetir a resposta de um lote já recebido |
+| `discovery_run_items` | Resultado de cada item do lote: PK `(run_id, position)`, `external_id` e `reason`; cascata com o lote, `offer_id` com `SET NULL`; permite repetir a resposta de um lote já recebido |
+| `discovery_executions` | Coleta de uma janela: única por `(source, window_start)` e por `execution_id`; `status` (`running`, `succeeded`, `partial`, `failed`), `attempt`, `started_at` (da primeira tentativa), `finished_at`, `lease_expires_at` (vencido em `running` indica interrupção), `batches` JSON com as contagens por lote e `error` |
 | `discovery_request_attempts` | Pedidos recentes para o limite por minuto: `id` `BIGINT GENERATED ALWAYS AS IDENTITY` e `attempted_at` `timestamptz`, com índice por instante; sem relação com outras tabelas |
 
 A retenção é de 7 dias por padrão (`DISCOVERY_RETENTION_DAYS`, 1 a 365): `purge_database`, na partida da API e a cada
-hora, apaga ofertas cuja validade passou além da retenção e execuções recebidas além dela, com observações e itens em
+hora, apaga ofertas cuja validade passou além da retenção e lotes recebidos ou execuções iniciadas além dela, com observações e itens em
 cascata; as tentativas do limite são apagadas pela própria verificação, que descarta as anteriores à janela de 1
 minuto. Uma única chave de lock consultivo de escrita serializa os lotes e a própria purga, e o limite usa outra. Ver
 [backend](apps/backend.md#ingestão-de-lotes-de-ofertas--spec-0086).

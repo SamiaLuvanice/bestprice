@@ -3,6 +3,7 @@
 import os
 from dataclasses import dataclass
 from datetime import timedelta
+from pathlib import Path
 
 from app.auth.settings import DEPLOYED_ENVIRONMENTS, MIN_SECRET_CHARS, _integer
 
@@ -14,6 +15,7 @@ class DiscoverySettings:
     synthetic_allowed: bool
     rate_limit_per_minute: int
     retention: timedelta
+    synthetic_dir: Path | None
 
 
 def discovery_retention() -> timedelta:
@@ -27,6 +29,7 @@ def discovery_settings() -> DiscoverySettings:
     # A mensagem nunca repete o valor configurado.
     if enabled and len(token) < MIN_SECRET_CHARS:
         raise RuntimeError(f"DISCOVERY_SERVICE_TOKEN deve ter pelo menos {MIN_SECRET_CHARS} caracteres")
+    directory = os.environ.get("DISCOVERY_SYNTHETIC_DIR", "")
     synthetic = os.environ.get("DISCOVERY_SYNTHETIC_ENABLED", "false").lower() == "true"
     return DiscoverySettings(
         enabled=enabled,
@@ -34,4 +37,5 @@ def discovery_settings() -> DiscoverySettings:
         synthetic_allowed=synthetic and os.environ.get("APP_ENV") not in DEPLOYED_ENVIRONMENTS,
         rate_limit_per_minute=_integer("DISCOVERY_RATE_LIMIT_PER_MINUTE", 30, 1, 1000),
         retention=discovery_retention(),
+        synthetic_dir=Path(directory) if directory else None,
     )

@@ -35,6 +35,7 @@
 | Backend | [apps/backend.md](apps/backend.md) | API FastAPI, sessão, pesquisas/IA, monitoramento MLB e worker |
 | Frontend | [apps/frontend.md](apps/frontend.md) | SPA React, assistência/comparação/histórico, monitoramento e verificação visual |
 | Infraestrutura | [apps/infraestrutura.md](apps/infraestrutura.md) | Compose com Alembic e worker, proxy, automações e estado da implantação de stage |
+| Automação | [automation/n8n](../automation/n8n/README.md) | Coleta de ofertas com n8n local: preparo, agenda, pausa e retomada |
 
 Não há painel administrativo no código atual. Contas são criadas pelo cadastro self-service (spec 0048, desligado por padrão até a integração do Mercado Livre funcionar) ou provisionadas por comando no backend; a senha esquecida também é redefinida por comando da operação no backend (spec 0059), sem fluxo de autoatendimento.
 

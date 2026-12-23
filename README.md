@@ -42,7 +42,7 @@ refere ao banco ativo do BestPrice, sem promessa sobre backups ou registros Goog
 Em desenvolvimento isolado, `API_PROXY_TARGET` pode apontar o proxy Vite para outra
 API; o padrão continua `http://localhost:8000`.
 
-Também é possível subir a stack com `docker compose up --build`. Nesse modo, o backend aplica Alembic antes de iniciar; o worker espera o backend ficar saudável. Em worktree Windows, use `./scripts/compose-worktree.ps1 up --build` para isolar portas e volume. `docker compose down` preserva os dados.
+Também é possível subir a stack com `docker compose up --build`. Nesse modo, o backend aplica Alembic antes de iniciar; o worker espera o backend ficar saudável. Em worktree Windows, use `./scripts/compose-worktree.ps1 up --build` para isolar portas e volume. `docker compose down` preserva os dados. A coleta de ofertas fictícias com n8n é opcional e tem [instruções próprias](automation/n8n/README.md).
 
 O worker usa por padrão uma consulta por publicação a cada 3600 segundos, lote de 20, uma tentativa por vez e pausa de 60 segundos entre ciclos. `.env.example` permite ajustar `MONITOR_CHECK_INTERVAL_SECONDS`, `MONITOR_FRESHNESS_SECONDS`, `MONITOR_BATCH_LIMIT`, `MONITOR_MAX_CONCURRENCY` e `MONITOR_POLL_INTERVAL_SECONDS`. Defina a frequência e a concorrência conforme os limites oficiais da integração depois de validá-la; a [arquitetura](docs/architecture.md#estado-desta-branch) mostra padrões e faixas aceitas.
 

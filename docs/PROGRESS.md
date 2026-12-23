@@ -1,5 +1,15 @@
 # Progresso das specs
 
+## 0087 — Execução e recuperação automática dos lotes de ofertas com n8n
+
+**23/12/2026 — implementação entregue; aguarda revisão.** A [spec da #463](../specs/0087-automacao-de-lotes-com-n8n/spec.md)
+traz um fluxo do n8n, inativo na importação, que pede ao BestPrice a coleta de cada hora e a
+acompanha. A API lê os lotes fictícios, calcula e grava, com chave por origem e janela. Disparo
+manual, agenda, recusas, 429, queda da API e pausa foram exercitados no n8n 2.49.9 local. O backend
+tem 1017 testes aprovados e 4 pulados. Pendentes: integração do PR e fonte real (#469). Ver
+[verificação e limites](../specs/0087-automacao-de-lotes-com-n8n/verification.md) e a
+[operação](../automation/n8n/README.md).
+
 ## 0086 — Ingestão de lotes de ofertas com histórico preservado
 
 **22/12/2026 — implementada.** A [spec da #462](../specs/0086-ingestao-lotes-ofertas/spec.md)

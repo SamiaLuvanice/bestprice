@@ -19,7 +19,8 @@ from app.discovery.models import DiscoveryRun
 from app.discovery.rules import evaluate, identity
 from app.discovery.schemas import Batch
 
-logger = logging.getLogger(__name__)
+# Descendente de `uvicorn.error`, como o log do chat: o Uvicorn não emite INFO de outros loggers.
+logger = logging.getLogger("uvicorn.error.discovery")
 ACCEPTED = {"first", "changed", "unchanged", "conditional"}
 
 
