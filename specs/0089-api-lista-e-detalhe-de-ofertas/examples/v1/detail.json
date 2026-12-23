@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "source": "synthetic",
+  "id": "00000000-0000-0000-0000-000000000001",
+  "catalog_id": "MLB1000",
+  "listing_id": "MLB2000",
+  "seller_id": "loja-1",
+  "variant": "azul",
+  "title": "Fone azul",
+  "category": "Áudio",
+  "image_url": null,
+  "destination": "https://ofertas.invalid/a",
+  "currency": "BRL",
+  "price": "80.00",
+  "reference_price": "150.00",
+  "shipping": "excluded",
+  "condition": "none",
+  "available": true,
+  "observed_at": "2027-01-15T10:30:00Z",
+  "expires_at": "2027-01-15T12:00:00Z",
+  "evidence": "third_party",
+  "comparable_price": "80.00",
+  "previous_price": "100.00",
+  "assessment": {
+    "reasons": [
+      "price_drop",
+      "new_low",
+      "source_discount"
+    ],
+    "explanation": "Preço 20,00% menor que o anterior comparável, de R$ 100,00. É o menor já observado sem condições para este vendedor e variante.",
+    "previous_low": "100.00",
+    "absolute_change": "-20.00",
+    "percentage_change": "-20.00",
+    "low_difference": "-20.00",
+    "changed_at": "2027-01-15T10:30:00Z",
+    "coverage": {
+      "starts_at": "2027-01-15T10:00:00Z",
+      "ends_at": "2027-01-15T10:30:00Z"
+    },
+    "source_discount": {
+      "reference_price": "150.00",
+      "amount": "70.00",
+      "percentage": "46.67"
+    }
+  },
+  "price_history": [
+    {
+      "observed_at": "2027-01-15T10:00:00Z",
+      "price": "100.00"
+    },
+    {
+      "observed_at": "2027-01-15T10:30:00Z",
+      "price": "80.00"
+    }
+  ]
+}

@@ -17,6 +17,11 @@ class DiscoverySettings:
     retention: timedelta
     synthetic_dir: Path | None
 
+    @property
+    def visible_source(self) -> str | None:
+        """Fonte que a vitrine pode mostrar neste ambiente (spec 0089). A fonte real entra na #469."""
+        return "synthetic" if self.enabled and self.synthetic_allowed else None
+
 
 def discovery_retention() -> timedelta:
     """Só a retenção, para a limpeza periódica não depender da credencial de serviço."""

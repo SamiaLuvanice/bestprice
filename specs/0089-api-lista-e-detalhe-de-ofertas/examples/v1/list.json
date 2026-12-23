@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "source": "synthetic",
+  "items": [
+    {
+      "version": 1,
+      "source": "synthetic",
+      "id": "00000000-0000-0000-0000-000000000001",
+      "catalog_id": "MLB1000",
+      "listing_id": "MLB2000",
+      "seller_id": "loja-1",
+      "variant": "azul",
+      "title": "Fone azul",
+      "category": "Áudio",
+      "image_url": null,
+      "destination": "https://ofertas.invalid/a",
+      "currency": "BRL",
+      "price": "80.00",
+      "reference_price": "150.00",
+      "shipping": "excluded",
+      "condition": "none",
+      "available": true,
+      "observed_at": "2027-01-15T10:30:00Z",
+      "expires_at": "2027-01-15T12:00:00Z",
+      "evidence": "third_party",
+      "comparable_price": "80.00",
+      "previous_price": "100.00",
+      "assessment": {
+        "reasons": [
+          "price_drop",
+          "new_low",
+          "source_discount"
+        ],
+        "explanation": "Preço 20,00% menor que o anterior comparável, de R$ 100,00. É o menor já observado sem condições para este vendedor e variante.",
+        "previous_low": "100.00",
+        "absolute_change": "-20.00",
+        "percentage_change": "-20.00",
+        "low_difference": "-20.00",
+        "changed_at": "2027-01-15T10:30:00Z",
+        "coverage": {
+          "starts_at": "2027-01-15T10:00:00Z",
+          "ends_at": "2027-01-15T10:30:00Z"
+        },
+        "source_discount": {
+          "reference_price": "150.00",
+          "amount": "70.00",
+          "percentage": "46.67"
+        }
+      }
+    },
+    {
+      "version": 1,
+      "source": "synthetic",
+      "id": "00000000-0000-0000-0000-000000000003",
+      "catalog_id": "MLB1000",
+      "listing_id": "MLB2001",
+      "seller_id": "loja-2",
+      "variant": "azul",
+      "title": "Fone azul",
+      "category": "Áudio",
+      "image_url": null,
+      "destination": "https://ofertas.invalid/c",
+      "currency": "BRL",
+      "price": "99.90",
+      "reference_price": null,
+      "shipping": "separate",
+      "condition": "none",
+      "available": true,
+      "observed_at": "2027-01-15T10:30:00Z",
+      "expires_at": "2027-01-15T12:00:00Z",
+      "evidence": "third_party",
+      "comparable_price": "99.90",
+      "previous_price": null,
+      "assessment": {
+        "reasons": [
+          "no_previous_price"
+        ],
+        "explanation": "Ainda não observamos outro preço sem condições para este vendedor e variante.",
+        "previous_low": null,
+        "absolute_change": null,
+        "percentage_change": null,
+        "low_difference": null,
+        "changed_at": null,
+        "coverage": {
+          "starts_at": "2027-01-15T10:00:00Z",
+          "ends_at": "2027-01-15T10:30:00Z"
+        },
+        "source_discount": null
+      }
+    },
+    {
+      "version": 1,
+      "source": "synthetic",
+      "id": "00000000-0000-0000-0000-000000000002",
+      "catalog_id": "MLB1000",
+      "listing_id": "MLB2000",
+      "seller_id": "loja-1",
+      "variant": "preto",
+      "title": "Fone preto",
+      "category": "Áudio",
+      "image_url": "https://ofertas.invalid/imagem-fone-preto",
+      "destination": "https://ofertas.invalid/b",
+      "currency": "BRL",
+      "price": "99.90",
+      "reference_price": "150.00",
+      "shipping": "excluded",
+      "condition": "none",
+      "available": true,
+      "observed_at": "2027-01-15T10:00:00Z",
+      "expires_at": "2027-01-15T11:00:00Z",
+      "evidence": "third_party",
+      "comparable_price": "99.90",
+      "previous_price": null,
+      "assessment": {
+        "reasons": [
+          "no_previous_price",
+          "source_discount"
+        ],
+        "explanation": "Ainda não observamos outro preço sem condições para este vendedor e variante.",
+        "previous_low": null,
+        "absolute_change": null,
+        "percentage_change": null,
+        "low_difference": null,
+        "changed_at": null,
+        "coverage": {
+          "starts_at": "2027-01-15T10:00:00Z",
+          "ends_at": "2027-01-15T10:00:00Z"
+        },
+        "source_discount": {
+          "reference_price": "150.00",
+          "amount": "50.10",
+          "percentage": "33.40"
+        }
+      }
+    },
+    {
+      "version": 1,
+      "source": "synthetic",
+      "id": "00000000-0000-0000-0000-000000000004",
+      "catalog_id": "MLB1001",
+      "listing_id": "MLB2002",
+      "seller_id": "loja-3",
+      "variant": "standard",
+      "title": "Caixa de som portátil",
+      "category": "Áudio",
+      "image_url": null,
+      "destination": "https://ofertas.invalid/d",
+      "currency": "BRL",
+      "price": "90.00",
+      "reference_price": null,
+      "shipping": "excluded",
+      "condition": "coupon",
+      "available": true,
+      "observed_at": "2027-01-15T10:00:00Z",
+      "expires_at": "2027-01-15T12:00:00Z",
+      "evidence": "third_party",
+      "comparable_price": null,
+      "previous_price": null,
+      "assessment": {
+        "reasons": [
+          "conditional"
+        ],
+        "explanation": "Preço válido só com cupom. Não comparamos com outros preços observados.",
+        "previous_low": null,
+        "absolute_change": null,
+        "percentage_change": null,
+        "low_difference": null,
+        "changed_at": null,
+        "coverage": null,
+        "source_discount": null
+      }
+    }
+  ],
+  "next_cursor": null,
+  "empty_reason": null
+}

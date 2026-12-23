@@ -1,0 +1,66 @@
+[
+  {
+    "status": 401,
+    "body": {
+      "code": "unauthenticated",
+      "field": null,
+      "message": "Autenticação necessária."
+    }
+  },
+  {
+    "status": 404,
+    "body": {
+      "code": "not_found",
+      "field": null,
+      "message": "Oferta não encontrada."
+    }
+  },
+  {
+    "status": 410,
+    "body": {
+      "code": "expired",
+      "field": null,
+      "message": "Esta oferta já expirou."
+    }
+  },
+  {
+    "status": 422,
+    "body": {
+      "code": "invalid_cursor",
+      "field": "cursor",
+      "message": "O cursor não é válido para esta consulta."
+    }
+  },
+  {
+    "status": 422,
+    "body": {
+      "code": "invalid_range",
+      "field": "min_price",
+      "message": "O preço mínimo não pode superar o máximo."
+    }
+  },
+  {
+    "status": 503,
+    "body": {
+      "code": "disabled",
+      "field": null,
+      "message": "A descoberta de ofertas está desativada."
+    }
+  },
+  {
+    "status": 503,
+    "body": {
+      "code": "source_unavailable",
+      "field": null,
+      "message": "A fonte de ofertas está temporariamente indisponível."
+    }
+  },
+  {
+    "status": 422,
+    "body": {
+      "code": "invalid_field",
+      "field": "limit",
+      "message": "Valor inválido ou ausente."
+    }
+  }
+]

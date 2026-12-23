@@ -81,3 +81,19 @@ def run_conflict() -> DiscoveryError:
 
 def source_unavailable() -> DiscoveryError:
     return DiscoveryError(503, "source_unavailable", "A fonte de ofertas está temporariamente indisponível.")
+
+
+def offer_not_found() -> DiscoveryError:
+    return DiscoveryError(404, "not_found", "Oferta não encontrada.")
+
+
+def offer_expired() -> DiscoveryError:
+    return DiscoveryError(410, "expired", "Esta oferta já expirou.")
+
+
+def invalid_cursor() -> DiscoveryError:
+    return DiscoveryError(422, "invalid_cursor", "O cursor não é válido para esta consulta.", field="cursor")
+
+
+def invalid_range() -> DiscoveryError:
+    return DiscoveryError(422, "invalid_range", "O preço mínimo não pode superar o máximo.", field="min_price")

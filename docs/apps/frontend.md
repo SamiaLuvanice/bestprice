@@ -936,6 +936,7 @@ Em Alertas, `ConfiguredAlerts` percorre páginas de monitoramentos para alcança
 | `frontend/src/lib/focus.ts` | `useModalFocus` para confirmação e `useDisclosure` para sino, conta e menu da linha |
 | `frontend/src/lib/url.ts` | `safeHttpsUrl`: só `https` vira `href`/`src` (bloqueia `javascript:`, `data:` e `http:`) |
 | `frontend/src/api.ts` | Cliente HTTP relativo a `/api`, cookie da sessão, validação das respostas (dinheiro e percentuais como strings decimais) e erros `ApiFailure` com `status`, `code`, `trackedProductId` e `retryAfterSeconds` |
+| `frontend/src/features/discovery/api.ts` | Cliente tipado da consulta de ofertas (spec 0089): valida lista e detalhe na fronteira e converte o erro plano da descoberta em `ApiFailure`. Nenhuma tela o usa até a #466 |
 | `frontend/src/styles.css` | Tokens da identidade BestPrice no tema claro fixo e apresentação responsiva; `src/tokens.test.ts` recusa nomes repetidos com significados diferentes |
 | `frontend/src/assets/logo-bestprice.png` | Cópia da logo oficial usada na entrada e no cabeçalho autenticado, reduzida sem perda a 128 × 128 na 0028 (o original segue em `designsystem/`) |
 | `frontend/src/health.ts` | Cliente legado de `/api/health`, preservado para testes de saúde |
