@@ -12,7 +12,7 @@ MAX_BODY_BYTES = 262144
 DESTINATION_PATTERN = r"^https://ofertas\.invalid/[a-zA-Z0-9-]+$"
 
 
-def _no_nul(value: str) -> str:
+def no_nul(value: str) -> str:
     # O PostgreSQL não guarda NUL em texto: sem esta recusa o lote viraria 503 e seria repetido para sempre.
     if "\x00" in value:
         raise ValueError("caractere nulo")
@@ -30,8 +30,8 @@ Instant = Annotated[
     AfterValidator(_check_instant),
 ]
 Money = Annotated[str, Field(pattern=r"^(0\.(0[1-9]|[1-9][0-9])|[1-9][0-9]{0,9}\.[0-9]{2})$")]
-Identifier = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^\S+$"), AfterValidator(_no_nul)]
-Text = Annotated[str, AfterValidator(_no_nul)]
+Identifier = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^\S+$"), AfterValidator(no_nul)]
+Text = Annotated[str, AfterValidator(no_nul)]
 Marketplace = Annotated[str, Field(pattern=r"^MLB[0-9]+$", max_length=64)]
 SafeUrl = Annotated[str, Field(pattern=DESTINATION_PATTERN, max_length=2048)]
 

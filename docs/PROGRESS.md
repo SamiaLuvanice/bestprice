@@ -1,5 +1,13 @@
 # Progresso das specs
 
+## 0089 — Lista paginada e detalhe de ofertas
+
+**23/12/2026 — implementação entregue; aguarda revisão e integração.** A [spec da #465](../specs/0089-api-lista-e-detalhe-de-ofertas/spec.md)
+expõe as ofertas guardadas a quem tem sessão, com busca, filtros, quatro ordens, cursor e a avaliação
+da 0088, mais o cliente tipado da SPA. O backend tem 1180 testes aprovados e 4 pulados; o frontend, 1052.
+Sem fonte liberada em Stage e Produção, a resposta lá é `disabled`. Pendentes: tela (#466) e fonte real (#469).
+Ver [verificação e limites](../specs/0089-api-lista-e-detalhe-de-ofertas/verification.md).
+
 ## 0088 — Quedas e mínimos de ofertas com histórico comparável
 
 **23/12/2026 — implementada.** A [spec da #464](../specs/0088-quedas-e-minimos-observados/spec.md)
