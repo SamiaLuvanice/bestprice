@@ -84,6 +84,7 @@ docs_impact:
   "**/Dockerfile": [docs/apps/infraestrutura.md]
   ".github/**": [docs/github-workflow.md, docs/apps/infraestrutura.md]
   "scripts/**": [docs/apps/infraestrutura.md]
+  "automation/**": [automation/n8n/README.md, docs/apps/infraestrutura.md]
   ".env.example": [README.md, docs/apps/backend.md]
   ".agents/**": [AGENTS.md, CLAUDE.md, docs/harness-modules.md, docs/harness-setup.md, docs/HARNESS-CHANGES.md]
   "harness.yaml": [docs/harness-setup.md, docs/harness-customization.md]

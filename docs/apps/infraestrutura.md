@@ -10,7 +10,7 @@ A direção de operação em LOCAL, DEV, STAGE e PROD, com configurações indep
 
 | Arquivo | Papel |
 |---|---|
-| `docker-compose.yml` | Orquestra PostgreSQL, backend, worker, frontend, migration, portas e volume |
+| `docker-compose.yml` | Orquestra PostgreSQL, backend, worker, frontend, n8n opcional (perfil `n8n`), migration, portas e volumes |
 | `.env.example` | Exemplo local de variáveis do Compose |
 | `backend/Dockerfile` | Imagem Python 3.13 slim com uv, Alembic, Uvicorn e o script de entrada de stage |
 | `backend/start-stage.sh` | Aplica migrations e só então inicia Uvicorn na porta fornecida pelo Render |
@@ -23,13 +23,13 @@ A direção de operação em LOCAL, DEV, STAGE e PROD, com configurações indep
 | `frontend/public/_headers` | Cache imutável de um ano em `/assets/*` no Cloudflare Pages (spec 0051) |
 | `frontend/scripts/not-found-page.mjs` | Plugin do Vite que copia `dist/index.html` para `dist/404.html` no fim do build (spec 0051) |
 | `frontend/scripts/optimize-images.mjs` | Reduz imagens versionadas com `sharp` antes do commit (spec 0071) |
-| `scripts/compose-worktree.ps1` | Isola nome Compose, volume e portas por worktree no Windows |
+| `scripts/compose-worktree.ps1` | Isola nome Compose, volume e portas (inclusive a do n8n) por worktree no Windows |
 | `.github/workflows/ci.yml` | Agrega qualidade, política de PR, política de commits (range do PR) e varredura de segredos (gitleaks nos commits do evento) sob check obrigatório `CI` (spec 0058) |
 | `.github/workflows/quality.yml` | Ruff/pytest/PostgreSQL e complexidade ciclomática do backend contra `.complexity-baseline.json`, lint/test React e `npm run build:check` (build com checagens de catálogo e fontes, spec 0049), testes Node gerais, testes do núcleo do harness, `sync.mjs --check`, `diagnose.mjs`, actionlint e peso das imagens e outros binários (`image-budget.mjs --all`, specs 0071 e 0074) |
 | `.github/workflows/project.yml` | Sincronização opcional com GitHub Project; job `resolve` define a chave de concorrência por Issue |
 | `.github/workflows/release.yml` | Em tag `vMAJOR.MINOR.PATCH` validada contra stage, publica imagens e cria release com digests |
 | `.github/workflows/validate-mercadolivre-stage.yml` | Execução manual em `develop` para consultar anúncios e validar OAuth no banco Stage; a renovação pode atualizar credenciais |
-| `.github/scripts/*.cjs` | Política de PR e integração GraphQL/Project, com testes Node adjacentes |
+| `.github/scripts/*.cjs` | Política de PR e integração GraphQL/Project, com testes Node adjacentes; `n8n-workflow.test.cjs` confere a exportação do fluxo n8n (spec 0087) |
 | `.agents/scripts/*.mjs` | Núcleo do harness (spec 0058): sync das projeções, diagnóstico, portões de `harness.yaml`, impacto em docs, política de commit (hook `commit-msg`) e peso das imagens e outros binários (`image-budget.mjs`, specs 0071 e 0074) |
 | `scripts/diagnose-harness.ps1` | Wrapper Windows de `node .agents/scripts/diagnose.mjs` |
 
@@ -179,6 +179,13 @@ variável `DISCOVERY_*`: em Stage ela responde `503 disabled`. Ligá-la exige `D
 e um `DISCOVERY_SERVICE_TOKEN` de pelo menos 32 caracteres guardado só no ambiente; sem o token a API
 não inicia. Em `stage` e `production` a origem fictícia nunca é aceita, então não há lote útil
 enquanto não existir a fonte real (#469). Nada disto foi exercitado em Stage.
+
+## n8n local — spec 0087
+
+O serviço `n8n` do Compose só sobe com `COMPOSE_PROFILES=n8n`, publica em `127.0.0.1` na porta
+`N8N_PORT` (padrão 5678; derivada por worktree no `compose-worktree.ps1`) e guarda dados no volume
+`n8n-data`. A imagem é fixada por versão. Ele não existe em Stage. Preparo, agenda, pausa e retomada
+estão em [automation/n8n](../../automation/n8n/README.md).
 
 ## Cadastro self-service em Stage — spec 0048
 
