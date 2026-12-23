@@ -21,19 +21,23 @@ importe o fluxo em uma instância nova e repita a verificação da spec.
 
 2. Suba com `docker compose up -d --build`. Em uma worktree, use
    `.\scripts\compose-worktree.ps1 up -d --build`, que informa a porta do n8n.
-3. Abra `http://localhost:5678` (ou `N8N_PORT`) e crie a conta local.
-4. Crie uma credencial **Bearer Auth** chamada `BestPrice - descoberta`, com o valor de
-   `DISCOVERY_SERVICE_TOKEN`.
-5. Crie um workflow, escolha **Import from file** e selecione o JSON.
-6. Nos nós `Iniciar ou retomar` e `Consultar andamento`, confira se essa credencial está
-   selecionada. Salve.
+3. Abra `http://localhost:5678` (ou `N8N_PORT`) e crie a conta local. Dispense o assistente de IA em **Set up later in Settings**.
+4. Em **Overview › Credentials › Create credential**, escolha **Bearer Auth** e preencha:
+   - nome (no título da janela): `BestPrice - descoberta`;
+   - **Bearer Token**: o valor de `DISCOVERY_SERVICE_TOKEN`;
+   - **Allowed HTTP Request Domains**: **Specific Domains**, com `backend`, para limitar o uso da credencial à API.
+5. Crie um workflow. No menu `…` ao lado do nome, use **Import › From file** e selecione o JSON. Se o n8n oferecer conexão com ferramenta de IA, escolha **Skip**.
+6. Os nós `Iniciar ou retomar` e `Consultar andamento` aparecem com um alerta de credencial. Abra e feche **cada um**: a credencial é reconhecida pelo nome e o alerta some. Se o campo **Bearer Auth** estiver vazio, selecione-a. O aviso `not accessible via UI` na URL é normal, porque a tela não lê a variável do contêiner.
 
-O fluxo chega sem publicação, então a agenda ainda não dispara.
+O n8n salva sozinho. O fluxo chega sem publicação, então a agenda ainda não dispara.
 
 ## Executar e ler o resultado
 
-Use **Execute workflow** a partir de `Execução manual`. A janela é a hora cheia atual em UTC.
+Na seta ao lado de **Execute**, escolha **From Execução manual**: o botão vem apontado para a agenda. A janela é a hora cheia atual em UTC.
 Repetir na mesma hora, à mão ou pela agenda, devolve a execução que já existe.
+
+O n8n mostra "Workflow executed successfully" também no resultado parcial. Veja em qual destes nós o
+fluxo terminou:
 
 | Final do fluxo | Significado |
 | --- | --- |
@@ -52,8 +56,8 @@ O nó `Avaliar resposta` mostra horários, contagens e o `execution_id`, que tam
 
 ## Agendar, pausar e retomar
 
-- **Agendar**: publique o fluxo. Ele dispara no minuto zero de cada hora, no fuso `America/Sao_Paulo`. Mantenha uma só cópia publicada: o n8n é o único agendador da descoberta.
-- **Pausar**: retire a publicação. O monitoramento de preços não depende do n8n e continua.
+- **Agendar**: use **Publish**. Ele dispara no minuto zero de cada hora, no fuso `America/Sao_Paulo`. Mantenha uma só cópia publicada: o n8n é o único agendador da descoberta.
+- **Pausar**: na seta ao lado de **Published**, use **Unpublish**. O monitoramento de preços não depende do n8n e continua.
 - **Retomar uma janela que falhou**: preencha `janela` no nó `Parâmetros da retomada` (por exemplo `2026-12-23T17:00:00Z`), espere salvar e execute à mão. **Apague o valor depois**: ele fica salvo e valeria para as próximas execuções manuais. A agenda não passa por esse nó.
 - **Retome logo.** Os lotes fictícios vencem entre 30 e 90 minutos após a primeira tentativa. Uma retomada tardia termina como parcial, mas com `expired` nas contagens e talvez nenhuma oferta gravada. Nesse caso, use a janela atual.
 - Só são aceitas janelas dentro de `DISCOVERY_RETENTION_DAYS` (7 dias).

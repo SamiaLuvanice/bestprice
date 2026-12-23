@@ -32,6 +32,17 @@ Os 4 pulados são o mesmo número registrado na 0086. Dois são testes de script
 | AC09 | Busca pelo valor da credencial nos volumes das duas instâncias, nos logs do n8n e da API e no fluxo exportado: nenhuma ocorrência. Só nós genéricos, sem banco. |
 | AC10 | Testes de ordem de recusa, migração (subida, descida, RLS, dados intactos) e retenção. |
 
+## Preparo pela tela
+
+Em instância e banco novos, no Chrome, às 18:23: conta, credencial restrita ao domínio `backend`,
+importação do arquivo, execução manual com as contagens do contrato, **Publish**, **Unpublish** e
+retomada da janela das 17:00 pelo nó de parâmetros. Tudo concluiu, sem resposta 4xx ou 5xx na API.
+
+O percurso corrigiu o README: a credencial só é reconhecida ao abrir cada nó, o botão **Execute** vem
+apontado para a agenda e o n8n anuncia sucesso também no resultado parcial. Não foi testado se a
+restrição de domínio bloqueia outros destinos. O arquivo foi enviado pelo campo da página, não pela
+janela de seleção do sistema.
+
 ## Achados que mudaram a entrega
 
 - **Log invisível.** O Uvicorn não emite `INFO` de loggers fora da sua hierarquia. O registro por lote da 0086 nunca apareceu na API real, e o `caplog` escondia isso. Corrigido nos dois, com teste que falhou antes.
@@ -41,6 +52,5 @@ Os 4 pulados são o mesmo número registrado na 0086. Dois são testes de script
 ## Limites e pendências
 
 - AC01: "nenhuma chamada externa" vem dos nós do fluxo, que só chamam o backend. O tráfego não foi capturado, e o próprio n8n pode contatar serviços dele.
-- A execução foi disparada pela API local do n8n, a mesma da interface. O preparo pela tela descrito no README (importar arquivo, escolher credencial) não foi percorrido.
 - `N8N_PORT` não foi incluída no `.env.example`; o padrão está no Compose.
 - Nada foi exercitado em Stage. A fonte real segue na #469.
