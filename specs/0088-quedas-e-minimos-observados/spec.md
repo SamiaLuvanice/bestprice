@@ -82,8 +82,9 @@ sem usar modelo para aritmética. Sem mudança no que a ingestão guarda.
 Suposições assumidas, sem dúvida impeditiva:
 
 - A Issue pede arredondamento "acordado". Adota-se o que já vale no acompanhamento por link.
-- A Issue pede desempate estável sem fixar a ordem principal. A ordem acima é uma
-  proposta para a #465, que hoje só prevê ordenar por recência e preço.
+- A Issue pede desempate estável sem fixar a ordem principal. A ordem acima foi
+  confirmada pela responsável pelo produto em 23/12/2026. A #465 hoje só prevê ordenar por
+  recência e preço, e precisa incluí-la.
 - A cobertura não informa quantas conferências houve, porque isso não é guardado.
   Medir lacunas exigiria mudar a ingestão, e só faz sentido com a fonte real (#469).
 - **Limite herdado da 0086:** se a fonte avisa depois que o item ficou indisponível, sem preço
