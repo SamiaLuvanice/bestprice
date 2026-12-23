@@ -388,11 +388,16 @@ it('resposta tardia de parar não restaura área protegida após logout', async 
   await user.click(screen.getByRole('button', { name: 'Parar de monitorar' }))
   await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Parar de monitorar' }))
   window.history.back()
-  await screen.findByRole('heading', { name: 'Seus produtos', level: 1 })
+  // O título só recebe o foco no quadro seguinte à troca de endereço; abrir o menu antes disso
+  // deixa esse foco tardio fechar o menu, e “Sair” some antes do clique.
+  const heading = await screen.findByRole('heading', { name: 'Seus produtos', level: 1 })
+  await waitFor(() => expect(heading).toHaveFocus())
   await user.click(screen.getByRole('button', { name: /Conta:.*pessoa@example.com/ }))
   await user.click(screen.getByRole('button', { name: 'Sair' }))
   await screen.findByRole('heading', { name: 'Entrar na sua conta' })
   await act(async () => { slowStop.resolve(reply(204, null)); await slowStop.promise })
   await waitFor(() => expect(window.location.pathname).toBe('/login'))
+  // Uma navegação tardia para Produtos seria redirecionada de volta a /login, mas com returnTo.
+  expect(window.location.search).toBe('')
   expect(screen.queryByRole('heading', { name: 'Seus produtos', level: 1 })).not.toBeInTheDocument()
 })
