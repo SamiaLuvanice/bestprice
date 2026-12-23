@@ -3,7 +3,7 @@ numero: 0087
 titulo: Execução e recuperação automática dos lotes de ofertas com n8n
 tipo: feature
 prioridade: P1
-status: pronta
+status: implementada
 toca: [backend, contrato]
 depende_de: [0067, 0084, 0086]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/463

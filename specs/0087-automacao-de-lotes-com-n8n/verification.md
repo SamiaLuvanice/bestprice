@@ -6,6 +6,13 @@ Execução em 23/12/2026, Windows 11, Docker 29.1.3, n8n **2.49.9**
 (`sha256:ad0b4e4601b7…`), PostgreSQL 17. Compose isolado da worktree, com credencial gerada para o
 teste. Horários em UTC. Nenhum serviço pago, fonte real ou ambiente compartilhado foi usado.
 
+## Integração
+
+O [PR #490](https://github.com/SamiaLuvanice/bestprice/pull/490) foi integrado em `develop` no commit `a521298`, com o CI verde, e fechou a
+[issue #463](https://github.com/SamiaLuvanice/bestprice/issues/463). O
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/51407664305) passou. A spec passou a `implementada` na
+[issue #491](https://github.com/SamiaLuvanice/bestprice/issues/491).
+
 ## Portões
 
 | Portão | Resultado |

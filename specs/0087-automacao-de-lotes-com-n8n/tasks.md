@@ -7,4 +7,4 @@
 - [x] T5 · Workflow exportado, com teste de estrutura e das decisões. AC04, AC05, AC06, AC09.
 - [x] T6 · Compose, porta por worktree e README de operação. AC09.
 - [x] T7 · Verificação no n8n real: manual, agenda, recusa, 429, queda e pausa. AC01–AC09.
-- [ ] T8 · Portões, revisão independente, documentação, `verification.md` e PR.
+- [x] T8 · Portões, revisão independente, documentação e `verification.md`; [PR #490](https://github.com/SamiaLuvanice/bestprice/pull/490) integrado em `develop` (`a521298`).
