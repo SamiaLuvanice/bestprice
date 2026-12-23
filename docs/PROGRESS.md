@@ -2,10 +2,13 @@
 
 ## 0089 — Lista paginada e detalhe de ofertas
 
-**23/12/2026 — implementação entregue; aguarda revisão e integração.** A [spec da #465](../specs/0089-api-lista-e-detalhe-de-ofertas/spec.md)
+**23/12/2026 — implementada.** A [spec da #465](../specs/0089-api-lista-e-detalhe-de-ofertas/spec.md)
 expõe as ofertas guardadas a quem tem sessão, com busca, filtros, quatro ordens, cursor e a avaliação
 da 0088, mais o cliente tipado da SPA. O backend tem 1180 testes aprovados e 4 pulados; o frontend, 1052.
-Sem fonte liberada em Stage e Produção, a resposta lá é `disabled`. Pendentes: tela (#466) e fonte real (#469).
+Sem fonte liberada em Stage e Produção, a resposta lá é `disabled`. O [PR #496](https://github.com/SamiaLuvanice/bestprice/pull/496)
+integrou a entrega em `develop` (`50655ac`) e o
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/51427752031) passou.
+Pendentes: tela e opções do filtro de categoria (#466), fonte real (#469) e Stage (#471).
 Ver [verificação e limites](../specs/0089-api-lista-e-detalhe-de-ofertas/verification.md).
 
 ## 0088 — Quedas e mínimos de ofertas com histórico comparável

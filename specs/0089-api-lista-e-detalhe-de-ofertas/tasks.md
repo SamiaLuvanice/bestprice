@@ -7,4 +7,4 @@
 - [x] T5 · Medição com volumes pequeno e maior. Verifica: AC11.
 - [x] T6 · Portões (`gates.mjs`) com contagem positiva e fluxo local com servidor real.
 - [x] T7 · Revisão independente e correções.
-- [ ] T8 · `docs-impact`, documentação, `verification.md`, `docs/PROGRESS.md` e PR.
+- [x] T8 · `docs-impact`, documentação, `verification.md`, `docs/PROGRESS.md` e [PR #496](https://github.com/SamiaLuvanice/bestprice/pull/496) integrado em `develop` (`50655ac`).

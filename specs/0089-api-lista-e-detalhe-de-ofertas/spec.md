@@ -3,7 +3,7 @@ numero: 0089
 titulo: Lista paginada e detalhe de ofertas para a pessoa autenticada
 tipo: feature
 prioridade: P1
-status: pronta
+status: implementada
 toca: [backend, frontend, contrato]
 depende_de: [0060, 0084, 0086, 0087, 0088]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/465

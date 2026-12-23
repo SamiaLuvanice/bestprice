@@ -5,6 +5,13 @@
 Execução em 23/12/2026, Windows 11, Python 3.13 e PostgreSQL 17 (`postgres:17-alpine`) descartável em
 contêiner local. Só dados fictícios, sem rede externa nem credencial real.
 
+## Integração
+
+O [PR #496](https://github.com/SamiaLuvanice/bestprice/pull/496) foi integrado em `develop` no commit `50655ac`, com o CI verde, e fechou a
+[issue #465](https://github.com/SamiaLuvanice/bestprice/issues/465). O
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/51427752031) passou. A spec passou a `implementada` na
+[issue #497](https://github.com/SamiaLuvanice/bestprice/issues/497).
+
 ## Portões
 
 | Portão | Resultado |
