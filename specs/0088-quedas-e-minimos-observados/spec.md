@@ -3,7 +3,7 @@ numero: 0088
 titulo: Quedas e mínimos de ofertas com histórico comparável
 tipo: feature
 prioridade: P1
-status: pronta
+status: implementada
 toca: [backend]
 depende_de: [0013, 0081, 0084, 0086]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/464

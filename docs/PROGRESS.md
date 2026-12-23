@@ -2,11 +2,14 @@
 
 ## 0088 — Quedas e mínimos de ofertas com histórico comparável
 
-**23/12/2026 — implementação entregue; aguarda revisão.** A [spec da #464](../specs/0088-quedas-e-minimos-observados/spec.md)
+**23/12/2026 — implementada.** A [spec da #464](../specs/0088-quedas-e-minimos-observados/spec.md)
 avalia cada oferta guardada: variação contra o último preço diferente, posição diante do menor já
 observado e desconto da fonte em separado, com explicação em português e sem IA. Ainda não há rota
-que a exponha (#465). O backend tem 1067 testes aprovados e 4 pulados. Pendente para a #469: a
-ingestão não registra que uma oferta guardada ficou indisponível.
+que a exponha (#465). O backend tem 1067 testes aprovados e 4 pulados. O [PR #493](https://github.com/SamiaLuvanice/bestprice/pull/493)
+integrou a entrega em `develop` (`14d7b7a`) e o
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/51416655551) passou.
+Pendentes: Stage (#471) e, antes da fonte real (#469), registrar na ingestão que uma oferta guardada
+ficou indisponível.
 Ver [verificação e limites](../specs/0088-quedas-e-minimos-observados/verification.md).
 
 ## 0087 — Execução e recuperação automática dos lotes de ofertas com n8n
