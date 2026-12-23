@@ -1,5 +1,20 @@
 # Progresso das specs
 
+## 0086 — Ingestão de lotes de ofertas com histórico preservado
+
+**22/12/2026 — implementada.** A [spec da #462](../specs/0086-ingestao-lotes-ofertas/spec.md)
+recebe os lotes do contrato da 0084 numa entrada interna com credencial de serviço,
+desligada por padrão, e guarda execuções, ofertas e a série de preço comparável no
+PostgreSQL. Reenvio com a mesma chave devolve o resultado original, conteúdo
+diferente é conflito e lotes simultâneos não duplicam. Nada toca o acompanhamento
+pessoal. O [PR #482](https://github.com/SamiaLuvanice/bestprice/pull/482) integrou a
+entrega em `develop` (`0c2153e`) e fechou a
+[issue #462](https://github.com/SamiaLuvanice/bestprice/issues/462). O
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/51147500953) passou.
+Os portões do backend passaram (969 testes, 4 pulados que não são da descoberta).
+Pendentes: exercitar a rota e a migração em Stage e a integração com a fonte real (#469).
+Ver [verificação e limites](../specs/0086-ingestao-lotes-ofertas/verification.md).
+
 ## 0085 — Jornada de descoberta e detalhe de ofertas no Figma
 
 **22/12/2026 — implementada.** A [spec da #461](../specs/0085-figma-jornada-de-ofertas/spec.md)

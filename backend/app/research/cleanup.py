@@ -11,6 +11,8 @@ from app.auth.login_limiter import purge_login_failures
 from app.auth.sessions import purge_expired_sessions
 from app.auth.settings import login_settings, signup_settings
 from app.db import create_database_engine
+from app.discovery.repository import purge_expired_discovery
+from app.discovery.settings import discovery_retention
 from app.research.repository import purge_expired
 from app.research.service import now_utc
 
@@ -38,6 +40,8 @@ def purge_database() -> PurgeCounts:
         purge_login_failures(session, now, login_settings().window)
         # Sessões terminadas não guardam o vínculo conta–acesso; a validade nunca depende disto.
         sessions = purge_expired_sessions(session, now)
+        # Ofertas de terceiros vencidas além da retenção; nada do acompanhamento pessoal é tocado.
+        purge_expired_discovery(session, now, discovery_retention())
         session.commit()
         return PurgeCounts(research=count, sessions=sessions)
 

@@ -15,6 +15,7 @@ O engine de domínio (`create_database_engine`, cacheado) reaproveita conexões 
 | Visão geral | `GET /api/dashboard`, `GET /api/notifications`, `PATCH /api/notifications/{id}` |
 | Saúde | `GET /api/health` |
 | OAuth Mercado Livre | `GET /api/marketplace/oauth/callback`, `GET /api/marketplace/oauth/complete` (redirect de integração; omitido do OpenAPI) |
+| Descoberta de ofertas (interna, spec 0086) | `POST /api/internal/discovery/v1/batches` (credencial de serviço, não usa a sessão; desligada por padrão) |
 
 As rotas de domínio exigem sessão. O login cria um token aleatório, guarda apenas seu hash em `user_sessions` e envia cookie HttpOnly `bestprice_session` com caminho `/api` e SameSite Lax. `APP_ENV=stage` ou `production` ativa a marca Secure; em `development`, ela não é enviada. A sessão termina após 24 horas sem requisição autenticada (`user_sessions.expires_at`, deslizante) ou 7 dias após o login (`absolute_expires_at`), o que vier primeiro (spec 0060). `current_user` (`backend/app/auth/routes.py`, regras em `backend/app/auth/sessions.py`) usa o relógio injetado `get_clock`; quando o novo término ganharia pelo menos 1 hora, grava `expires_at = min(agora + 24 h, teto)`, confirma (UPDATE condicionado à linha ainda existir e ao teto; se um logout ou purge concorrente a apagou, a requisição recebe `401 unauthenticated`) e o middleware `renewed_session_cookie` reenvia o mesmo token com `Max-Age` até o novo término em qualquer resposta, inclusive erro. Assim há no máximo uma escrita por sessão por hora e o cookie nunca passa do teto; o token não rotaciona. Em erro 500 não tratado o cookie não é reenviado e fica com o término anterior (só encurta). A migração `20261122sessionabs` dá à coluna o padrão `now() + 7 dias` para a instância antiga durante a implantação. O logout revoga a sessão. `purge_database` (`app/research/cleanup.py`) chama `purge_expired_sessions` na partida da API e a cada hora e apaga as sessões terminadas de qualquer conta; a validade nunca depende dessa limpeza. A conta pode ser criada pelo cadastro self-service (seção abaixo, desligado por padrão) ou por `python -m app.auth.provision EMAIL`, executado em `backend/` com banco configurado, que solicita a senha no terminal (12 a 1024 caracteres, com confirmação) e cria uma conta. A CLI não depende do interruptor do cadastro. Para quem esqueceu a senha, a operação usa `uv run python -m app.auth.reset_password EMAIL` (spec 0059), também em `backend/`: o comando encontra a conta pelo e-mail normalizado como no login, pede a nova senha duas vezes sem eco (nunca como argumento), aplica as regras de senha do cadastro e, numa única transação, grava o novo hash e apaga todas as linhas de `user_sessions` da conta; e-mail sem conta, senha fora das regras ou confirmação diferente terminam com erro em português sem alterar nada. Para que nenhum login concorrente escape, o login lê a conta com `FOR SHARE` até confirmar a sessão e a redefinição trava a linha com `FOR UPDATE` antes de apagar as sessões: um login em curso termina antes e a sessão dele é apagada; um login iniciado durante a redefinição espera e já confere a senha nova. Antes de rodar, confirme a identidade de quem pede fora do sistema: o comando confia em quem o executa e não envia nada à pessoa. Em Stage, como o Render Free não oferece Shell, rode o mesmo comando a partir de `backend/` com a `DATABASE_URL` do banco Stage definida só no terminal da sessão, sem gravá-la em arquivo e sem deixá-la no histórico do terminal: no PowerShell, leia-a com `$env:DATABASE_URL = [System.Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'DATABASE_URL')).Password` e remova-a ao final com `Remove-Item Env:DATABASE_URL`; no bash, use `read -rs DATABASE_URL && export DATABASE_URL` e, ao final, `unset DATABASE_URL`. A redefinição não zera a contagem do limite de login (spec 0057); se a pessoa errou muitas vezes, oriente-a a aguardar o fim da janela.
 
@@ -93,6 +94,55 @@ Toda falha de credencial executa exatamente uma verificação bcrypt de mesmo cu
 `login_settings()` roda no `lifespan`, depois de `signup_settings()`. Valor fora da faixa, limite por origem menor que o de origem + e-mail, segredos iguais ou, com `APP_ENV` `stage`/`production`, ausência de `TRUSTED_PROXY_SECRET` ou `SIGNUP_SOURCE_HASH_SECRET` impedem a API de iniciar, mesmo com o cadastro desligado. A mensagem nunca repete o valor. O motivo é que o login está sempre ligado: sem os segredos, todo o tráfego do Pages cairia numa única origem, e 50 falhas de qualquer pessoa bloqueariam o login de todos. Fora de `stage`/`production`, sem `SIGNUP_SOURCE_HASH_SECRET`, a API gera um segredo aleatório por processo (`ephemeral_hash_secret`), suficiente para um único processo local; reiniciar zera as contagens. Nos testes HTTP de outras áreas (SQLite), `tests/conftest.py` injeta um dublê do limitador; os testes `test_login_*` de integração usam o PostgreSQL real.
 
 A [verificação 0057](../../specs/0057-limite-tentativas-login/verification.md) registra 547 testes backend aprovados e 2 skips (80 `test_login_*` sem skip) com PostgreSQL 17 real, concorrência com 20 threads (AC11), duas engines simulando instâncias (AC12) e a medição do AC08 com medianas abaixo de 20% de diferença. Depois da promoção #318, a partida em Stage com os segredos e a origem real atrás do Pages foram verificadas; ver [infraestrutura](infraestrutura.md#limite-de-tentativas-de-login-em-stage--spec-0057). Contrato completo em [plan.md da 0057](../../specs/0057-limite-tentativas-login/plan.md#contrato-rest).
+
+## Ingestão de lotes de ofertas — spec 0086
+
+`backend/app/discovery/` recebe lotes de ofertas de terceiros e guarda a série de preços comparáveis. É só a entrada interna: a lista e o detalhe da vitrine (#465), os indicadores (#464), o n8n que enviará os lotes (#463), a interface e a fonte real (#469) ainda não existem. Hoje o único `source` aceito é `synthetic` (dados fictícios). O contrato do corpo e das respostas vem da spec 0084; a regra de negócio e a decisão de projeto estão em [spec](../../specs/0086-ingestao-lotes-ofertas/spec.md) e [plan](../../specs/0086-ingestao-lotes-ofertas/plan.md).
+
+`POST /api/internal/discovery/v1/batches` não usa o cookie de sessão. A autorização é uma credencial de serviço no cabeçalho `Authorization: Bearer`, comparada com `DISCOVERY_SERVICE_TOKEN` por `hmac.compare_digest`. A ordem de avaliação faz parte do contrato (`backend/app/discovery/routes.py`):
+
+| Ordem | Situação | Resposta |
+|---|---|---|
+| 1 | `DISCOVERY_ENABLED` diferente de `true` | `503 disabled` |
+| 2 | Sem Bearer: sem cookie de sessão / com cookie de sessão | `401 unauthenticated` / `403 forbidden` |
+| 3 | Bearer que não confere | `403 forbidden` |
+| 4 | Limite de pedidos por minuto excedido | `429 rate_limited` com `Retry-After` |
+| 5 | Corpo acima de 262144 bytes (conta os bytes lidos, não só `Content-Length`) | `413 payload_too_large` |
+| 6 | Corpo que não é JSON em UTF-8 puro (UTF-16, UTF-32 e BOM também são recusados; JSON aninhado demais idem) | `400 invalid_json` |
+| 7 | `version` inteira diferente de 1 (`true`, `1.0` e texto não são inteiros e caem em `invalid_field`) / corpo fora do esquema (1 a 100 itens, todos os campos obrigatórios, propriedades extras proibidas, sem caractere NUL em texto; o caminho devolvido é truncado em 200 caracteres) | `422 unsupported_version` / `422 invalid_field` com o caminho do primeiro campo inválido |
+| 8 | `source=synthetic` fora do ambiente de demonstração | `403 synthetic_forbidden` (`field: source`) |
+| 9 | `run_id` já recebido com conteúdo diferente | `409 run_conflict` (`field: run_id`) |
+| 10 | Falha de banco | `503 source_unavailable`; nada é gravado e o mesmo lote pode ser reenviado |
+
+Os erros desta rota usam o corpo plano `{code, field, message}` do contrato da 0084 (`DiscoveryError` e seu handler em `backend/app/discovery/errors.py`), e não o envelope `error.code` do restante da API; a mensagem nunca repete a carga nem a credencial. Um usuário logado, mas sem a credencial de serviço, é autenticado sem permissão (403), e nenhuma conta de usuário tem acesso a esta rota.
+
+O limite (`backend/app/discovery/limiter.py`) é uma janela deslizante de 1 minuto persistida em `discovery_request_attempts`, por `pg_advisory_xact_lock`, e vale para o serviço inteiro (não por origem). Cada pedido que passa da autorização registra uma tentativa antes de o corpo ser lido, então corpo grande ou inválido também conta; recusas por 429 não registram, para que o `Retry-After` informado continue verdadeiro. A tentativa é confirmada numa transação própria.
+
+O mesmo `(source, run_id)` com o mesmo conteúdo é idempotente: devolve a resposta salva sem regravar nada. O conteúdo é comparado por SHA-256 do JSON canônico (a ordem das propriedades não importa; a ordem dos itens, sim). Todo lote adquire um lock consultivo único de escrita (`WRITE_LOCK_KEY`, em `repository.py`) no início da transação, o que serializa os lotes e também a retenção, que pega o mesmo lock: a verificação da chave, a leitura do estado atual e as gravações não competem entre si. Execução, ofertas, observações e itens saem numa única transação; se ela falha, nada fica registrado.
+
+A resposta é `{version, source, run_id, counts, results}`, com um `{index, external_id, reason}` por item, na ordem de envio (só a análise é reordenada por instante de observação). As regras puras ficam em `backend/app/discovery/rules.py`, sem banco nem relógio global, com o instante de recebimento injetado. O motivo de cada item é:
+
+| Motivo | Quando |
+|---|---|
+| `invalid_destination`, `ambiguous_listing`, `unknown_validity`, `expired`, `unavailable`, `missing_price`, `unknown_shipping`, `future` | Rejeição, avaliada nesta ordem fixa (destino fora do padrão `https://ofertas.invalid/…`; publicação ausente ou igual ao catálogo; sem validade; vencida; indisponível; sem preço; frete desconhecido; observação posterior ao recebimento) |
+| `duplicate`, `stale` | Já existe observação aceita da mesma identidade (publicação, vendedor e variante) no mesmo instante ou mais recente |
+| `conditional` | Aceita, mas com condição (`coupon`, `pix` ou `personal`): atualiza a última observação da oferta, sem entrar na série comparável |
+| `first`, `changed` | Preço incondicional que abre ou muda a série |
+| `unchanged` | Preço incondicional igual ao último da série |
+
+A série comparável (`discovery_price_observations`) guarda só `first` e `changed`; `unchanged` não acrescenta linha. Na oferta, `last_observed_at` registra a última consulta aceita e `last_changed_at` a última mudança de preço, separadas de propósito. Dinheiro é `Decimal` criado da string validada e persiste como `NUMERIC(12,2)`; instantes são UTC. As tabelas não têm chave estrangeira para o domínio pessoal (`tracked_products`, `users`): a descoberta não cria vínculo nem lê conta. O log de cada lote registra apenas `run_id`, origem e contagens.
+
+`purge_database` (`app/research/cleanup.py`) chama `purge_expired_discovery`, na partida da API e a cada hora: apaga as ofertas cuja validade passou há mais do que a retenção e as execuções recebidas além dela (`DISCOVERY_RETENTION_DAYS`), com observações e itens em cascata. A purga pega o mesmo lock de escrita dos lotes, então espera um lote em andamento em vez de disputar as mesmas linhas. Só tabelas `discovery_*` são tocadas. A retenção lê só `DISCOVERY_RETENTION_DAYS` (`discovery_retention()`), sem exigir a credencial de serviço, para a limpeza das demais tabelas não depender da configuração da descoberta.
+
+| Variável | Padrão | Regra |
+|---|---|---|
+| `DISCOVERY_ENABLED` | `false` | Só `true` liga a rota; desligada, ela responde 503 |
+| `DISCOVERY_SERVICE_TOKEN` | vazio | ≥ 32 caracteres; obrigatória com a descoberta ligada |
+| `DISCOVERY_SYNTHETIC_ENABLED` | `false` | Só `true` aceita `source=synthetic`, e apenas fora de `stage` e `production` |
+| `DISCOVERY_RATE_LIMIT_PER_MINUTE` | `30` | Inteiro de 1 a 1000 |
+| `DISCOVERY_RETENTION_DAYS` | `7` | Inteiro de 1 a 365 |
+
+`discovery_settings()` roda no `lifespan`, depois de `login_settings()`: valor fora da faixa, ou token curto com a descoberta ligada, impede a API de iniciar, e a mensagem nunca repete o valor. Com a descoberta desligada, o token não é exigido. Como `synthetic` é a única origem aceita, em `stage` e `production` a rota não aceita lote algum enquanto não existir a fonte real (#469). O `.env.example` e o Compose local trazem as cinco variáveis (descoberta desligada por padrão); o `render.yaml` e os workflows não as definem, então Stage fica com a descoberta desligada, e a rota não foi exercitada em Stage.
 
 ## Assistência e pesquisas privadas — spec 0034
 
