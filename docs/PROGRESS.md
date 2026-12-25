@@ -9,7 +9,7 @@ foco. O frontend tem 1133 testes aprovados, e o fluxo foi exercitado com API e P
 ofertas fictícias. Em Stage e Produção a página avisa que as ofertas não estão disponíveis.
 O [PR #501](https://github.com/SamiaLuvanice/bestprice/pull/501) integrou a entrega em `develop` (`a93ca17`) e o
 [CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/51830790364) passou.
-Pendentes: anexo das capturas no PR, lista completa de categorias e fonte real (#469) e Stage (#471).
+Pendentes: lista completa de categorias e fonte real (#469) e Stage (#471).
 Ver [verificação e limites](../specs/0090-vitrine-de-ofertas/verification.md).
 
 ## 0089 — Lista paginada e detalhe de ofertas
