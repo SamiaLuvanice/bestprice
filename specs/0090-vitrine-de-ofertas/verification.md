@@ -71,8 +71,8 @@ que diziam. Nenhum era defeito da tela.
 ## Visual
 
 Referência: Figma BestPrice IA, versão `2435811645034021788`, quadros da 0085. As capturas em 1440 e
-390 px foram comparadas com eles. As diferenças estão na spec. O anexo das imagens ao
-[PR #501](https://github.com/SamiaLuvanice/bestprice/pull/501) está pendente: exige arrastar os arquivos no GitHub. O quadro de erro
+390 px foram comparadas com eles. As diferenças estão na spec. As imagens estão
+[anexadas ao PR #501](https://github.com/SamiaLuvanice/bestprice/pull/501#issuecomment-8073959675). O quadro de erro
 (357:942 e 357:2663) está coberto por outro no Figma; o estado foi composto com o cartão dos demais.
 
 Os specs visuais existentes da área autenticada passaram com o quarto destino: 145 aprovados e 27
