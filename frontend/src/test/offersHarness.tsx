@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { vi } from 'vitest'
+import { expect, vi } from 'vitest'
 import { App } from '../App'
 import type { Offer, OfferDetail, OfferPage } from '../features/discovery/api'
 import { fakeApi, reply, type Route } from './fakeApi'
@@ -47,6 +47,15 @@ export function offersApi(route: Route = () => undefined) {
 }
 
 export const offerCalls = (mock: ReturnType<typeof fakeApi>) => mock.mock.calls.map(([url]) => url).filter((url) => url.startsWith(offersUrl))
+
+/**
+ * Espera a página pôr o foco no título, um quadro depois de aparecer. Quem digita ou confere o foco
+ * antes disso depende da velocidade da máquina.
+ */
+export async function titleFocused(name: string) {
+  const title = await screen.findByRole('heading', { level: 1, name })
+  await waitFor(() => expect(title).toHaveFocus())
+}
 
 export function visitOffers(path = '/app/ofertas', clock: () => Date = () => scenarioNow) {
   // Como no Chrome atual, devolve uma promessa: um efeito não pode retorná-la ao React.

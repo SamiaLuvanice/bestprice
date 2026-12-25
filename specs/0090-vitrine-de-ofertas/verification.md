@@ -10,7 +10,7 @@ descartável em contêiner local. Só dados fictícios e contas criadas para o t
 | Portão | Resultado |
 | --- | --- |
 | `frontend:lint`, `frontend:build` | ok |
-| `frontend:test` | **1132 aprovados** em 74 arquivos |
+| `frontend:test` | **1133 aprovados** em 74 arquivos |
 | `automation:test`, `automation:harness`, `automation:images` | ok |
 | `backend:lint`, `backend:complexity` | ok, nenhum bloco com rank D ou pior |
 | `backend:test` | **1180 aprovados, 4 pulados**, com PostgreSQL real; mesma contagem da 0089, porque o backend não mudou |
@@ -20,14 +20,18 @@ descartável em contêiner local. Só dados fictícios e contas criadas para o t
 banco por grupo (`uv run --no-sync pytest -q <arquivos>`).
 
 **Falhas observadas no caminho.** Com o Playwright rodando ao mesmo tempo, quatro testes não alterados
-(`detail.test.tsx` e `routes.test.tsx`) falharam por tempo; sem essa carga, passaram. Um teste novo
-falhou uma vez por disparar um evento antes de o React registrar o ouvinte. Outro falhou no primeiro
-[CI](https://github.com/SamiaLuvanice/bestprice/pull/501/checks) do PR, porque a resposta chegou antes de o teste ler o texto de carregamento. Os dois
-foram corrigidos, e os 72 testes da vitrine passaram sete vezes seguidas, seis delas sob carga.
+(`detail.test.tsx` e `routes.test.tsx`) falharam por tempo; sem essa carga, passaram.
+
+O CI do PR falhou duas vezes, cada uma em um teste novo que dependia da velocidade da máquina. Para achar
+os demais, a suíte da vitrine rodou com os quadros de animação atrasados em 0, 60 e 250 ms. Isso expôs
+outros seis testes frágeis e **um defeito da tela**: se as ofertas chegassem antes do primeiro quadro, o
+foco inicial ia para a contagem, e não para o título. O teste do defeito falhou seis vezes em seis sem a
+correção e passou seis em seis com ela. Os 73 testes passaram com os três atrasos e em seis repetições sob
+carga. O `/verify` foi refeito por inteiro depois disso.
 
 ## Critérios de aceite
 
-**V** = Vitest (`npx vitest run src/features/discovery/offers`, 72 aprovados). **N** = navegador com API
+**V** = Vitest (`npx vitest run src/features/discovery/offers`, 73 aprovados). **N** = navegador com API
 simulada (`npx playwright test offers.spec.ts`, 56 aprovados). **R** = fluxo real, descrito abaixo.
 
 | AC | Observado |
@@ -36,7 +40,7 @@ simulada (`npx playwright test offers.spec.ts`, 56 aprovados). **R** = fluxo rea
 | AC02 | V: endereço, consulta e erro no campo. R: `?q=fone&category=Áudio&max_price=99.90&sort=price_asc` enviado e respondido pela API. |
 | AC03 | V: resposta tardia não troca a lista nem o anúncio. R: busca atrasada em 3 s chega depois da nova e é ignorada. |
 | AC04 | V: repetidas descartadas, falha e cursor recusado. R: 25 ofertas em duas páginas, sem repetição, foco na 21ª. |
-| AC05 | V: pelo link, por voltar e por avançar e voltar. N: posição igual, até 1 px. R: 2842 px antes e depois, sem nova consulta. |
+| AC05 | V: pelo link, por voltar e por avançar e voltar. N: posição igual, até 1 px. R: 2848 px antes e depois, sem nova consulta. |
 | AC06 | V e N: cada estado com seu texto. R: vitrine vazia, desligada, sem conexão com recuperação e sessão encerrada. |
 | AC07 | V: cupom, Pix e benefício pessoal, sem preço anterior, histórico insuficiente e não autorizado. |
 | AC08 | V: motivo por ordem, omitido no endereço direto. R: procedência e dois preços observados. |
@@ -45,7 +49,7 @@ simulada (`npx playwright test offers.spec.ts`, 56 aprovados). **R** = fluxo rea
 | AC11 | N: axe sem violação em 14 telas e percurso só com teclado, na ordem do handoff. V: foco e regiões anunciadas. |
 | AC12 | N: 320, 390, 640 (equivale a 200% de 1280), 768, 1280 e 1440 px, sem rolagem horizontal, com título longo e sem espaços. Alvos de 44 px. |
 | AC13 | R: a SPA só escreveu em `/api/auth/*`. Produtos, vínculos, alertas e notificações com zero linhas ao final. |
-| AC14 | R: desligada por `DISCOVERY_ENABLED=false`; Monitoramento, Histórico e Assistente abrem. Troca de conta sem recarregar a página: nova consulta, posição 0 e foco no título, três vezes. |
+| AC14 | R: desligada por `DISCOVERY_ENABLED=false`; Monitoramento, Histórico e Assistente abrem. Troca de conta sem recarregar a página: nova consulta, posição 0 e foco no título. |
 
 ## Fluxo real
 

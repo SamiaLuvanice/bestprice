@@ -1,7 +1,7 @@
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apiError, deferred, reply } from '../../test/fakeApi'
-import { manyOffers, offerCalls, offerError, offerPage, offersApi, offersUrl, publishedOffer, visitOffers } from '../../test/offersHarness'
+import { manyOffers, offerCalls, offerError, offerPage, offersApi, offersUrl, publishedOffer, titleFocused, visitOffers } from '../../test/offersHarness'
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
@@ -21,6 +21,20 @@ it('abre pelo menu, entre Histórico e Monitoramento, com o foco no título (AC0
   await waitFor(() => expect(heading).toHaveFocus())
   expect(within(screen.getByRole('navigation', { name: 'Atalhos móveis' })).getByRole('link', { name: 'Ofertas' })).toHaveAttribute('aria-current', 'page')
   expect(document.title).toBe('Ofertas · BestPrice AI')
+})
+
+it('põe o foco no título mesmo quando as ofertas chegam antes do primeiro quadro (AC01, AC11)', async () => {
+  // Resposta em cache ou página aberta em aba de fundo, onde o navegador não desenha quadros.
+  const frames = new Map<number, FrameRequestCallback>()
+  vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => { frames.set(frames.size + 1, run); return frames.size })
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => { frames.set(id, () => undefined) })
+  offersApi()
+  visitOffers()
+  await screen.findByRole('heading', { level: 2, name: '4 ofertas' })
+  // Os efeitos da lista rodam logo depois de ela aparecer; só então vem o primeiro quadro.
+  await act(async () => { await new Promise((done) => setTimeout(done, 20)) })
+  act(() => { for (const run of frames.values()) run(0) })
+  expect(screen.getByRole('heading', { level: 1, name: 'Ofertas' })).toHaveFocus()
 })
 
 it('mostra preço, situação, vendedor, observação e validade de cada oferta (AC07, AC13)', async () => {
@@ -162,6 +176,7 @@ describe('mais ofertas (AC04)', () => {
   it('recomeça do início quando o cursor deixa de valer', async () => {
     const api = paged(() => offerError(422, 'invalid_cursor', 'O cursor não é válido para esta consulta.', 'cursor'))
     const { user } = visitOffers()
+    await titleFocused('Ofertas')
     await user.click(await screen.findByRole('button', { name: 'Mostrar mais ofertas' }))
     await waitFor(() => expect(offerCalls(api)).toEqual([offersUrl, `${offersUrl}?cursor=c-1`, offersUrl]))
     const count = await screen.findByRole('heading', { level: 2, name: 'Mostrando 20 ofertas' })
@@ -192,6 +207,7 @@ describe('estados (AC06, AC14)', () => {
   it('busca sem resultado cita o termo e oferece limpar só a busca', async () => {
     offersApi((url) => url.startsWith(`${offersUrl}?q=`) ? empty('no_match') : undefined)
     const { user } = visitOffers('/app/ofertas?q=Microfone&sort=price_asc')
+    await titleFocused('Ofertas')
     expect(await screen.findByRole('heading', { level: 2, name: 'Nenhuma oferta encontrada' })).toBeInTheDocument()
     const section = within(screen.getByRole('region', { name: 'Nenhuma oferta encontrada' }))
     expect(section.getByText(/para “Microfone”/)).toBeInTheDocument()
@@ -213,6 +229,7 @@ describe('estados (AC06, AC14)', () => {
     let failing = true
     offersApi((url) => url === offersUrl && failing ? failure() : undefined)
     const { user } = visitOffers()
+    await titleFocused('Ofertas')
     expect(await screen.findByRole('alert')).toHaveTextContent(title)
     expect(screen.queryByRole('list', { name: 'Ofertas' })).not.toBeInTheDocument()
     failing = false
@@ -225,6 +242,7 @@ describe('estados (AC06, AC14)', () => {
   it('nova tentativa que falha devolve o foco ao aviso (AC11)', async () => {
     offersApi((url) => url === offersUrl ? offerError(503, 'source_unavailable', 'Fonte fora.') : undefined)
     const { user } = visitOffers()
+    await titleFocused('Ofertas')
     await user.click(await screen.findByRole('button', { name: 'Tentar novamente' }))
     await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: 'Fonte de ofertas indisponível' })).toHaveFocus())
   })
@@ -255,7 +273,7 @@ describe('estados (AC06, AC14)', () => {
       return undefined
     })
     const { user } = visitOffers()
-    expect(await screen.findByRole('heading', { level: 1, name: 'Entrar na sua conta' })).toBeInTheDocument()
+    await titleFocused('Entrar na sua conta')
     expect(screen.getByText('Autenticação necessária.')).toBeInTheDocument()
     expect(window.location.search).toBe('?returnTo=%2Fapp%2Fofertas')
     await user.type(screen.getByLabelText('E-mail'), 'pessoa@example.com')

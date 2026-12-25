@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { ChevronRight, CircleAlert, Inbox, Search } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiFailure } from '../../api'
@@ -31,6 +31,7 @@ export function OffersPage({ query, search, memory, clock, onUnauthenticated }: 
   const navigate = useNavigate()
   const [typed, setTyped] = useState(query.q ?? '')
   const [announcement, setAnnouncement] = useState('')
+  const opened = useRef(false)
   useEffect(() => setTyped(query.q ?? ''), [query.q])
 
   // Depois do detalhe ou dos filtros, devolve a posição e o foco. O quadro é agendado antes do que
@@ -78,13 +79,15 @@ export function OffersPage({ query, search, memory, clock, onUnauthenticated }: 
       {applied.length > 0 && <ul className="offers-applied" aria-label="Filtros aplicados">{applied.map((label) => <li key={label}><Badge variant="secondary">{label}</Badge></li>)}</ul>}
     </div>
     <p role="status" className="sr-only">{announcement}</p>
-    <OfferResults key={search} {...{ query, search, memory, clock, onUnauthenticated, show, rememberScroll }} announce={setAnnouncement} />
+    <OfferResults key={search} {...{ query, search, memory, clock, onUnauthenticated, show, rememberScroll, opened }} announce={setAnnouncement} />
   </main>
 }
 
 /** Uma montagem por consulta: a resposta de um filtro anterior chega a um componente desmontado. */
-function OfferResults({ query, search, memory, clock, onUnauthenticated, show, rememberScroll, announce }: PageProps & {
+function OfferResults({ query, search, memory, clock, onUnauthenticated, show, rememberScroll, opened, announce }: PageProps & {
   show: (next: OfferSearch) => void; rememberScroll: () => void; announce: (text: string) => void
+  /** A página já mostrou um resultado, qualquer que seja a consulta. */
+  opened: RefObject<boolean>
 }) {
   const [now] = useState(clock)
   const [list, setList] = useState<OfferList | null>(() => recallList(memory.current, search, now))
@@ -123,14 +126,15 @@ function OfferResults({ query, search, memory, clock, onUnauthenticated, show, r
   }, [list, memory])
 
   // O botão que pediu a consulta some com ela (limpar, tentar de novo): o foco segue para o resultado.
-  const hadLoading = useRef(loading)
+  // Na primeira carga da página não há foco perdido: ele é do título.
   useEffect(() => {
-    if (!loading && hadLoading.current && document.activeElement === document.body) {
+    if (loading) return
+    if (opened.current && document.activeElement === document.body) {
       const target = document.getElementById(countId) ?? document.querySelector<HTMLElement>('.offer-notice h2')
       target?.focus({ preventScroll: true })
     }
-    hadLoading.current = loading
-  }, [loading])
+    opened.current = true
+  }, [loading, opened])
 
   function loadMore() {
     if (!list?.nextCursor || more === 'loading') return

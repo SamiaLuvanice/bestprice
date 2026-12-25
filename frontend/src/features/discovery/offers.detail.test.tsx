@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { deferred, reply } from '../../test/fakeApi'
-import { manyOffers, offerCalls, offerDetailOf, offerError, offerPage, offersApi, offersUrl, publishedOffer, visitOffers } from '../../test/offersHarness'
+import { manyOffers, offerCalls, offerDetailOf, offerError, offerPage, offersApi, offersUrl, publishedOffer, titleFocused, visitOffers } from '../../test/offersHarness'
 import type { OfferDetail } from './api'
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
@@ -400,7 +400,8 @@ it('outra conta não herda lista, filtros nem posição (AC14)', async () => {
   await screen.findByText(/com cupom$/)
   await user.click(screen.getByRole('button', { name: /pessoa@example.com|Conta/ }))
   await user.click(await screen.findByRole('button', { name: 'Sair' }))
-  await user.type(await screen.findByLabelText('E-mail'), 'outra@example.com')
+  await titleFocused('Entrar na sua conta')
+  await user.type(screen.getByLabelText('E-mail'), 'outra@example.com')
   await user.type(screen.getByLabelText('Senha', { selector: 'input' }), 'senha-de-teste')
   await user.click(screen.getByRole('button', { name: 'Entrar' }))
   await user.click(within(await screen.findByRole('navigation', { name: 'Espaço de compras' })).getByRole('link', { name: 'Ofertas' }))
