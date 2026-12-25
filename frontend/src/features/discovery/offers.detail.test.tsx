@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { reply } from '../../test/fakeApi'
+import { deferred, reply } from '../../test/fakeApi'
 import { manyOffers, offerCalls, offerDetailOf, offerError, offerPage, offersApi, offersUrl, publishedOffer, visitOffers } from '../../test/offersHarness'
 import type { OfferDetail } from './api'
 
@@ -309,10 +309,12 @@ describe('vencimento (AC10)', () => {
 
 describe('entrada direta e falhas (AC06, AC08)', () => {
   it('anuncia o carregamento e o fim dele na mesma região (AC11)', async () => {
-    offersApi()
+    const pending = deferred()
+    offersApi((url) => url === detailUrl('A') ? pending.promise : undefined)
     visitOffers(detailPath('A'))
     const region = (await screen.findByText('Carregando oferta…')).parentElement
     expect(region).toHaveAttribute('role', 'status')
+    pending.resolve(reply(200, offerDetailOf('A')))
     await waitFor(() => expect(region).toHaveTextContent('Oferta carregada.'))
     expect(region).toBeInTheDocument()
   })

@@ -21,8 +21,9 @@ banco por grupo (`uv run --no-sync pytest -q <arquivos>`).
 
 **Falhas observadas no caminho.** Com o Playwright rodando ao mesmo tempo, quatro testes não alterados
 (`detail.test.tsx` e `routes.test.tsx`) falharam por tempo; sem essa carga, passaram. Um teste novo
-falhou uma vez por disparar um evento antes de o React registrar o ouvinte. Foi corrigido e repetido
-seis vezes sob carga, sem falha.
+falhou uma vez por disparar um evento antes de o React registrar o ouvinte. Outro falhou no primeiro
+[CI](https://github.com/SamiaLuvanice/bestprice/pull/501/checks) do PR, porque a resposta chegou antes de o teste ler o texto de carregamento. Os dois
+foram corrigidos, e os 72 testes da vitrine passaram sete vezes seguidas, seis delas sob carga.
 
 ## Critérios de aceite
 
