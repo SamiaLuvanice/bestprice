@@ -1,5 +1,15 @@
 # Progresso das specs
 
+## 0090 — Vitrine de ofertas com busca, filtros e detalhe
+
+**25/12/2026 — implementação entregue, aguarda revisão.** A [spec da #466](../specs/0090-vitrine-de-ofertas/spec.md)
+leva as ofertas da 0089 à tela: “Ofertas” é o quarto destino do menu, com busca, filtros, ordem,
+paginação e detalhe com histórico, procedência e saída para a loja. A volta preserva lista, posição e
+foco. O frontend tem 1132 testes aprovados, e o fluxo foi exercitado com API e PostgreSQL locais e
+ofertas fictícias. Em Stage e Produção a página avisa que as ofertas não estão disponíveis.
+Pendentes: lista completa de categorias e fonte real (#469) e Stage (#471).
+Ver [verificação e limites](../specs/0090-vitrine-de-ofertas/verification.md).
+
 ## 0089 — Lista paginada e detalhe de ofertas
 
 **23/12/2026 — implementada.** A [spec da #465](../specs/0089-api-lista-e-detalhe-de-ofertas/spec.md)

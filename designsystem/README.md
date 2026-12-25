@@ -126,6 +126,20 @@ evolução gradual das telas. Consulte o
 para frames, desktop/mobile, reutilização e exportações quando o MCP não estiver
 disponível. Os assets e protótipos locais abaixo permanecem preservados.
 
+## Vitrine de ofertas (spec 0090)
+
+Referência: BestPrice IA no Figma, versão `2435811645034021788`, quadros de ofertas da spec 0085 em
+1440 × 1040 e 390 × 844. Sem token novo nem imagem estática.
+
+- **Página:** margem de 40 px no desktop e 16 px abaixo de 960 px; título de 40 px e 32 px.
+- **Cartão da lista:** imagem de 112 × 92 px (64 × 72 no mobile), preço em Geist Mono e etiqueta
+  `Badge` com texto, nunca só cor. O cartão inteiro é a área de clique de um único link.
+- **Detalhe:** duas colunas, com preço e procedência em até 420 px à direita. No mobile a ordem é
+  imagem, preço, histórico e procedência.
+- **Avisos:** condição do preço e vencimento usam `--color-amber-soft` com `--color-amber`. O verde
+  fica só na ação principal: “Abrir no Mercado Livre” ou “Aplicar filtros”.
+- **Diferenças do quadro:** listadas na [spec](../specs/0090-vitrine-de-ofertas/spec.md).
+
 ## Harmonização do Figma em revisão — spec 0042
 
 Em 29/10/2026, a pessoa responsável solicitou alinhar todas as telas do Figma às
@@ -362,7 +376,7 @@ desativa transições e shimmer. Veja a [auditoria](../specs/0030-experiencia-vi
 
 A tela adota o robô original fornecido, sem edição, em PNG com transparência.
 O shell interno usa sidebar de 240 px, header de 80 px e marca IA elevada.
-A navegação segue os três destinos da revisão 0043, preservando rotas existentes.
+A navegação segue a revisão 0043 e, desde a 0090, tem quatro destinos com Ofertas.
 O Button oferece a variante `brand` com `--primary` e `--primary-foreground`,
 para o envio rosa aprovado; o padrão verde das outras ações é preservado.
 As luzes junto ao personagem usam os tokens existentes `--color-brand-soft` e

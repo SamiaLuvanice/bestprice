@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAbsolute, formatMoney, formatPercentage, formatRelative, retryHint, waitText } from './format'
+import { formatDayTime, timeZoneLabel, formatAbsolute, formatMoney, formatPercentage, formatRelative, retryHint, waitText } from './format'
 
 const timeZone = 'America/Sao_Paulo'
 // São Paulo está em UTC−3 em outubro de 2026 (sem horário de verão).
@@ -117,5 +117,18 @@ describe('waitText', () => {
 
   it('preserva o texto do cadastro', () => {
     expect(waitText('Muitas tentativas de cadastro.', 1800)).toBe('Muitas tentativas de cadastro. Tente novamente em 30 minutos.')
+  })
+})
+
+describe('dia, hora e fuso (0090)', () => {
+  it('separa o dia e a hora civis no fuso pedido', () => {
+    expect(formatDayTime('2027-01-15T01:05:00Z', 'America/Sao_Paulo')).toEqual({ day: '14/01/2027', time: '22h05' })
+    expect(formatDayTime('2027-01-15T01:05:00Z', 'UTC')).toEqual({ day: '15/01/2027', time: '01h05' })
+    expect(formatDayTime('inválido')).toBeNull()
+  })
+
+  it('nomeia o fuso da pessoa', () => {
+    expect(timeZoneLabel('2027-01-15T10:30:00Z', 'America/Sao_Paulo')).toContain('Brasília')
+    expect(timeZoneLabel('2027-01-15T10:30:00Z', 'America/Manaus')).toContain('Amazonas')
   })
 })

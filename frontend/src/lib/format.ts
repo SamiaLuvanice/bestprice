@@ -64,6 +64,20 @@ export function formatAbsolute(iso: string, timeZone?: string): string | null {
   return `${at.day}/${at.month}/${at.year}, ${at.hour}:${at.minute}:${at.second}`
 }
 
+/** Dia e hora civis no fuso da pessoa, separados: `15/01/2027` e `07h30`. */
+export function formatDayTime(iso: string, timeZone?: string): { day: string; time: string } | null {
+  const instant = parseInstant(iso)
+  if (!instant) return null
+  const at = civilParts(instant, timeZone)
+  return { day: `${at.day}/${at.month}/${at.year}`, time: `${at.hour}h${at.minute}` }
+}
+
+/** Nome do fuso em que os horários aparecem, como "Horário Padrão de Brasília". */
+export function timeZoneLabel(iso: string, timeZone?: string): string {
+  const parts = new Intl.DateTimeFormat('pt-BR', { timeZone, timeZoneName: 'longGeneric' }).formatToParts(new Date(iso))
+  return parts.find(({ type }) => type === 'timeZoneName')?.value ?? ''
+}
+
 export function retryHint(seconds: number): string {
   if (seconds <= 0) return 'Tente novamente agora.'
   if (seconds < 60) return `Tente novamente em ${seconds} ${seconds === 1 ? 'segundo' : 'segundos'}.`
@@ -100,6 +114,13 @@ export function formatPercentage(value: string | null): { text: string; directio
   const text = percentFormat.format(value as DecimalString)
   const direction: Direction = text.startsWith('-') ? 'down' : text.startsWith('+') ? 'up' : 'none'
   return { text: `${text}%`, direction }
+}
+
+const sizeFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2, signDisplay: 'never' })
+
+/** Tamanho da variação, sem sinal e sem zeros à direita: "-20.00" vira "20%". */
+export function formatPercentageSize(value: string | null): string | null {
+  return value === null || !isDecimal(value) ? null : `${sizeFormat.format(value as DecimalString)}%`
 }
 
 const axisWhole = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
