@@ -10,4 +10,4 @@
 - [x] T8 · Fluxo real com API e banco locais. Verifica: AC01–AC10, AC13.
 - [x] T9 · Portões (`gates.mjs`) com contagem positiva.
 - [x] T10 · Revisão independente e correções.
-- [x] T11 · `docs-impact`, documentação, `verification.md`, `docs/PROGRESS.md` e PR.
+- [x] T11 · `docs-impact`, documentação, `verification.md`, `docs/PROGRESS.md` e [PR #501](https://github.com/SamiaLuvanice/bestprice/pull/501) integrado em `develop` (`a93ca17`).

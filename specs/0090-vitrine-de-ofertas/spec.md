@@ -3,7 +3,7 @@ numero: 0090
 titulo: Vitrine de ofertas com busca, filtros e detalhe
 tipo: feature
 prioridade: P1
-status: pronta
+status: implementada
 toca: [frontend]
 depende_de: [0034, 0063, 0085, 0089]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/466

@@ -5,6 +5,13 @@
 Execução em 25/12/2026, Windows 11, Node 22.18, Python 3.13 e PostgreSQL 17 (`postgres:17-alpine`)
 descartável em contêiner local. Só dados fictícios e contas criadas para o teste, sem rede externa.
 
+## Integração
+
+O [PR #501](https://github.com/SamiaLuvanice/bestprice/pull/501) foi integrado em `develop` no commit `a93ca17`, com o CI verde, e fechou a
+[issue #466](https://github.com/SamiaLuvanice/bestprice/issues/466). O
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/51830790364) passou. A spec passou a `implementada` na
+[issue #502](https://github.com/SamiaLuvanice/bestprice/issues/502).
+
 ## Portões
 
 | Portão | Resultado |
