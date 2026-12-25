@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { App } from './App'
 import { apiError, dashboardWith, fakeApi, reply, trackedFixture, type Route } from './test/fakeApi'
+import { offerDetailOf, offerPage, offersUrl } from './test/offersHarness'
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
@@ -43,6 +44,8 @@ const screens: [string, string, Route, unknown, Ready][] = [
   ['Monitoramento — com produtos', '/app/monitoring', () => undefined, dashboardWith([trackedFixture()]), text('Fone sem fio')],
   ['Monitoramento indisponível', '/app/monitoring', (url) => url === '/api/dashboard' ? reply(503, apiError('unavailable', 'Não foi possível carregar o painel. Tente novamente.')) : undefined, undefined,
     text('Não foi possível carregar o painel. Tente novamente.')],
+  ['Ofertas — lista', '/app/ofertas', (url) => url === offersUrl ? reply(200, offerPage()) : undefined, undefined, subheading('4 ofertas')],
+  ['Ofertas — detalhe', `/app/ofertas/${offerDetailOf('A').id}`, (url) => url.startsWith(`${offersUrl}/`) ? reply(200, offerDetailOf('A')) : undefined, undefined, text('Queda de 20%')],
 ]
 
 it.each(screens)('%s tem no máximo uma ação verde', async (_, path, route, dashboard, ready) => {

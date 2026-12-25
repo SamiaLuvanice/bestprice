@@ -1,12 +1,13 @@
 import { failureText, type ResearchProps } from './state'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, ChartNoAxesCombined, Columns2, Clock3, Laptop, Menu, MessageSquare, Monitor, Smartphone, Headphones, X } from 'lucide-react'
+import { ArrowRight, ChartNoAxesCombined, Columns2, Clock3, Laptop, Menu, MessageSquare, Monitor, Smartphone, Headphones, Tag, X } from 'lucide-react'
 import { api, ApiFailure, type User } from '../../api'
 import { Brand } from '../../components/Brand'
 import { Button } from '../../components/ui/button'
 import { AccountMenu } from '../../dashboard/AccountMenu'
 import { AccountArea } from '../../dashboard/AccountArea'
+import { OffersArea } from '../discovery/OffersArea'
 import { researchApi, researchHref, type ResearchPage } from './api'
 import { ResearchError } from './common'
 import { AssistantPage } from './AssistantPage'
@@ -18,6 +19,7 @@ import './assistant.css'
 const navigation = [
   { href: '/app/assistant', label: 'Assistente IA', Icon: MessageSquare },
   { href: '/app/history', label: 'Histórico', Icon: Clock3 },
+  { href: '/app/ofertas', label: 'Ofertas', Icon: Tag },
   { href: '/app/monitoring', label: 'Monitoramento', Icon: Monitor },
 ]
 
@@ -177,6 +179,7 @@ export function ResearchArea({ user, clock, onUnauthenticated, onLoggedOut }: Re
   else if (assistant) page = <AssistantPage key={location.key} onUnauthenticated={onUnauthenticated} initialDraft={draft} announce={announce} />
   else if (/^\/app\/compare(?:\/[^/]+)?$/.test(location.pathname)) page = <ComparisonPage key={location.key} onUnauthenticated={onUnauthenticated} />
   else if (location.pathname === '/app/history') page = <HistoryPage onUnauthenticated={onUnauthenticated} />
+  else if (/^\/app\/ofertas(?:\/[^/]+)?$/.test(location.pathname)) page = <OffersArea clock={clock} onUnauthenticated={onUnauthenticated} />
   else page = <main className="research-content" id="research-content"><h1 tabIndex={-1}>Página não encontrada</h1><p>Confira o endereço ou volte para seu espaço.</p><Link to="/app/dashboard">Ir para Dashboard</Link></main>
   return <ResearchLayout user={user} onUnauthenticated={onUnauthenticated} onLoggedOut={onLoggedOut} monitoring={monitoring}>{page}{assistant && <p id="assistant-announcer" role="status" aria-live="polite" className="sr-only">{announcement}</p>}</ResearchLayout>
 }

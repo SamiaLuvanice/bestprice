@@ -574,6 +574,8 @@ provisionada no backend antes do login.
 | `/app/assistant`, `/app/assistant/:id` | Nova conversa ou conversa própria salva |
 | `/app/compare`, `/app/compare/:id` | Nova comparação manual ou comparação própria salva |
 | `/app/history` | Conversas salvas, busca por título, paginação, Continuar e exclusão confirmada (0045) |
+| `/app/ofertas` | Vitrine de ofertas: busca, filtros, ordem e paginação no endereço (`q`, `category`, `min_price`, `max_price`, `sort`) (0090) |
+| `/app/ofertas/:id` | Detalhe da oferta, com histórico observado, procedência, validade e saída para a loja (0090) |
 | `/app/monitoring` | Página única “Monitoramento de preços”: indicadores, lista “Produtos monitorados (N)”, formulário “Adicionar anúncio” e atualizações recentes (0063) |
 | `/app/monitoring/overview` | Redireciona para `/app/monitoring` com `replace` (0063) |
 | `/app/monitoring/:id` | Detalhe do vínculo próprio, histórico, alerta e ações |
@@ -663,6 +665,48 @@ Lint/build aprovados, 390 testes Vitest completos e 9 focados finais, 20 cenári
 Playwright com teclado, axe e overflow em quatro viewports; não houve validação
 com backend/banco reais, teclado virtual, leitor de tela ou deploy nesta revisão.
 
+## Vitrine de ofertas — spec 0090
+
+Fica em `frontend/src/features/discovery/` e só lê: usa `GET /api/discovery/v1/offers` e
+`/offers/{id}` pelo cliente da 0089. Nenhum clique cria monitoramento ou alerta. Com a
+descoberta desligada (`503 disabled`), a página avisa e oferece “Monitorar anúncio”; as demais
+rotas não dependem dela. É o caso de Stage e Produção até a #471.
+
+| Arquivo | Papel |
+|---|---|
+| `OffersArea.tsx`, `offersMemory.ts` | Escolhe lista, filtros ou detalhe e guarda a memória da visita: itens já carregados, posição, foco e categorias vistas |
+| `OffersPage.tsx` | Busca, ordem, resultados, “Mostrar mais ofertas” e estados da lista |
+| `OfferFilters.tsx` | Formulário de filtros, uma visão de `/app/ofertas` guardada no `state` do histórico |
+| `OfferDetailPage.tsx` | Detalhe, vencimento, histórico observado e link da loja |
+| `offerParts.tsx` | Imagem, etiqueta de preço e cartão de estado compartilhados |
+| `offerQuery.ts` | Leitura e escrita dos filtros no endereço |
+| `offerText.ts` | Textos, datas, etiquetas e validação do endereço da loja |
+
+- **Endereço é a fonte dos filtros.** `readSearch` ignora o que a API recusaria. `OfferResults` é
+  recriado a cada consulta, então a resposta de um filtro anterior não aparece no seguinte.
+- **Volta do detalhe.** Itens, rolagem e foco vêm da memória, sem nova consulta. Ela vive enquanto a
+  pessoa está em Ofertas e é descartada ao sair da seção ou trocar de conta. Oferta que venceu ou
+  sumiu sai da lista lembrada. Quem define o foco da volta é a tela aberta, ao montar, para valer
+  também com avançar e voltar do navegador.
+- **Validade.** Quem decide é a API. O detalhe consulta de novo no horário de `expires_at`, ao menos a
+  cada cinco minutos e quando a pessoa volta à aba; `410` retira preço e link e anuncia “Esta oferta
+  venceu”.
+- **Foco.** Quando o botão acionado some (limpar, tentar de novo), o foco vai à contagem ou ao título
+  do aviso.
+- **Saída para a loja.** `storeLink` exige `https`, sem credencial nem porta, em
+  `mercadolivre.com.br` ou subdomínio; a fonte `synthetic` só aceita `ofertas.invalid`. Fora disso
+  não há link. A #469 define os endereços da fonte real.
+- **Preço.** A tela não calcula queda nem mínimo: mostra `assessment` da 0088. Preço com condição
+  nunca aparece sem ela.
+- **Categorias.** A API não publica a lista; o filtro oferece as que a pessoa já viu na visita e a do
+  endereço.
+
+Os testes usam `src/test/offersHarness.tsx`, com os exemplos da 0089. `tests/visual/offers.spec.ts`
+cobre 320, 390, 640 (200% de zoom), 768, 1280 e 1440 px, com axe, alvos de 44 px e teclado. Para ver a
+tela com dados, ligue `DISCOVERY_ENABLED` e `DISCOVERY_SYNTHETIC_ENABLED` localmente e peça uma coleta
+(ver [operação](../../automation/n8n/README.md)). Evidências e limites na
+[verificação da 0090](../../specs/0090-vitrine-de-ofertas/verification.md).
+
 ## Assistente e navegação compartilhada — specs 0040 e 0044
 
 O Assistente inicial usa o robô original de
@@ -687,9 +731,9 @@ começa recolhido em desktop e mobile, usando `useDisclosure`: Escape fecha e
 devolve foco ao acionador, clique fora ou saída do foco fecha o painel. Abrir e
 fechar não navega, não remonta a conversa, não apaga o rascunho e não envia mensagem.
 
-O shell de `/app/*` acompanha os três destinos da referência Figma atual:
-Assistente IA, Histórico e Monitoramento. Desktop usa sidebar de 240 px e header
-de 80 px; mobile usa menu, marca com IA elevada, conta e três atalhos inferiores.
+O shell de `/app/*` tem quatro destinos: Assistente IA, Histórico, Ofertas (0090) e
+Monitoramento. Desktop usa sidebar de 240 px e header de 80 px; mobile usa menu,
+marca com IA elevada, conta e quatro atalhos inferiores.
 Dashboard e comparador mantêm páginas, rotas, dados e APIs, embora seus atalhos
 tenham saído dessa navegação. A landing e a entrada preservam a composição pública.
 
@@ -931,12 +975,12 @@ Em Alertas, `ConfiguredAlerts` percorre páginas de monitoramentos para alcança
 | `frontend/src/dashboard/RelativeTime.tsx`, `Skeletons.tsx` | Tempo relativo e esqueletos do carregamento inicial |
 | `frontend/src/dashboard/ExternalListingLink.tsx`, `ProductImage.tsx`, `labels.ts`, `Icons.tsx` | Link do anúncio, imagem ou marcador neutro, rótulos de estados da API, situação do produto na lista (0063) e ícones |
 | `frontend/src/lib/decimal.ts` | Validação e comparação de decimais como texto, sem converter para `number` |
-| `frontend/src/lib/format.ts` | Dinheiro (BRL), percentual com direção, tempo relativo, instante absoluto e rótulo do eixo do gráfico (`formatAxisPrice`) via `Intl` |
+| `frontend/src/lib/format.ts` | Dinheiro (BRL), percentual com direção, tempo relativo, instante absoluto, dia e hora separados, nome do fuso e rótulo do eixo do gráfico (`formatAxisPrice`) via `Intl` |
 | `frontend/src/lib/targetPrice.ts` | Normalização do preço-alvo digitado em pt-BR para o decimal do contrato e mensagem de erro local |
 | `frontend/src/lib/focus.ts` | `useModalFocus` para confirmação e `useDisclosure` para sino, conta e menu da linha |
 | `frontend/src/lib/url.ts` | `safeHttpsUrl`: só `https` vira `href`/`src` (bloqueia `javascript:`, `data:` e `http:`) |
 | `frontend/src/api.ts` | Cliente HTTP relativo a `/api`, cookie da sessão, validação das respostas (dinheiro e percentuais como strings decimais) e erros `ApiFailure` com `status`, `code`, `trackedProductId` e `retryAfterSeconds` |
-| `frontend/src/features/discovery/api.ts` | Cliente tipado da consulta de ofertas (spec 0089): valida lista e detalhe na fronteira e converte o erro plano da descoberta em `ApiFailure`. Nenhuma tela o usa até a #466 |
+| `frontend/src/features/discovery/api.ts` | Cliente tipado da consulta de ofertas (spec 0089): valida lista e detalhe na fronteira e converte o erro plano da descoberta em `ApiFailure`. Usado pela [vitrine de ofertas](#vitrine-de-ofertas--spec-0090) |
 | `frontend/src/styles.css` | Tokens da identidade BestPrice no tema claro fixo e apresentação responsiva; `src/tokens.test.ts` recusa nomes repetidos com significados diferentes |
 | `frontend/src/assets/logo-bestprice.png` | Cópia da logo oficial usada na entrada e no cabeçalho autenticado, reduzida sem perda a 128 × 128 na 0028 (o original segue em `designsystem/`) |
 | `frontend/src/health.ts` | Cliente legado de `/api/health`, preservado para testes de saúde |
