@@ -23,5 +23,6 @@ def decode_cursor(raw: str) -> tuple[datetime, UUID]:
         if moment.tzinfo is None or moment.utcoffset() is None:
             raise ValueError("cursor sem fuso")
         return moment.astimezone(UTC), UUID(id_raw)
-    except (ValueError, UnicodeError, binascii.Error) as exc:
+    # OverflowError: data válida que não cabe em UTC, como 0001-01-01T00:00+14:00.
+    except (ValueError, OverflowError, UnicodeError, binascii.Error) as exc:
         raise ApiError(422, "validation_error", "Cursor inválido.") from exc

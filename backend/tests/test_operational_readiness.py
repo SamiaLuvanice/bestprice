@@ -20,7 +20,7 @@ from app.operations.readiness import (
 from app.products.models import Product, TrackedProduct, User
 
 NOW = datetime(2026, 12, 3, 12, 0, tzinfo=UTC)
-HEAD = "20261223discoveryexec"
+HEAD = "20261225offerfavorites"
 SETTINGS = ReadinessSettings(worker_max_age_seconds=900, max_check_delay_seconds=7200, max_consecutive_failures=3)
 
 

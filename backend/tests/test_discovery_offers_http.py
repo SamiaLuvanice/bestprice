@@ -32,7 +32,7 @@ def seen(monkeypatch):
     monkeypatch.setenv("APP_ENV", "local")
     calls = []
 
-    def list_offers(_session, query, source, now):
+    def list_offers(_session, query, source, now, _user_id):
         calls.append((query, source, now))
         return {"version": 1, "source": source, "items": [], "next_cursor": None, "empty_reason": "empty"}
 
@@ -185,7 +185,7 @@ def test_tampered_price_is_refused(price):
 
 @pytest.mark.parametrize("cursor", ["", "%%%", "a", "ção", "A" * 2000, forged([]), forged({}), forged(1)])
 def test_unreadable_cursor_over_http(client, seen, monkeypatch, cursor):
-    def list_offers(_session, query, source, _now):
+    def list_offers(_session, query, source, _now, _user_id):
         return decode_cursor(query.cursor, query, source)
 
     monkeypatch.setattr(offer_routes, "list_offers", list_offers)

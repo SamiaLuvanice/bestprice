@@ -34,6 +34,7 @@ PUBLIC_TABLES = {
     "discovery_run_items",
     "discovery_executions",
     "discovery_request_attempts",
+    "offer_favorites",
 }
 
 

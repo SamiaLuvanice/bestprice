@@ -6,6 +6,7 @@ import type { OfferQuery, OfferSort } from './api'
 export type OfferSearch = Omit<OfferQuery, 'limit' | 'cursor'>
 
 export const offersPath = '/app/ofertas'
+export const savedPath = `${offersPath}/salvas`
 export const offerSorts: OfferSort[] = ['recent', 'price_asc', 'price_desc', 'opportunity']
 // Mesma forma do dinheiro no contrato 0084: até dez dígitos inteiros, duas casas e maior que zero.
 const contractPrice = /^(0\.(0[1-9]|[1-9]\d)|[1-9]\d{0,9}\.\d{2})$/

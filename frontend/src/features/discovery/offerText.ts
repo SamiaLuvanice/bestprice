@@ -83,6 +83,20 @@ export function storeLink({ source, destination }: Offer): string | null {
   return known && !username && !password && !port ? safe : null
 }
 
+export const sellerLine = (seller: string) => `Vendedor ${seller} · Mercado Livre`
+/** Como a oferta é chamada em botões, links e anúncios. Títulos se repetem entre vendedores e variantes. */
+export const offerName = ({ title, seller_id, variant }: Pick<Offer, 'title' | 'seller_id' | 'variant'>) =>
+  `${title}, vendedor ${seller_id}${variant === 'standard' ? '' : `, variante ${variant}`}`
+
+/** Por que salvar ou remover não deu certo. A marcação anterior continua valendo. */
+export function favoriteFailure(failure: unknown, saving: boolean): string {
+  const { code, status } = failure instanceof ApiFailure ? failure : new ApiFailure(0, 'unknown', '')
+  if (saving && status === 410) return 'Esta oferta venceu e não pode mais ser salva.'
+  if (saving && status === 404) return 'Esta oferta saiu da vitrine e não pode mais ser salva.'
+  if (code === 'disabled') return 'As ofertas foram desativadas e não podem ser salvas agora.'
+  return `Não foi possível ${saving ? 'salvar' : 'remover'} a oferta. ${code === 'network_error' ? 'Confira sua internet e tente novamente.' : 'Tente novamente.'}`
+}
+
 export type OfferFailure = { title: string; text: string; action: 'retry' | 'monitor' | 'reset' }
 
 export function describeFailure(failure: unknown, fallback: string): OfferFailure {

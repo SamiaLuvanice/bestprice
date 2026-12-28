@@ -1,7 +1,7 @@
 import { failureFrom, invalidResponse, send } from '../../api'
 import { safeHttpsUrl } from '../../lib/url'
 
-/** Consulta de ofertas (contrato da spec 0089). Dinheiro e percentuais são texto decimal; a interface não calcula. */
+/** Consulta de ofertas (contrato da spec 0089) e favoritos da conta (0091). Dinheiro e percentuais são texto decimal; a interface não calcula. */
 export type OfferSort = 'recent' | 'price_asc' | 'price_desc' | 'opportunity'
 export type OfferQuery = {
   q?: string
@@ -50,9 +50,18 @@ export type Offer = {
   comparable_price: string | null
   previous_price: string | null
   assessment: OfferAssessment
+  /** Salva pela conta da sessão. */
+  favorite: boolean
 }
 export type OfferDetail = Offer & { price_history: { observed_at: string; price: string }[] | null }
 export type OfferPage = { version: 1; source: string; items: Offer[]; next_cursor: string | null; empty_reason: 'empty' | 'no_match' | null }
+export type ExpiredOffer = Pick<Offer, 'source' | 'title' | 'seller_id' | 'variant' | 'category' | 'image_url' | 'expires_at'>
+export type Favorite = { offer_id: string; saved_at: string } & (
+  | { status: 'active'; offer: Offer }
+  | { status: 'expired'; offer: ExpiredOffer }
+  | { status: 'unavailable'; offer: null }
+)
+export type FavoritePage = { version: 1; items: Favorite[]; next_cursor: string | null }
 
 type Guard<T> = (value: unknown) => value is T
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -84,7 +93,8 @@ function offer(value: unknown): value is Offer {
     typeof value.available === 'boolean' && instant(value.observed_at) && instant(value.expires_at) && value.evidence === 'third_party' &&
     nullable(money)(value.comparable_price) && nullable(money)(value.previous_price) &&
     // Preço com condição nunca pode aparecer como comparável.
-    (value.condition === 'none' || (value.comparable_price === null && value.previous_price === null)) && assessment(value.assessment)
+    (value.condition === 'none' || (value.comparable_price === null && value.previous_price === null)) && assessment(value.assessment) &&
+    typeof value.favorite === 'boolean'
 }
 
 function offerDetail(value: unknown): value is OfferDetail {
@@ -101,6 +111,24 @@ function offerPage(value: unknown): value is OfferPage {
     (value.empty_reason === null || (value.items.length === 0 && (value.empty_reason === 'empty' || value.empty_reason === 'no_match')))
 }
 
+function expiredOffer(value: unknown): value is ExpiredOffer {
+  return record(value) && text(value.source) && text(value.title) && text(value.seller_id) && text(value.variant) && text(value.category) &&
+    nullable(https)(value.image_url) && instant(value.expires_at) &&
+    // Oferta vencida nunca traz preço nem endereço.
+    !('price' in value) && !('destination' in value)
+}
+
+function favorite(value: unknown): value is Favorite {
+  if (!record(value) || !text(value.offer_id) || !instant(value.saved_at)) return false
+  if (value.status === 'active') return offer(value.offer) && value.offer.id === value.offer_id
+  return value.status === 'expired' ? expiredOffer(value.offer) : value.status === 'unavailable' && value.offer === null
+}
+
+function favoritePage(value: unknown): value is FavoritePage {
+  return record(value) && value.version === 1 && Array.isArray(value.items) && value.items.every(favorite) &&
+    (value.next_cursor === null || (text(value.next_cursor) && value.items.length > 0))
+}
+
 /** A descoberta usa erro plano `{code, field, message}`; vira o envelope que o resto da SPA já entende. */
 function envelope(body: unknown): unknown {
   if (!record(body) || !text(body.code) || !text(body.message)) return null
@@ -109,19 +137,32 @@ function envelope(body: unknown): unknown {
 }
 
 async function read<T>(path: string, valid: Guard<T>): Promise<T> {
-  const response = await send(`/discovery/v1/offers${path}`)
+  const response = await send(`/discovery/v1${path}`)
   const body: unknown = await response.json().catch(() => null)
   if (!response.ok) throw failureFrom(response.status, envelope(body))
   if (!valid(body)) throw invalidResponse(response.status)
   return body
 }
 
+function search(query: Record<string, string | number | undefined>): string {
+  const params = new URLSearchParams()
+  for (const [name, value] of Object.entries(query)) if (value !== undefined) params.set(name, String(value))
+  return params.size ? `?${params}` : ''
+}
+
+/** Só 204 confirma a gravação. */
+async function writeFavorite(method: 'PUT' | 'DELETE', id: string): Promise<void> {
+  const response = await send(`/discovery/v1/favorites/${encodeURIComponent(id)}`, { method })
+  if (response.status === 204) return
+  if (response.ok) throw invalidResponse(response.status)
+  throw failureFrom(response.status, envelope(await response.json().catch(() => null)))
+}
+
 export const discoveryApi = {
-  offers: (query: OfferQuery = {}) => {
-    const params = new URLSearchParams()
-    for (const [name, value] of Object.entries(query)) if (value !== undefined) params.set(name, String(value))
-    return read(params.size ? `?${params}` : '', offerPage)
-  },
+  offers: (query: OfferQuery = {}) => read(`/offers${search(query)}`, offerPage),
   offer: (id: string) =>
-    read(`/${encodeURIComponent(id)}`, (value): value is OfferDetail => offerDetail(value) && value.id === id),
+    read(`/offers/${encodeURIComponent(id)}`, (value): value is OfferDetail => offerDetail(value) && value.id === id),
+  favorites: (query: { limit?: number; cursor?: string } = {}) => read(`/favorites${search(query)}`, favoritePage),
+  saveFavorite: (id: string) => writeFavorite('PUT', id),
+  removeFavorite: (id: string) => writeFavorite('DELETE', id),
 }

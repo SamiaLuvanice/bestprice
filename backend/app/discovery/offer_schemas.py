@@ -1,4 +1,4 @@
-"""Parâmetros e respostas da consulta de ofertas (contrato da spec 0089)."""
+"""Parâmetros e respostas da consulta de ofertas (contrato da spec 0089) e dos favoritos (0091)."""
 
 import uuid
 from datetime import datetime
@@ -26,6 +26,13 @@ class ListQuery(BaseModel):
     min_price: Price | None = None
     max_price: Price | None = None
     sort: Sort = "recent"
+    limit: Annotated[int, Field(ge=1, le=50)] = 20
+    cursor: str | None = None
+
+
+class FavoritesQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     limit: Annotated[int, Field(ge=1, le=50)] = 20
     cursor: str | None = None
 
@@ -87,6 +94,7 @@ class OfferOut(BaseModel):
     comparable_price: Decimal | None
     previous_price: Decimal | None
     assessment: AssessmentOut
+    favorite: bool
 
 
 class PricePointOut(BaseModel):
@@ -106,3 +114,30 @@ class OfferPage(BaseModel):
     items: list[OfferOut]
     next_cursor: str | None
     empty_reason: Literal["empty", "no_match"] | None
+
+
+class ExpiredOfferOut(BaseModel):
+    """O que ainda pode ser dito de uma oferta vencida: sem preço, condição, avaliação nem endereço."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    source: str
+    title: str
+    seller_id: str
+    variant: str
+    category: str
+    image_url: str | None
+    expires_at: datetime
+
+
+class FavoriteOut(BaseModel):
+    offer_id: uuid.UUID
+    saved_at: datetime
+    status: Literal["active", "expired", "unavailable"]
+    offer: OfferOut | ExpiredOfferOut | None
+
+
+class FavoritePage(BaseModel):
+    version: Literal[1] = 1
+    items: list[FavoriteOut]
+    next_cursor: str | None

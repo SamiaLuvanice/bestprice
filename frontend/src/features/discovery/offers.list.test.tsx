@@ -48,7 +48,7 @@ it('mostra preço, situação, vendedor, observação e validade de cada oferta 
   expect(a).toHaveTextContent('Vendedor loja-1 · Mercado Livre')
   expect(a).toHaveTextContent('Observada às 07h30')
   expect(a).toHaveTextContent('Válida até 09h00')
-  expect(within(a).getByRole('link', { name: 'Ver oferta: Fone azul, vendedor loja-1' })).toHaveAttribute('href', `/app/ofertas/${publishedOffer('A').id}`)
+  expect(within(a).getByRole('link', { name: 'Ver oferta: Fone azul, vendedor loja-1, variante azul' })).toHaveAttribute('href', `/app/ofertas/${publishedOffer('A').id}`)
   // C foi conferida duas vezes com o mesmo preço; B, uma só.
   expect(c).toHaveTextContent('Sem preço anterior')
   expect(b).toHaveTextContent('Primeira observação')

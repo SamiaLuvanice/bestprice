@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.auth.routes import SessionDep, current_user
+from app.auth.routes import CurrentUser, SessionDep, current_user
 from app.discovery import errors
 from app.discovery.offer_schemas import ListQuery, OfferDetail, OfferPage
 from app.discovery.offer_service import get_offer, list_offers
@@ -47,11 +47,28 @@ class OfferRoute(APIRoute):
         return contract_response
 
 
-def visible_source() -> str:
-    source = discovery_settings().visible_source
+def released_source() -> str | None:
+    return discovery_settings().visible_source
+
+
+ReleasedSourceDep = Annotated[str | None, Depends(released_source)]
+
+
+def visible_source(source: ReleasedSourceDep) -> str:
     if source is None:
         raise errors.disabled()
     return source
+
+
+def offer_identifier(offer_id: str) -> UUID:
+    try:
+        identifier = UUID(offer_id)
+    except ValueError:
+        raise errors.offer_not_found() from None
+    # `UUID` também lê chaves, `urn:` e hífens ausentes. Cada oferta tem um só endereço.
+    if str(identifier) != offer_id:
+        raise errors.offer_not_found()
+    return identifier
 
 
 # A sessão vem primeiro: quem não entrou não descobre nem se a vitrine está ligada.
@@ -60,22 +77,19 @@ router = APIRouter(
 )
 SourceDep = Annotated[str, Depends(visible_source)]
 NowDep = Annotated[datetime, Depends(current_time)]
+OfferIdDep = Annotated[UUID, Depends(offer_identifier)]
 
 
 @router.get("/offers", response_model=OfferPage)
-def read_offers(query: Annotated[ListQuery, Query()], session: SessionDep, source: SourceDep, now: NowDep):
+def read_offers(
+    query: Annotated[ListQuery, Query()], user: CurrentUser, session: SessionDep, source: SourceDep, now: NowDep,
+):
     if query.min_price is not None and query.max_price is not None and query.min_price > query.max_price:
         raise errors.invalid_range()
-    return list_offers(session, query, source, now)
+    return list_offers(session, query, source, now, user.id)
 
 
+# As dependências rodam na ordem dos parâmetros: vitrine desligada vem antes de identificador inválido.
 @router.get("/offers/{offer_id}", response_model=OfferDetail)
-def read_offer(offer_id: str, session: SessionDep, source: SourceDep, now: NowDep):
-    try:
-        identifier = UUID(offer_id)
-    except ValueError:
-        raise errors.offer_not_found() from None
-    # `UUID` também lê chaves, `urn:` e hífens ausentes. Cada oferta tem um só endereço.
-    if str(identifier) != offer_id:
-        raise errors.offer_not_found()
-    return get_offer(session, identifier, source, now)
+def read_offer(user: CurrentUser, session: SessionDep, source: SourceDep, offer_id: OfferIdDep, now: NowDep):
+    return get_offer(session, offer_id, source, now, user.id)

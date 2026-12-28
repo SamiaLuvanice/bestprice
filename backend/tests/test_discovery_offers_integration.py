@@ -1,22 +1,17 @@
 """Lista e detalhe de ofertas por HTTP com sessão real e PostgreSQL (spec 0089)."""
 
-import hashlib
 import json
 import random
 import uuid
-from contextlib import contextmanager
 from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import event, select, text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app.auth.routes import get_clock
-from app.db import get_session
-from app.discovery import routes
 from app.discovery.assessment import rank_opportunities
 from app.discovery.models import (
     DiscoveryExecution,
@@ -25,16 +20,17 @@ from app.discovery.models import (
 )
 from app.discovery.service import assess_offers
 from app.main import app
-from app.products.models import User, UserSession
 from tests.discovery_support import (
     DISCOVERY_TABLES,
     PERSONAL_TABLES,
     at,
     example,
-    ingest,
-    migrated_engine,
-    seed_personal_data,
+    load_scenario,
+    make_offer,
+    open_showcase,
+    sign_in,
     snapshot,
+    statements,
 )
 
 URL = "/api/discovery/v1/offers"
@@ -45,57 +41,18 @@ SORTS = ("recent", "price_asc", "price_desc", "opportunity")
 
 @pytest.fixture
 def engine(monkeypatch):
-    engine = migrated_engine(monkeypatch)
-    seed_personal_data(engine)
-    monkeypatch.setenv("DISCOVERY_ENABLED", "true")
-    monkeypatch.setenv("DISCOVERY_SERVICE_TOKEN", "t" * 32)
-    monkeypatch.setenv("DISCOVERY_SYNTHETIC_ENABLED", "true")
-    monkeypatch.setenv("APP_ENV", "local")
     CLOCK["now"] = at(10, 30)
-
-    def session():
-        with Session(engine) as opened:
-            yield opened
-
-    app.dependency_overrides[get_session] = session
-    app.dependency_overrides[routes.current_time] = lambda: CLOCK["now"]
-    app.dependency_overrides[get_clock] = lambda: lambda: CLOCK["now"]
-    yield engine
-    for dependency in (get_session, routes.current_time, get_clock):
-        app.dependency_overrides.pop(dependency, None)
-    engine.dispose()
+    yield from open_showcase(monkeypatch, CLOCK)
 
 
 @pytest.fixture
 def client(engine):
-    token = uuid.uuid4().hex
-    with Session(engine) as session:
-        user = User(email=f"{uuid.uuid4()}@example.com", password_hash="teste")
-        session.add(user)
-        session.flush()
-        # Um dia inteiro pela frente: nenhuma consulta do teste renova a sessão.
-        session.add(UserSession(
-            user_id=user.id, token_hash=hashlib.sha256(token.encode()).hexdigest(),
-            expires_at=at(10) + timedelta(hours=24), absolute_expires_at=at(10) + timedelta(days=7),
-        ))
-        session.commit()
-    client = TestClient(app)
-    client.cookies.set("bestprice_session", token)
-    return client
+    return sign_in(engine)[0]
 
 
 @pytest.fixture
 def scenario(engine):
-    """Cenário da 0084 às 10h30. IDs crescentes de A a D reproduzem os desempates publicados."""
-    def fixed_id(_offer, _args, kwargs):
-        kwargs["id"] = uuid.UUID(int="ABCD".index(kwargs["external_id"]) + 1)
-
-    event.listen(DiscoveryOffer, "init", fixed_id)
-    try:
-        ingest(engine, example("batch-1"), at(10))
-        ingest(engine, example("batch-2"), at(10, 30))
-    finally:
-        event.remove(DiscoveryOffer, "init", fixed_id)
+    load_scenario(engine)
     return engine
 
 
@@ -125,31 +82,6 @@ def walk(client, limit: int, **params) -> list[str]:
         assert len(body["items"]) == limit
 
 
-def make_offer(session, number: int, prices, **facts) -> DiscoveryOffer:
-    """Oferta com a série `prices` (um preço por segundo). O último é o atual."""
-    start = facts.pop("start", at(9))
-    values = {
-        "source": "synthetic", "listing_id": f"MLB{number}", "seller_id": "loja", "variant": "standard",
-        "external_id": f"e{number}", "campaign_id": "c", "catalog_id": None, "title": f"Oferta {number}",
-        "category": "Áudio", "image_url": None, "destination": f"https://ofertas.invalid/{number}",
-        "currency": "BRL", "price": prices[-1], "reference_price": None, "shipping": "excluded",
-        "condition": "none", "available": True, "evidence": "third_party", "expires_at": at(12),
-        "first_observed_at": start, "last_observed_at": start + timedelta(seconds=len(prices)), **facts,
-    }
-    offer = DiscoveryOffer(**values)
-    session.add(offer)
-    session.flush()
-    previous = None
-    for index, price in enumerate(prices):
-        if price != previous:
-            session.add(DiscoveryPriceObservation(
-                offer_id=offer.id, price=price, observed_at=start + timedelta(seconds=index),
-                reason="changed" if previous else "first",
-            ))
-        previous = price
-    return offer
-
-
 def populate(engine, size: int, seed: int = 7, points: int = 6) -> None:
     """Poucos preços e instantes distintos, para forçar empates em todas as ordens."""
     chance = random.Random(seed)
@@ -166,9 +98,13 @@ def populate(engine, size: int, seed: int = 7, points: int = 6) -> None:
 # --- Contrato publicado -------------------------------------------------------------------------
 
 def test_list_and_detail_match_the_published_examples(client, scenario):
-    assert get(client) == published("list")
-    detail = client.get(f"{URL}/{uuid.UUID(int=1)}")
-    assert (detail.status_code, detail.json()) == (200, published("detail"))
+    page = get(client)
+    response = client.get(f"{URL}/{uuid.UUID(int=1)}")
+    detail = response.json()
+    # A marca de favorito foi acrescentada pela 0091 e é conferida em test_offer_favorites_integration.
+    assert [offer.pop("favorite") for offer in (*page["items"], detail)] == [False] * 5
+    assert page == published("list")
+    assert (response.status_code, detail) == (200, published("detail"))
 
 
 def test_published_examples_only_add_to_the_0084_contract():
@@ -419,20 +355,6 @@ def test_reading_writes_nothing(engine, client, scenario):
     assert snapshot(engine, tables) == before
 
 
-@contextmanager
-def statements(engine):
-    found: list[str] = []
-
-    def record(_connection, _cursor, statement, *_rest):
-        found.append(statement)
-
-    event.listen(engine, "before_cursor_execute", record)
-    try:
-        yield found
-    finally:
-        event.remove(engine, "before_cursor_execute", record)
-
-
 def test_number_of_queries_does_not_depend_on_volume_or_page_size(engine, client):
     def measure():
         counts = {}
@@ -449,4 +371,4 @@ def test_number_of_queries_does_not_depend_on_volume_or_page_size(engine, client
         connection.execute(text("TRUNCATE discovery_offers CASCADE"))
     populate(engine, 600, seed=8)
     assert measure() == small
-    assert set(small.values()) == {4}  # sessão, usuário, página e séries
+    assert set(small.values()) == {5}  # sessão, usuário, página, séries e favoritos da conta

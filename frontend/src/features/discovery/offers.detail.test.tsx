@@ -17,7 +17,7 @@ const facts = () => Object.fromEntries(screen.getAllByRole('term').map((term) =>
 it('separa preço da fonte, referência, preço anterior e queda calculada (AC07, AC08)', async () => {
   offersApi()
   const { user } = visitOffers('/app/ofertas?sort=price_asc')
-  await user.click(await screen.findByRole('link', { name: 'Ver oferta: Fone azul, vendedor loja-1' }))
+  await user.click(await screen.findByRole('link', { name: 'Ver oferta: Fone azul, vendedor loja-1, variante azul' }))
   const heading = await screen.findByRole('heading', { level: 1, name: 'Fone azul' })
   await waitFor(() => expect(heading).toHaveFocus())
   expect(await screen.findByText('Queda de 20%')).toBeInTheDocument()
