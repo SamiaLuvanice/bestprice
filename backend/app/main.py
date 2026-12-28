@@ -10,6 +10,7 @@ from app.auth.routes import router as auth_router
 from app.auth.sessions import renewed_session_cookie
 from app.auth.settings import login_settings, signup_settings
 from app.discovery.errors import DiscoveryError, discovery_error_handler
+from app.discovery.favorite_routes import router as favorite_router
 from app.discovery.offer_routes import router as offer_router
 from app.discovery.routes import router as discovery_router
 from app.discovery.settings import discovery_settings
@@ -53,6 +54,7 @@ app.include_router(marketplace_oauth_router)
 app.include_router(research_router)
 app.include_router(discovery_router)
 app.include_router(offer_router)
+app.include_router(favorite_router)
 
 
 @app.get("/api/health", response_model=HealthResponse)

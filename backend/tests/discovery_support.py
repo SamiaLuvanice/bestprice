@@ -1,21 +1,28 @@
-"""Apoio dos testes de integração da ingestão de ofertas (spec 0086). Não é um módulo de teste."""
+"""Apoio dos testes de integração da descoberta de ofertas (specs 0086 a 0091). Não é um módulo de teste."""
 
+import hashlib
 import json
 import os
 import uuid
-from datetime import UTC, datetime
+from contextlib import contextmanager
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 from alembic.config import Config
-from sqlalchemy import create_engine, text
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from alembic import command
-from app.discovery import service
+from app.auth.routes import get_clock
+from app.db import get_session
+from app.discovery import routes, service
+from app.discovery.models import DiscoveryOffer, DiscoveryPriceObservation
 from app.discovery.routes import parse_batch
+from app.main import app
 from app.products.models import (
     Notification,
     PriceAlert,
@@ -24,6 +31,7 @@ from app.products.models import (
     ProductEvent,
     TrackedProduct,
     User,
+    UserSession,
 )
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "specs/0084-contrato-ofertas-lotes-sinteticos/examples/v1"
@@ -122,3 +130,96 @@ def seed_personal_data(engine) -> None:
 def rows(engine, sql: str, **params) -> list[tuple]:
     with engine.connect() as connection:
         return [tuple(row) for row in connection.execute(text(sql), params)]
+
+
+def open_showcase(monkeypatch: pytest.MonkeyPatch, clock: dict[str, datetime]):
+    """Vitrine ligada sobre o banco real, com o relógio de `clock["now"]`. Use com `yield from`."""
+    engine = migrated_engine(monkeypatch)
+    seed_personal_data(engine)
+    monkeypatch.setenv("DISCOVERY_ENABLED", "true")
+    monkeypatch.setenv("DISCOVERY_SERVICE_TOKEN", "t" * 32)
+    monkeypatch.setenv("DISCOVERY_SYNTHETIC_ENABLED", "true")
+    monkeypatch.setenv("APP_ENV", "local")
+
+    def session():
+        with Session(engine) as opened:
+            yield opened
+
+    app.dependency_overrides[get_session] = session
+    app.dependency_overrides[routes.current_time] = lambda: clock["now"]
+    app.dependency_overrides[get_clock] = lambda: lambda: clock["now"]
+    yield engine
+    for dependency in (get_session, routes.current_time, get_clock):
+        app.dependency_overrides.pop(dependency, None)
+    engine.dispose()
+
+
+def sign_in(engine) -> tuple[TestClient, uuid.UUID]:
+    """Cliente com a sessão real de uma conta nova, e o identificador dela."""
+    token = uuid.uuid4().hex
+    with Session(engine) as session:
+        user = User(email=f"{uuid.uuid4()}@example.com", password_hash="teste")
+        session.add(user)
+        session.flush()
+        # Um dia inteiro pela frente: nenhuma consulta do teste renova a sessão.
+        session.add(UserSession(
+            user_id=user.id, token_hash=hashlib.sha256(token.encode()).hexdigest(),
+            expires_at=at(10) + timedelta(hours=24), absolute_expires_at=at(10) + timedelta(days=7),
+        ))
+        session.commit()
+        user_id = user.id
+    client = TestClient(app)
+    client.cookies.set("bestprice_session", token)
+    return client, user_id
+
+
+def load_scenario(engine) -> None:
+    """Cenário da 0084 às 10h30. IDs crescentes de A a D reproduzem os desempates publicados."""
+    def fixed_id(_offer, _args, kwargs):
+        kwargs["id"] = uuid.UUID(int="ABCD".index(kwargs["external_id"]) + 1)
+
+    event.listen(DiscoveryOffer, "init", fixed_id)
+    try:
+        ingest(engine, example("batch-1"), at(10))
+        ingest(engine, example("batch-2"), at(10, 30))
+    finally:
+        event.remove(DiscoveryOffer, "init", fixed_id)
+
+
+def make_offer(session, number: int, prices, **facts) -> DiscoveryOffer:
+    """Oferta com a série `prices` (um preço por segundo). O último é o atual."""
+    start = facts.pop("start", at(9))
+    values = {
+        "source": "synthetic", "listing_id": f"MLB{number}", "seller_id": "loja", "variant": "standard",
+        "external_id": f"e{number}", "campaign_id": "c", "catalog_id": None, "title": f"Oferta {number}",
+        "category": "Áudio", "image_url": None, "destination": f"https://ofertas.invalid/{number}",
+        "currency": "BRL", "price": prices[-1], "reference_price": None, "shipping": "excluded",
+        "condition": "none", "available": True, "evidence": "third_party", "expires_at": at(12),
+        "first_observed_at": start, "last_observed_at": start + timedelta(seconds=len(prices)), **facts,
+    }
+    offer = DiscoveryOffer(**values)
+    session.add(offer)
+    session.flush()
+    previous = None
+    for index, price in enumerate(prices):
+        if price != previous:
+            session.add(DiscoveryPriceObservation(
+                offer_id=offer.id, price=price, observed_at=start + timedelta(seconds=index),
+                reason="changed" if previous else "first",
+            ))
+        previous = price
+    return offer
+
+
+@contextmanager
+def statements(engine):
+    found: list[str] = []
+
+    def record(_connection, _cursor, statement, *_rest):
+        found.append(statement)
+
+    event.listen(engine, "before_cursor_execute", record)
+    try:
+        yield found
+    finally:
+        event.remove(engine, "before_cursor_execute", record)

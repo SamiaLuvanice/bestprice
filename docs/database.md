@@ -133,9 +133,17 @@ inventário RLS de `test_rls_migration_integration.py` inclui as novas tabelas. 
 integração da migration (`test_discovery_migration_integration.py`) exigem `TEST_DATABASE_URL`; esta
 sincronização de documentação não os executou, e a revisão não foi aplicada em Stage.
 
-A migration `20261223_discovery_executions.py` (revisão `20261223discoveryexec`, head do código; spec 0087)
+A migration `20261223_discovery_executions.py` (revisão `20261223discoveryexec`; spec 0087)
 acrescenta `discovery_executions`, também com RLS, sem políticas e sem relação com o domínio pessoal. O
 downgrade remove só essa tabela. Não foi aplicada em Stage.
+
+A migration `20261225_offer_favorites.py` (revisão `20261225offerfavorites`, head do código; spec 0091) cria
+`offer_favorites`, a única ligação entre contas e a descoberta: `user_id` (chave estrangeira para `users`,
+sem cascata, como nas demais tabelas pessoais: apagar uma conta exige apagar antes os favoritos dela),
+`offer_id` e `saved_at`, com chave primária `(user_id, offer_id)`, que impede duplicados também em pedidos
+simultâneos. `offer_id` não tem chave estrangeira de propósito: a retenção apaga a oferta, e a
+pessoa continua vendo que salvou algo e podendo remover. A tabela não guarda título, preço nem imagem. Tem
+RLS sem políticas, como as demais. O downgrade remove a tabela, e com ela os favoritos. Não foi aplicada em Stage.
 
 | Tabela discovery | Conteúdo e relação principal |
 |---|---|
