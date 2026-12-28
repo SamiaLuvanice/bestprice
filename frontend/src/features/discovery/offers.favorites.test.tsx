@@ -415,6 +415,9 @@ describe('Salvas', () => {
     favoritesApi([idOf('A')], (url) => url === favoritesUrl && failing ? failure() : undefined)
     const { user } = visitOffers(savedPath)
     expect(await screen.findByRole('alert')).toHaveTextContent(title)
+    // Ninguém aciona o botão antes do primeiro quadro, que leva o foco ao título. Sem esperar, o teste
+    // falha quando esse quadro cai entre o clique e a chegada da lista.
+    await titleFocused('Ofertas salvas')
     failing = false
     await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
     expect(await unsave('A')).toBeInTheDocument()
