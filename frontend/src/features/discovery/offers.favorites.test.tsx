@@ -3,7 +3,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { deferred, reply, type Route } from '../../test/fakeApi'
 import {
-  favoritePage, favoritesApi, favoritesUrl, offerCalls, offerDetailOf, offerError, offerPage, offersUrl, publishedFavorite,
+  favoritePage, favoritesApi, favoritesUrl, focusReaches, offerCalls, offerDetailOf, offerError, offerPage, offersUrl, publishedFavorite,
   publishedOffer, titleFocused, visitOffers, writes,
 } from '../../test/offersHarness'
 import type { Favorite } from './api'
@@ -295,7 +295,7 @@ describe('Salvas', () => {
     expect(within(savedCards()[1]).getByRole('heading', { level: 3, name: 'Fone azul' })).toHaveFocus()
     expect(screen.getByRole('heading', { level: 2, name: '2 ofertas salvas' })).toBeInTheDocument()
     await user.click(await unsave('A'))
-    await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: '1 oferta salva' })).toHaveFocus())
+    await focusReaches('heading', { level: 2, name: '1 oferta salva' })
     await user.click(await unsave('D'))
     expect(await screen.findByRole('heading', { level: 2, name: 'Nenhuma oferta salva' })).toHaveFocus()
     expect(writes(mock)).toEqual([write('DELETE', 'C'), write('DELETE', 'A'), write('DELETE', 'D')])
@@ -421,7 +421,7 @@ describe('Salvas', () => {
     failing = false
     await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
     expect(await unsave('A')).toBeInTheDocument()
-    await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: '1 oferta salva' })).toHaveFocus())
+    await focusReaches('heading', { level: 2, name: '1 oferta salva' })
   })
 
   it('volta à lista sem nova consulta, com o foco em Salvas', async () => {
@@ -430,7 +430,7 @@ describe('Salvas', () => {
     await user.click(await screen.findByRole('link', { name: 'Salvas' }))
     await unsave('A')
     await user.click(screen.getByRole('link', { name: 'Voltar para ofertas' }))
-    await waitFor(() => expect(screen.getByRole('link', { name: 'Salvas' })).toHaveFocus())
+    await focusReaches('link', { name: 'Salvas' })
     expect(window.location.search).toBe('?q=fone')
     expect(offerCalls(mock)).toEqual([`${offersUrl}?q=fone`])
   })
@@ -447,7 +447,7 @@ describe('Salvas', () => {
     favorites.delete(idOf('C'))
     await goBack(user)
     await waitFor(() => expect(savedCards()).toHaveLength(1))
-    await waitFor(() => expect(screen.getByRole('link', { name: `Ver oferta: ${names.A}` })).toHaveFocus())
+    await focusReaches('link', { name: `Ver oferta: ${names.A}` })
   })
 
   it('a oferta que venceu com o detalhe aberto recebe o foco no título ao voltar', async () => {
@@ -459,7 +459,7 @@ describe('Salvas', () => {
     expired = true
     await user.click(screen.getByRole('link', { name: 'Voltar para ofertas salvas' }))
     await screen.findByText('Oferta vencida')
-    await waitFor(() => expect(screen.getByRole('heading', { level: 3, name: 'Fone preto' })).toHaveFocus())
+    await focusReaches('heading', { level: 3, name: 'Fone preto' })
   })
 
   it('na volta lenta, a lista que chega não tira o foco de quem já se moveu', async () => {

@@ -1,7 +1,7 @@
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { reply } from '../../test/fakeApi'
-import { offerCalls, offerPage, offersApi, offersUrl, publishedOffer, visitOffers } from '../../test/offersHarness'
+import { focusReaches, offerCalls, offerPage, offersApi, offersUrl, publishedOffer, visitOffers } from '../../test/offersHarness'
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
@@ -28,7 +28,7 @@ it('aplica categoria, faixa e ordem, e devolve o foco ao botão Filtros (AC02, A
   const search = '?category=%C3%81udio&min_price=80.00&max_price=1899.90&sort=opportunity'
   await waitFor(() => expect(offerCalls(api)).toEqual([offersUrl, offersUrl + search]))
   expect(window.location.search).toBe(search)
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Filtros' })).toHaveFocus())
+  await focusReaches('button', { name: 'Filtros' })
   const applied = within(screen.getByRole('list', { name: 'Filtros aplicados' })).getAllByRole('listitem').map((item) => item.textContent)
   expect(applied).toEqual(['Áudio', expect.stringMatching(/^R\$\s80,00 a R\$\s1\.899,90$/), 'Maiores quedas observadas'])
 })
@@ -59,7 +59,7 @@ it('voltar sem aplicar mantém a lista e o foco (AC05)', async () => {
   await user.type(screen.getByRole('textbox', { name: 'Preço mínimo' }), '80')
   await user.click(screen.getByRole('button', { name: 'Voltar para ofertas' }))
   expect(await screen.findByRole('list', { name: 'Ofertas' })).toBeInTheDocument()
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Filtros' })).toHaveFocus())
+  await focusReaches('button', { name: 'Filtros' })
   expect(offerCalls(api)).toEqual([offersUrl])
 })
 
@@ -67,7 +67,7 @@ it('avançar até os filtros e voltar de novo devolve o foco ao botão (AC05)', 
   await openFilters()
   for (const again of [true, false]) {
     await act(async () => { window.history.back() })
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Filtros' })).toHaveFocus())
+    await focusReaches('button', { name: 'Filtros' })
     if (again) {
       await act(async () => { window.history.forward() })
       await screen.findByRole('heading', { level: 1, name: 'Filtros de ofertas' })

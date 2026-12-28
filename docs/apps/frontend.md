@@ -709,6 +709,10 @@ tela com dados, ligue `DISCOVERY_ENABLED` e `DISCOVERY_SYNTHETIC_ENABLED` localm
 (ver [operação](../../automation/n8n/README.md)). Evidências e limites na
 [verificação da 0090](../../specs/0090-vitrine-de-ofertas/verification.md).
 
+Para esperar o foco, use `titleFocused` ou `focusReaches`, do mesmo arquivo. Uma busca por papel e nome dentro
+de `waitFor` custa mais que o intervalo entre as tentativas: com a máquina ocupada, o próprio teste impede a
+tela de terminar e falha (#513).
+
 ### Favoritos de ofertas — spec 0091
 
 A pessoa salva pelo coração do cartão ou pelo bloco Favoritos do detalhe e revê em

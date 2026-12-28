@@ -1,7 +1,7 @@
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apiError, deferred, reply } from '../../test/fakeApi'
-import { manyOffers, offerCalls, offerError, offerPage, offersApi, offersUrl, publishedOffer, titleFocused, visitOffers } from '../../test/offersHarness'
+import { focusReaches, manyOffers, offerCalls, offerError, offerPage, offersApi, offersUrl, publishedOffer, titleFocused, visitOffers } from '../../test/offersHarness'
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
@@ -156,7 +156,7 @@ describe('mais ofertas (AC04)', () => {
     await user.click(screen.getByRole('button', { name: 'Mostrar mais ofertas' }))
     expect(await screen.findByRole('heading', { level: 2, name: '22 ofertas' })).toBeInTheDocument()
     expect(titles().slice(-3)).toEqual(['Oferta 20', 'Oferta 21', 'Oferta 22'])
-    await waitFor(() => expect(screen.getByRole('link', { name: /^Ver oferta: Oferta 21,/ })).toHaveFocus())
+    await focusReaches('link', { name: /^Ver oferta: Oferta 21,/ })
     expect(screen.queryByRole('button', { name: 'Mostrar mais ofertas' })).not.toBeInTheDocument()
   })
 
@@ -244,7 +244,7 @@ describe('estados (AC06, AC14)', () => {
     const { user } = visitOffers()
     await titleFocused('Ofertas')
     await user.click(await screen.findByRole('button', { name: 'Tentar novamente' }))
-    await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: 'Fonte de ofertas indisponível' })).toHaveFocus())
+    await focusReaches('heading', { level: 2, name: 'Fonte de ofertas indisponível' })
   })
 
   it('vitrine desligada explica, não insiste e leva ao Monitoramento', async () => {
