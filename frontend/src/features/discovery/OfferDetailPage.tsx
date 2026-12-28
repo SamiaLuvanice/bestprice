@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowUpRight, CircleAlert, SearchX } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ApiFailure } from '../../api'
 import { Button } from '../../components/ui/button'
 import { formatMoney, timeZoneLabel } from '../../lib/format'
 import { discoveryApi, type Offer, type OfferDetail } from './api'
+import { FavoriteBlock } from './FavoriteButton'
 import { FailureAction, OfferImage, OfferNotice, PriceStatusBadge } from './offerParts'
-import { offersPath, writeSearch, type OfferSearch } from './offerQuery'
-import { cardId, type OffersProps } from './offersMemory'
+import { offersPath, savedPath, writeSearch, type OfferSearch } from './offerQuery'
+import { cardId, savedCardId, type OffersProps } from './offersMemory'
 import { conditionLabels, conditionRule, dayTime, describeFailure, isDemo, originLabel, positionReason, shippingLabels, storeLink } from './offerText'
 
 type View = { status: 'loading' | 'expired' | 'missing' } | { status: 'ready'; offer: OfferDetail } | { status: 'failed'; failure: unknown }
@@ -16,17 +17,22 @@ const MINUTE = 60_000
 // Um temporizador pode disparar pouco antes da hora, com a oferta ainda válida.
 const TIMER_MARGIN = 50
 
-export function OfferDetailPage({ id, from, memory, clock, onUnauthenticated }: OffersProps & { id: string; from: OfferSearch | null }) {
+/** `from` é a lista de origem; `saved`, se a oferta foi aberta em Salvas, para onde a volta leva. */
+export function OfferDetailPage({ id, from, saved, memory, favorites, clock, onUnauthenticated }: OffersProps & { id: string; from: OfferSearch | null; saved: boolean }) {
   const [view, setView] = useState<View>({ status: 'loading' })
   // Da lista já se sabe o título; o preço só aparece com a resposta do detalhe.
   const [seen, setSeen] = useState<Offer | null>(() => memory.current.list?.items.find((item) => item.id === id) ?? null)
   const [attempt, setAttempt] = useState(0)
-  useEffect(() => { memory.current.focusId = cardId(id); window.scrollTo(0, 0) }, [id, memory])
+  const { track } = favorites
+  const list = from ? writeSearch(from) : ''
+  useEffect(() => { memory.current.focusId = saved ? savedCardId(id) : cardId(id); window.scrollTo(0, 0) }, [id, saved, memory])
 
   useEffect(() => {
     let active = true
+    const received = track()
     discoveryApi.offer(id).then((offer) => {
       if (!active) return
+      received([offer])
       setSeen(offer)
       setView({ status: 'ready', offer })
     }, (failure: unknown) => {
@@ -43,7 +49,7 @@ export function OfferDetailPage({ id, from, memory, clock, onUnauthenticated }: 
       setView({ status: status === 410 ? 'expired' : 'missing' })
     })
     return () => { active = false }
-  }, [id, attempt, memory, clock, onUnauthenticated])
+  }, [id, attempt, memory, track, clock, onUnauthenticated])
 
   // Quem decide o vencimento é a API. O relógio deste aparelho só marca a próxima conferência: no fim da
   // validade, ou em um minuto se ele está adiantado, e nunca depois de cinco, para o caso de atraso. Com
@@ -64,7 +70,8 @@ export function OfferDetailPage({ id, from, memory, clock, onUnauthenticated }: 
 
   const failed = view.status === 'failed' ? describeFailure(view.failure, 'Não foi possível carregar a oferta') : null
   return <main id="research-content" className="research-content offers-page">
-    <Link className="offers-back" to={offersPath + (from ? writeSearch(from) : '')}><ArrowLeft aria-hidden="true" />Voltar para ofertas</Link>
+    {saved ? <Link className="offers-back" to={savedPath} state={{ list }}><ArrowLeft aria-hidden="true" />Voltar para ofertas salvas</Link>
+      : <Link className="offers-back" to={offersPath + list}><ArrowLeft aria-hidden="true" />Voltar para ofertas</Link>}
     <header className="offers-heading"><h1 tabIndex={-1}>{seen?.title ?? 'Detalhe da oferta'}</h1>
       {seen && <p>Vendedor {seen.seller_id} · Mercado Livre · {seen.category}{seen.variant !== 'standard' && ` · Variante ${seen.variant}`}</p>}</header>
     {/* A região existe desde o início: leitores de tela só anunciam o que muda dentro dela. */}
@@ -77,7 +84,9 @@ export function OfferDetailPage({ id, from, memory, clock, onUnauthenticated }: 
     {failed && <OfferNotice id="offer-failure" alert icon={<CircleAlert aria-hidden="true" />} title={failed.title} text={failed.text}>
       <FailureAction action={failed.action} onRetry={() => { setView({ status: 'loading' }); setAttempt((value) => value + 1) }} />
     </OfferNotice>}
-    {view.status === 'ready' && <OfferContent offer={view.offer} from={from} />}
+    {view.status === 'ready' && <OfferContent offer={view.offer} from={saved ? null : from}>
+      <FavoriteBlock offer={view.offer} favorites={favorites} list={list} />
+    </OfferContent>}
   </main>
 }
 
@@ -85,7 +94,7 @@ function Fact({ label, children }: { label: string; children: string }) {
   return <div><dt>{label}</dt><dd>{children}</dd></div>
 }
 
-function OfferContent({ offer, from }: { offer: OfferDetail; from: OfferSearch | null }) {
+function OfferContent({ offer, from, children }: { offer: OfferDetail; from: OfferSearch | null; children: ReactNode }) {
   const reference = formatMoney(offer.reference_price)
   const previous = formatMoney(offer.previous_price)
   return <div className="offer-detail">
@@ -100,6 +109,7 @@ function OfferContent({ offer, from }: { offer: OfferDetail; from: OfferSearch |
           <Fact label="Frete">{shippingLabels[offer.shipping]}</Fact>
         </dl>
         <StoreLink offer={offer} />
+        {children}
       </section>
       <section className="offer-origin" aria-labelledby="offer-origin">
         <h2 id="offer-origin">Procedência e validade</h2>

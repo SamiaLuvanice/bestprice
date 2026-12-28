@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { ChevronRight, CircleAlert, Inbox, Search } from 'lucide-react'
+import { CircleAlert, Heart, Inbox, Search } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiFailure } from '../../api'
 import { Badge } from '../../components/ui/badge'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
 import { formatMoney } from '../../lib/format'
-import { discoveryApi, type Offer } from './api'
-import { FailureAction, MonitorLink, OfferImage, OfferNotice, PriceStatusBadge } from './offerParts'
-import { hasFilters, offersPath, writeSearch, type OfferSearch } from './offerQuery'
-import { cardId, filtersButtonId, recallList, type OfferList, type OffersProps } from './offersMemory'
-import { describeFailure, isDemo, listSummary, offerMoments, sortLabels } from './offerText'
+import { discoveryApi } from './api'
+import { OfferCard } from './OfferCard'
+import { FailureAction, MonitorLink, OfferNotice } from './offerParts'
+import { hasFilters, offersPath, savedPath, writeSearch, type OfferSearch } from './offerQuery'
+import { cardId, filtersButtonId, isSavedCard, recallList, savedLinkId, type OfferList, type OffersProps } from './offersMemory'
+import { describeFailure, isDemo, listSummary, sortLabels } from './offerText'
 
 type PageProps = OffersProps & { query: OfferSearch; search: string }
 const countId = 'offers-count'
+const toolbarIds: (string | null)[] = [filtersButtonId, savedLinkId]
 
 function countText({ items, nextCursor }: OfferList): string {
   const count = `${items.length} ${items.length === 1 ? 'oferta' : 'ofertas'}`
@@ -27,21 +29,24 @@ function appliedFilters({ category, min_price, max_price, sort }: OfferSearch): 
   return [category, range, sort && sortLabels[sort]].filter((label): label is string => Boolean(label))
 }
 
-export function OffersPage({ query, search, memory, clock, onUnauthenticated }: PageProps) {
+export function OffersPage({ query, search, memory, favorites, clock, onUnauthenticated }: PageProps) {
   const navigate = useNavigate()
   const [typed, setTyped] = useState(query.q ?? '')
   const [announcement, setAnnouncement] = useState('')
   const opened = useRef(false)
   useEffect(() => setTyped(query.q ?? ''), [query.q])
 
-  // Depois do detalhe ou dos filtros, devolve a posição e o foco. O quadro é agendado antes do que
+  // Depois do detalhe, dos filtros ou de Salvas, devolve a posição e o foco. O quadro é agendado antes do que
   // leva o foco ao título em toda mudança de caminho (ResearchArea), que respeita um foco já movido.
   useEffect(() => {
     const { focusId } = memory.current
-    if (focusId === null || (focusId !== filtersButtonId && !memory.current.list)) return
+    // Cartão de Salvas: a pessoa veio pelo menu, e não por uma volta.
+    if (isSavedCard(focusId)) { memory.current.focusId = null; return }
+    if (focusId === null || (!toolbarIds.includes(focusId) && !memory.current.list)) return
     const frame = requestAnimationFrame(() => {
       memory.current.focusId = null
-      window.scrollTo(0, memory.current.scroll)
+      // A posição guardada pode ser a do cartão aberto antes de Salvas; o botão Salvas fica no topo.
+      window.scrollTo(0, focusId === savedLinkId ? 0 : memory.current.scroll)
       // A oferta pode ter vencido e saído da lista.
       const target = document.getElementById(focusId) ?? document.getElementById(countId)
       target?.focus({ preventScroll: true })
@@ -76,15 +81,16 @@ export function OffersPage({ query, search, memory, clock, onUnauthenticated }: 
           {query.q && <Button variant="secondary" onClick={() => { show({ ...query, q: undefined }); document.getElementById('offers-search')?.focus() }}>Limpar busca</Button>}
         </div>
       </div>
+      <Button asChild variant="outline" className="offers-saved-link"><Link id={savedLinkId} to={savedPath} state={{ list: search }} onClick={rememberScroll}><Heart aria-hidden="true" />Salvas</Link></Button>
       {applied.length > 0 && <ul className="offers-applied" aria-label="Filtros aplicados">{applied.map((label) => <li key={label}><Badge variant="secondary">{label}</Badge></li>)}</ul>}
     </div>
     <p role="status" className="sr-only">{announcement}</p>
-    <OfferResults key={search} {...{ query, search, memory, clock, onUnauthenticated, show, rememberScroll, opened }} announce={setAnnouncement} />
+    <OfferResults key={search} {...{ query, search, memory, favorites, clock, onUnauthenticated, show, rememberScroll, opened }} announce={setAnnouncement} />
   </main>
 }
 
 /** Uma montagem por consulta: a resposta de um filtro anterior chega a um componente desmontado. */
-function OfferResults({ query, search, memory, clock, onUnauthenticated, show, rememberScroll, opened, announce }: PageProps & {
+function OfferResults({ query, search, memory, favorites, clock, onUnauthenticated, show, rememberScroll, opened, announce }: PageProps & {
   show: (next: OfferSearch) => void; rememberScroll: () => void; announce: (text: string) => void
   /** A página já mostrou um resultado, qualquer que seja a consulta. */
   opened: RefObject<boolean>
@@ -102,8 +108,10 @@ function OfferResults({ query, search, memory, clock, onUnauthenticated, show, r
     if (!loading) return
     let current = true
     announce('Carregando ofertas…')
+    const received = favorites.track()
     discoveryApi.offers(query).then((page) => {
       if (!current) return
+      received(page.items)
       const loaded: OfferList = { search, items: page.items, nextCursor: page.next_cursor, emptyReason: page.empty_reason }
       setList(loaded)
       announce(loaded.items.length ? countText(loaded) : 'Nenhuma oferta para mostrar')
@@ -140,8 +148,10 @@ function OfferResults({ query, search, memory, clock, onUnauthenticated, show, r
     if (!list?.nextCursor || more === 'loading') return
     setMore('loading')
     announce('Carregando mais ofertas…')
+    const received = favorites.track()
     discoveryApi.offers({ ...query, cursor: list.nextCursor }).then((page) => {
       if (!active.current) return
+      received(page.items)
       // Uma oferta que mudou de posição entre as páginas pode voltar (0089).
       const known = new Set(list.items.map(({ id }) => id))
       const added = page.items.filter(({ id }) => !known.has(id))
@@ -182,18 +192,8 @@ function OfferResults({ query, search, memory, clock, onUnauthenticated, show, r
   }
   return <section className="offers-results" aria-labelledby={countId}>
     <div><h2 id={countId} tabIndex={-1}>{countText(list)}</h2><p>{listSummary(query)}{isDemo(list.items[0].source) && ' · Dados de demonstração'}</p></div>
-    <ul aria-label="Ofertas">{list.items.map((offer) => <OfferCard key={offer.id} {...{ offer, search, now, rememberScroll }} />)}</ul>
+    <ul aria-label="Ofertas">{list.items.map((offer) => <OfferCard key={offer.id} {...{ offer, now, favorites }} linkId={cardId(offer.id)} state={{ list: search }} onOpen={rememberScroll} />)}</ul>
     {more === 'failed' && <p role="alert" className="offers-more-error">Não foi possível carregar mais ofertas. As que já apareceram continuam aqui.</p>}
     {list.nextCursor && <Button variant="outline" aria-busy={more === 'loading'} onClick={loadMore}>{more === 'loading' ? 'Carregando…' : 'Mostrar mais ofertas'}</Button>}
   </section>
-}
-
-function OfferCard({ offer, search, now, rememberScroll }: { offer: Offer; search: string; now: Date; rememberScroll: () => void }) {
-  return <li className="offer-card">
-    <OfferImage src={offer.image_url} />
-    <div className="offer-card-text"><h3>{offer.title}</h3><p>Vendedor {offer.seller_id} · Mercado Livre</p>{offerMoments(offer, now).map((text) => <p key={text}>{text}</p>)}</div>
-    <div className="offer-card-price"><strong>{formatMoney(offer.price)}</strong><PriceStatusBadge offer={offer} /></div>
-    <Link id={cardId(offer.id)} className="offer-card-link" to={`${offersPath}/${offer.id}`} state={{ list: search }} onClick={rememberScroll}
-      aria-label={`Ver oferta: ${offer.title}, vendedor ${offer.seller_id}`}><ChevronRight aria-hidden="true" /><span>Ver oferta</span></Link>
-  </li>
 }

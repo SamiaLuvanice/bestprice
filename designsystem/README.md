@@ -140,6 +140,17 @@ Referência: BestPrice IA no Figma, versão `2435811645034021788`, quadros de of
   fica só na ação principal: “Abrir no Mercado Livre” ou “Aplicar filtros”.
 - **Diferenças do quadro:** listadas na [spec](../specs/0090-vitrine-de-ofertas/spec.md).
 
+### Favoritos (spec 0091)
+
+O bloco Favoritos do detalhe segue os quadros 357:423, 357:3397 e 357:2129. O coração do cartão e a página
+Salvas não existem no Figma: foram autorizados em 25/12/2026 como composição do que já havia, sem token novo.
+
+- **Coração:** `Button` ghost de 44 × 44 px, contorno em `--color-text-muted`; salvo, preenchido em
+  `--color-brand`. O nome acessível diz a ação e a oferta. No desktop fica depois de “Ver oferta”; no
+  mobile, no topo da coluna direita.
+- **Vencida e indisponível:** o cartão da lista sem preço nem link, com `Badge` `stale` ou `secondary`.
+- **Barra da vitrine:** “Salvas” é um botão de contorno à direita, sem novo destino no menu.
+
 ## Harmonização do Figma em revisão — spec 0042
 
 Em 29/10/2026, a pessoa responsável solicitou alinhar todas as telas do Figma às

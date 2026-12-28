@@ -575,6 +575,7 @@ provisionada no backend antes do login.
 | `/app/compare`, `/app/compare/:id` | Nova comparação manual ou comparação própria salva |
 | `/app/history` | Conversas salvas, busca por título, paginação, Continuar e exclusão confirmada (0045) |
 | `/app/ofertas` | Vitrine de ofertas: busca, filtros, ordem e paginação no endereço (`q`, `category`, `min_price`, `max_price`, `sort`) (0090) |
+| `/app/ofertas/salvas` | Ofertas salvas pela conta: em vigor, vencidas e indisponíveis (0091) |
 | `/app/ofertas/:id` | Detalhe da oferta, com histórico observado, procedência, validade e saída para a loja (0090) |
 | `/app/monitoring` | Página única “Monitoramento de preços”: indicadores, lista “Produtos monitorados (N)”, formulário “Adicionar anúncio” e atualizações recentes (0063) |
 | `/app/monitoring/overview` | Redireciona para `/app/monitoring` com `replace` (0063) |
@@ -667,17 +668,18 @@ com backend/banco reais, teclado virtual, leitor de tela ou deploy nesta revisã
 
 ## Vitrine de ofertas — spec 0090
 
-Fica em `frontend/src/features/discovery/` e só lê: usa `GET /api/discovery/v1/offers` e
-`/offers/{id}` pelo cliente da 0089. Nenhum clique cria monitoramento ou alerta. Com a
+Fica em `frontend/src/features/discovery/`. Lê `GET /api/discovery/v1/offers` e `/offers/{id}` pelo
+cliente da 0089 e só grava os [favoritos](#favoritos-de-ofertas--spec-0091). Nenhum clique cria monitoramento ou alerta. Com a
 descoberta desligada (`503 disabled`), a página avisa e oferece “Monitorar anúncio”; as demais
 rotas não dependem dela. É o caso de Stage e Produção até a #471.
 
 | Arquivo | Papel |
 |---|---|
-| `OffersArea.tsx`, `offersMemory.ts` | Escolhe lista, filtros ou detalhe e guarda a memória da visita: itens já carregados, posição, foco e categorias vistas |
+| `OffersArea.tsx`, `offersMemory.ts` | Escolhe lista, filtros, Salvas ou detalhe e guarda a memória da visita: itens já carregados, posição, foco e categorias vistas |
 | `OffersPage.tsx` | Busca, ordem, resultados, “Mostrar mais ofertas” e estados da lista |
 | `OfferFilters.tsx` | Formulário de filtros, uma visão de `/app/ofertas` guardada no `state` do histórico |
 | `OfferDetailPage.tsx` | Detalhe, vencimento, histórico observado e link da loja |
+| `OfferCard.tsx` | Cartão da oferta em vigor, na lista e em Salvas |
 | `offerParts.tsx` | Imagem, etiqueta de preço e cartão de estado compartilhados |
 | `offerQuery.ts` | Leitura e escrita dos filtros no endereço |
 | `offerText.ts` | Textos, datas, etiquetas e validação do endereço da loja |
@@ -701,11 +703,36 @@ rotas não dependem dela. É o caso de Stage e Produção até a #471.
 - **Categorias.** A API não publica a lista; o filtro oferece as que a pessoa já viu na visita e a do
   endereço.
 
-Os testes usam `src/test/offersHarness.tsx`, com os exemplos da 0089. `tests/visual/offers.spec.ts`
+Os testes usam `src/test/offersHarness.tsx`, com os exemplos da 0091 (a 0089 com `favorite`). `tests/visual/offers.spec.ts`
 cobre 320, 390, 640 (200% de zoom), 768, 1280 e 1440 px, com axe, alvos de 44 px e teclado. Para ver a
 tela com dados, ligue `DISCOVERY_ENABLED` e `DISCOVERY_SYNTHETIC_ENABLED` localmente e peça uma coleta
 (ver [operação](../../automation/n8n/README.md)). Evidências e limites na
 [verificação da 0090](../../specs/0090-vitrine-de-ofertas/verification.md).
+
+### Favoritos de ofertas — spec 0091
+
+A pessoa salva pelo coração do cartão ou pelo bloco Favoritos do detalhe e revê em
+`/app/ofertas/salvas`, aberta pelo botão “Salvas” da barra. Salvar não monitora o preço.
+
+| Arquivo | Papel |
+|---|---|
+| `useFavorites.ts` | Estado dos favoritos na visita, comum às três telas |
+| `FavoriteButton.tsx` | Coração do cartão, bloco do detalhe e motivo da falha |
+| `SavedOffersPage.tsx` | Página Salvas, com oferta em vigor, vencida e indisponível |
+
+- **Só muda com o `204`.** Não há marcação otimista. Cliques durante o envio são ignorados, e a falha
+  aparece ao lado do botão, com a marca anterior mantida.
+- **Vale o que foi confirmado por último.** Cada consulta e cada confirmação recebem um número de ordem.
+  A resposta de uma consulta iniciada antes da confirmação não a desfaz; uma consulta posterior traz o
+  que mudou em outra aba. Quem consultar ofertas chama `favorites.track()` antes e entrega o resultado depois.
+- **Troca de conta.** O estado vive em `ResearchArea`, que é recriado ao entrar com outra conta. Por isso um
+  envio que termina fora de Ofertas não se perde.
+- **Salvas consulta sempre ao abrir**, para mostrar a situação atual, e devolve o foco à oferta aberta se
+  ela estiver na primeira página. Ao remover, o foco vai à oferta seguinte ou ao título.
+- **Anúncio.** O resultado é lido por uma região `aria-live` da área, fora das telas, porque o envio pode
+  terminar depois da navegação.
+
+Evidências e limites na [verificação da 0091](../../specs/0091-favoritos-privados-de-ofertas/verification.md).
 
 ## Assistente e navegação compartilhada — specs 0040 e 0044
 
@@ -980,7 +1007,7 @@ Em Alertas, `ConfiguredAlerts` percorre páginas de monitoramentos para alcança
 | `frontend/src/lib/focus.ts` | `useModalFocus` para confirmação e `useDisclosure` para sino, conta e menu da linha |
 | `frontend/src/lib/url.ts` | `safeHttpsUrl`: só `https` vira `href`/`src` (bloqueia `javascript:`, `data:` e `http:`) |
 | `frontend/src/api.ts` | Cliente HTTP relativo a `/api`, cookie da sessão, validação das respostas (dinheiro e percentuais como strings decimais) e erros `ApiFailure` com `status`, `code`, `trackedProductId` e `retryAfterSeconds` |
-| `frontend/src/features/discovery/api.ts` | Cliente tipado da consulta de ofertas (spec 0089): valida lista e detalhe na fronteira e converte o erro plano da descoberta em `ApiFailure`. Usado pela [vitrine de ofertas](#vitrine-de-ofertas--spec-0090) |
+| `frontend/src/features/discovery/api.ts` | Cliente tipado da consulta de ofertas (spec 0089) e dos favoritos (0091): valida lista, detalhe e Salvas na fronteira e converte o erro plano da descoberta em `ApiFailure`. Usado pela [vitrine de ofertas](#vitrine-de-ofertas--spec-0090) |
 | `frontend/src/styles.css` | Tokens da identidade BestPrice no tema claro fixo e apresentação responsiva; `src/tokens.test.ts` recusa nomes repetidos com significados diferentes |
 | `frontend/src/assets/logo-bestprice.png` | Cópia da logo oficial usada na entrada e no cabeçalho autenticado, reduzida sem perda a 128 × 128 na 0028 (o original segue em `designsystem/`) |
 | `frontend/src/health.ts` | Cliente legado de `/api/health`, preservado para testes de saúde |

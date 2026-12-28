@@ -3,8 +3,8 @@
 .offers-page .offers-heading h1 { font-size:40px; line-height:48px; letter-spacing:-.02em; overflow-wrap:anywhere; }
 .offers-page .offers-heading p { margin-top:4px; font-size:14px; line-height:20px; overflow-wrap:anywhere; }
 .research-content.offers-page h2 { font-size:20px; line-height:28px; }
-.offers-page h2:focus { outline:none; }
-.offers-page h2:focus-visible { outline:var(--ring-width) solid var(--color-focus); outline-offset:3px; }
+.offers-page :is(h2, h3):focus { outline:none; }
+.offers-page :is(h2, h3):focus-visible { outline:var(--ring-width) solid var(--color-focus); outline-offset:3px; }
 .offers-page h2 + p { margin-top:6px; font-size:13px; line-height:20px; }
 .research-content.offers-page :is(button,a[data-slot=button]) { min-height:44px; }
 .research-content.offers-page a[data-slot=button] { color:var(--color-text); text-decoration:none; }
@@ -32,7 +32,7 @@
 .offer-image { width:112px; height:92px; flex:none; border-radius:var(--radius-control); object-fit:contain; background:var(--color-surface); }
 .offer-image-missing { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--color-text-muted); font-size:12px; }
 .offer-image-missing svg { width:22px; height:22px; }
-.offer-card { position:relative; display:flex; align-items:center; gap:20px; padding:16px; }
+.offer-card { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:20px; padding:16px; }
 .offer-card-text { flex:1; }
 .offers-page .offer-card h3 { font-size:18px; line-height:24px; font-weight:600; overflow-wrap:anywhere; }
 .offers-page .offer-card-text p { margin-top:2px; font-size:13px; line-height:18px; overflow-wrap:anywhere; }
@@ -46,6 +46,17 @@
 .offer-card:hover { border-color:var(--color-control-border); }
 .research-shell .offer-card-link:focus-visible { outline:none; }
 .offer-card-link:focus-visible::after { outline:var(--ring-width) solid var(--color-focus); outline-offset:2px; }
+
+/* Favoritos (0091). O coração fica acima da área de clique do cartão. */
+.offers-saved-link { margin-left:auto; }
+.offer-favorite { position:relative; z-index:1; margin-left:-12px; color:var(--color-text-muted); }
+.offer-favorite svg { width:20px; height:20px; }
+.offer-favorite[data-saved=true] { color:var(--color-brand); }
+.offers-page button[aria-busy=true] { opacity:.6; }
+.offers-page .offer-favorite-failure { flex-basis:100%; color:var(--color-danger-text); font-size:13px; line-height:18px; }
+.offer-card-past .offer-image { opacity:.6; }
+.offer-favorites { align-self:stretch; display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+.offers-page .offer-favorites > p { font-size:12px; line-height:18px; }
 
 .offer-notice { display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:32px; }
 .offer-notice > svg { width:26px; height:26px; color:var(--color-brand); }
@@ -104,11 +115,15 @@
 }
 @media(max-width:640px) {
   .offers-toolbar form, .offers-preferences { flex-basis:100%; }
+  .offers-saved-link { margin-left:0; }
   .offer-card { display:grid; grid-template-columns:64px minmax(0,1fr) 44px; gap:6px 12px; padding:12px; }
   .offer-card .offer-image { width:64px; height:72px; grid-row:1 / 3; align-self:center; }
   .offer-card-text { grid-area:1 / 2; }
   .offer-card-price { grid-area:2 / 2; width:auto; }
-  .offer-card-link { grid-area:1 / 3 / 3 / 4; justify-content:center; padding:0; }
+  .offer-favorite { grid-area:1 / 3; align-self:start; margin-left:0; }
+  .offer-card-past .offer-favorite { grid-area:1 / 3 / 3 / 4; align-self:center; }
+  .offers-page .offer-card .offer-favorite-failure { grid-column:1 / -1; }
+  .offer-card-link { grid-area:2 / 3; justify-content:center; padding:0; }
   .offer-card-link span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .offers-filters-range { grid-template-columns:minmax(0,1fr); }
 }

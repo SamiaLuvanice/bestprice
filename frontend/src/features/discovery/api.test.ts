@@ -1,8 +1,12 @@
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { discoveryApi } from './api'
 
-// Os mesmos arquivos publicados no contrato e conferidos pelos testes do backend (spec 0089).
-const files = import.meta.glob<unknown>('../../../../specs/0089-api-lista-e-detalhe-de-ofertas/examples/v1/*.json', { eager: true, import: 'default' })
+// Os mesmos arquivos publicados no contrato e conferidos pelos testes do backend: ofertas e favoritos da
+// spec 0091, erros da 0089.
+const files = import.meta.glob<unknown>([
+  '../../../../specs/0091-favoritos-privados-de-ofertas/examples/v1/*.json',
+  '../../../../specs/0089-api-lista-e-detalhe-de-ofertas/examples/v1/errors.json',
+], { eager: true, import: 'default' })
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- os testes alteram campos à vontade para sair do contrato
 function published(name: string): any {
   const found = Object.entries(files).find(([path]) => path.endsWith(`/${name}.json`))
@@ -82,6 +86,8 @@ it.each<[string, (page: ReturnType<typeof published>) => void]>([
   ['motivo vazio com itens', (page) => { page.empty_reason = 'empty' }],
   ['motivo desconhecido', (page) => { page.items = []; page.empty_reason = 'talvez' }],
   ['cursor numérico', (page) => { page.next_cursor = 3 }],
+  ['marca de favorito ausente', (page) => { delete page.items[0].favorite }],
+  ['marca de favorito em texto', (page) => { page.items[0].favorite = 'true' }],
 ])('recusa lista com %s', async (_name, change) => {
   const page = published('list')
   change(page)
@@ -99,4 +105,47 @@ it('recusa detalhe de outra oferta ou com preços sem cobertura', async () => {
   await expect(discoveryApi.offer(detail.id)).rejects.toMatchObject({ code: 'invalid_response' })
   respond(200, { ...detail, price_history: [{ observed_at: '2027-01-15T10:00:00Z', price: 100 }] })
   await expect(discoveryApi.offer(detail.id)).rejects.toMatchObject({ code: 'invalid_response' })
+})
+
+describe('favoritos (0091)', () => {
+  it('aceita a lista publicada, com as três situações', async () => {
+    const page = published('favorites')
+    const urls = respond(200, page)
+    expect(await discoveryApi.favorites()).toEqual(page)
+    await discoveryApi.favorites({ cursor: 'a-_' })
+    expect(page.items.map((item: { status: string }) => item.status)).toEqual(['unavailable', 'expired', 'active'])
+    expect(urls).toEqual(['/api/discovery/v1/favorites', '/api/discovery/v1/favorites?cursor=a-_'])
+  })
+
+  it.each<[string, (page: ReturnType<typeof published>) => void]>([
+    ['versão desconhecida', (page) => { page.version = 2 }],
+    ['situação desconhecida', (page) => { page.items[0].status = 'talvez' }],
+    ['data sem fuso', (page) => { page.items[0].saved_at = '2027-01-15T10:32:00' }],
+    ['indisponível com dados', (page) => { page.items[0].offer = page.items[1].offer }],
+    ['vencida com preço', (page) => { page.items[1].offer.price = '99.90' }],
+    ['vencida com endereço', (page) => { page.items[1].offer.destination = 'https://ofertas.invalid/b' }],
+    ['vencida sem título', (page) => { delete page.items[1].offer.title }],
+    ['vencida com imagem insegura', (page) => { page.items[1].offer.image_url = 'http://ofertas.invalid/b' }],
+    ['em vigor sem oferta', (page) => { page.items[2].offer = null }],
+    ['em vigor com a oferta de outro favorito', (page) => { page.items[2].offer_id = page.items[1].offer_id }],
+    ['cursor sem itens', (page) => { page.items = []; page.next_cursor = 'abc' }],
+  ])('recusa %s', async (_name, change) => {
+    const page = published('favorites')
+    change(page)
+    respond(200, page)
+    await expect(discoveryApi.favorites()).rejects.toMatchObject({ code: 'invalid_response' })
+  })
+
+  it.each([['saveFavorite', 'PUT'], ['removeFavorite', 'DELETE']] as const)('%s só confirma com 204', async (action, method) => {
+    const calls: [string, RequestInit | undefined][] = []
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => { calls.push([url, init]); return new Response(null, { status: 204 }) })
+    await expect(discoveryApi[action]('a/b')).resolves.toBeUndefined()
+    expect(calls).toEqual([['/api/discovery/v1/favorites/a%2Fb', { credentials: 'same-origin', method }]])
+    respond(200, {})
+    await expect(discoveryApi[action]('x')).rejects.toMatchObject({ code: 'invalid_response' })
+    respond(410, { code: 'expired', field: null, message: 'Esta oferta já expirou.' })
+    await expect(discoveryApi[action]('x')).rejects.toMatchObject({ status: 410, code: 'expired' })
+    respond(502, { detail: 'segredo' })
+    await expect(discoveryApi[action]('x')).rejects.toMatchObject({ status: 502, code: 'api_error' })
+  })
 })
