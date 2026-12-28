@@ -157,6 +157,8 @@ qualidade do modelo real permanecem pendentes; o app não audita billing Google.
 
 No chat (JSON ou SSE) e na análise de comparações, o backend verifica o contexto antes de reservar cota ou chamar o Gemini. Uma credencial reconhecida em qualquer trecho, inclusive no histórico recuperado do PostgreSQL, bloqueia a solicitação inteira. A [regra de entrada da spec 0080](apps/backend.md#segurança-do-assistente) distingue a mensagem atual do histórico para orientar a recuperação.
 
+Na análise de comparações, o backend também ordena os preços e converte massas e volumes antes de chamar o Gemini, sem mudar o contrato da API ([0092](apps/backend.md#fatos-calculados-na-comparação--spec-0092)).
+
 A spec 0048 acrescenta o cadastro self-service em `app/auth`, desligado por padrão.
 A SPA consulta `GET /api/auth/signup` para mostrar “Criar conta” e a rota
 `/cadastro`; `POST /api/auth/signup` cria a conta e a sessão na mesma transação, com

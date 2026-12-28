@@ -1,5 +1,12 @@
 # Progresso das specs
 
+## 0092 — Fatos calculados na comparação
+
+**28/12/2026 — em revisão.** A [spec da #517](../specs/0092-fatos-calculados-na-comparacao/spec.md)
+ordena os preços e converte massas e volumes antes de chamar o Gemini, sem mudar o contrato da API.
+Pendentes: revisão independente e medição com o modelo real.
+Ver [verificação e limites](../specs/0092-fatos-calculados-na-comparacao/verification.md).
+
 ## 0091 — Favoritos privados de ofertas
 
 **28/12/2026 — implementada.** A [spec da #467](../specs/0091-favoritos-privados-de-ofertas/spec.md)

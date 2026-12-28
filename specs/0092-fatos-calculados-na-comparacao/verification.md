@@ -1,0 +1,12 @@
+# Verificação 0092
+
+**28/12/2026, em andamento.** Implementação da [#517](https://github.com/SamiaLuvanice/bestprice/issues/517); aguarda revisão independente.
+
+- **Red:** o teste do contexto falhou por falta dos fatos e o módulo novo não existia. **Green:** 85 testes em `test_research_comparison_facts.py` e `test_research_http.py`.
+- **Casos do benchmark de 25/12/2026:** nos 14 casos de comparação, a função ordenou certo as mochilas (C07) e os drones (C10), e não calculou nada nos casos sem dois preços (C01 e C05). Mostra o que a IA recebe, não o que ela responde.
+- **Portões:** `gates.mjs --scope backend --skip-install` aprovou lint e complexidade, mas `backend:test` falhou. O nome do teste não foi registrado, porque a saída foi cortada.
+- **Repetição sem banco:** a suíte passou quatro vezes, duas dividida em quatro processos e duas em sequência, como no portão (972 aprovados e 238 pulados em cada).
+- **PostgreSQL 17 temporário (Docker):** a suíte passou inteira, dividida em partes com um banco por processo: 1.206 aprovados e 4 pulados (2 testes POSIX e 2 variantes sem PostgreSQL). Uma parte excedeu 400 s e foi refeita por inteiro. A execução em sequência com banco foi interrompida aos 15 minutos, perto de 94%, sem falha até ali.
+- **Falha inicial:** não se repetiu e a causa segue desconhecida. A hipótese é um teste sensível a tempo, sem confirmação.
+- **Não executado:** medição com o modelo real.
+- **Base atualizada:** as execuções acima usaram o `develop` em `ea33706`. Depois de atualizar para `124b650`, passaram o lint e os testes do assistente (297 aprovados e 13 pulados, sem banco). A suíte completa nessa base fica com o CI do PR.
