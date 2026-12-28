@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { deferred, reply } from '../../test/fakeApi'
-import { manyOffers, offerCalls, offerDetailOf, offerError, offerPage, offersApi, offersUrl, publishedOffer, titleFocused, visitOffers } from '../../test/offersHarness'
+import { focusReaches, manyOffers, offerCalls, offerDetailOf, offerError, offerPage, offersApi, offersUrl, publishedOffer, titleFocused, visitOffers } from '../../test/offersHarness'
 import type { OfferDetail } from './api'
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
@@ -152,7 +152,7 @@ describe('voltar à lista (AC05)', () => {
     expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
     await goBack(user)
     expect(await screen.findByRole('heading', { level: 2, name: '21 ofertas' })).toBeInTheDocument()
-    await waitFor(() => expect(screen.getByRole('link', { name: /^Ver oferta: Fone azul/ })).toHaveFocus())
+    await focusReaches('link', { name: /^Ver oferta: Fone azul/ })
     expect(scrollTo).toHaveBeenLastCalledWith(0, 1234)
     expect(window.location.search).toBe('?q=fone')
     expect(screen.getByRole('searchbox')).toHaveValue('fone')
@@ -169,7 +169,7 @@ describe('voltar à lista (AC05)', () => {
     for (const again of [true, false]) {
       await screen.findByText(/com cupom$/)
       await act(async () => { window.history.back() })
-      await waitFor(() => expect(screen.getByRole('link', { name })).toHaveFocus())
+      await focusReaches('link', { name })
       expect(scrollTo).toHaveBeenLastCalledWith(0, 700)
       if (again) await act(async () => { window.history.forward() })
     }
@@ -239,7 +239,7 @@ describe('vencimento (AC10)', () => {
     expect(await screen.findByText('Esta oferta venceu')).toBeInTheDocument()
     expect(storeLink()).not.toBeInTheDocument()
     expect(screen.queryByText(/R\$/)).not.toBeInTheDocument()
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Fone azul' })).toHaveFocus())
+    await focusReaches('heading', { level: 1, name: 'Fone azul' })
   })
 
   it('aparelho com relógio adiantado confia na API e só repete a consulta a cada minuto', async () => {
@@ -407,5 +407,5 @@ it('outra conta não herda lista, filtros nem posição (AC14)', async () => {
   await user.click(within(await screen.findByRole('navigation', { name: 'Espaço de compras' })).getByRole('link', { name: 'Ofertas' }))
   await screen.findByRole('heading', { level: 2, name: '4 ofertas' })
   expect(offerCalls(api).filter((url) => url === offersUrl)).toHaveLength(2)
-  await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Ofertas' })).toHaveFocus())
+  await focusReaches('heading', { level: 1, name: 'Ofertas' })
 })

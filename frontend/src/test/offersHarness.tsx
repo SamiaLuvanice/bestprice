@@ -95,6 +95,18 @@ export async function titleFocused(name: string) {
   await waitFor(() => expect(title).toHaveFocus())
 }
 
+/**
+ * Espera o foco chegar ao elemento. Enquanto espera, olha só quem está em foco: procurar na página inteira
+ * custa mais que o intervalo entre as tentativas e, com a máquina ocupada, impede a tela de terminar (#513).
+ */
+export async function focusReaches(role: 'button' | 'heading' | 'link', options: { name: string | RegExp; level?: number }) {
+  await waitFor(() => {
+    expect(document.activeElement).toHaveRole(role)
+    expect(document.activeElement).toHaveAccessibleName(options.name)
+  })
+  expect(screen.getByRole(role, options)).toHaveFocus()
+}
+
 export function visitOffers(path = '/app/ofertas', clock: () => Date = () => scenarioNow) {
   // Como no Chrome atual, devolve uma promessa: um efeito não pode retorná-la ao React.
   const scrollTo = vi.fn(() => Promise.resolve())
