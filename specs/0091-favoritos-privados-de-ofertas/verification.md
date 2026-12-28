@@ -5,6 +5,19 @@
 Execução em 28/12/2026, Windows 11, Node 22.18, Python 3.13 e PostgreSQL 17 (`postgres:17-alpine`)
 descartável em contêiner local. Só dados fictícios e contas criadas para o teste, sem rede externa.
 
+## Integração
+
+O [PR #508](https://github.com/SamiaLuvanice/bestprice/pull/508) foi integrado em `develop` no commit `caab376`, com o CI verde, e fechou a
+[issue #467](https://github.com/SamiaLuvanice/bestprice/issues/467). A spec passou a `implementada` na
+[issue #509](https://github.com/SamiaLuvanice/bestprice/issues/509).
+
+O [CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/52319754559) falhou em um teste de foco de
+Salvas, com o mesmo código aprovado no PR. O teste acionava “Tentar novamente” antes do primeiro quadro de
+animação, que leva o foco ao título. No navegador isso não ocorre, porque o quadro roda antes de o botão ser
+desenhado: era fragilidade do teste, não defeito da tela. A causa foi provada controlando os quadros, e a
+correção, só no teste, entrou pelo [PR #511](https://github.com/SamiaLuvanice/bestprice/pull/511) (`a88c6ba`). O
+[CI de `develop`](https://github.com/SamiaLuvanice/bestprice/actions/runs/52348625083) passou depois dela.
+
 ## Portões
 
 | Portão | Resultado |

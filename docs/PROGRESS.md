@@ -2,13 +2,17 @@
 
 ## 0091 — Favoritos privados de ofertas
 
-**28/12/2026 — implementação entregue; aguarda revisão.** A [spec da #467](../specs/0091-favoritos-privados-de-ofertas/spec.md)
+**28/12/2026 — implementada.** A [spec da #467](../specs/0091-favoritos-privados-de-ofertas/spec.md)
 permite salvar e remover uma oferta pelo cartão ou pelo detalhe e rever tudo em “Salvas”, dentro de Ofertas.
 O favorito é só a ligação entre a conta e a oferta: não monitora, não avisa e não guarda preço. Oferta vencida
 aparece sem preço nem link; a apagada, só como referência que a pessoa pode remover. O backend tem 1218 testes
 aprovados e 4 pulados; o frontend, 1195. O fluxo passou em 14 de 14 passos com API, PostgreSQL e
 duas contas fictícias, e a revisão independente aprovou as correções.
-Pendentes: variante visível no cartão, fonte real (#469) e Stage (#471), com a migração `20261225offerfavorites`.
+O [PR #508](https://github.com/SamiaLuvanice/bestprice/pull/508) integrou a entrega em `develop` (`caab376`). O CI
+pós-merge falhou em um teste de foco frágil, corrigido no [PR #511](https://github.com/SamiaLuvanice/bestprice/pull/511), e o
+[CI de `develop`](https://github.com/SamiaLuvanice/bestprice/actions/runs/52348625083) passou.
+Pendentes: anexo das capturas no PR, variante visível no cartão, fonte real (#469) e Stage (#471), com a
+migração `20261225offerfavorites`.
 Ver [verificação e limites](../specs/0091-favoritos-privados-de-ofertas/verification.md).
 
 ## 0090 — Vitrine de ofertas com busca, filtros e detalhe

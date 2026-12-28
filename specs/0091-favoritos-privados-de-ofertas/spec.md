@@ -3,7 +3,7 @@ numero: 0091
 titulo: Favoritos privados de ofertas
 tipo: feature
 prioridade: P2
-status: pronta
+status: implementada
 toca: [backend, frontend, contrato]
 depende_de: [0011, 0013, 0060, 0085, 0089, 0090]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/467
