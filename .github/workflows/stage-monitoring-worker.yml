@@ -1,11 +1,18 @@
 name: Stage monitoring worker
-# Spec 0067: o Render gratuito não tem processo de fundo; um ciclo único do worker roda aqui a
-# cada 30 minutos contra o banco Stage, com o código da branch stage (o que está implantado).
+run-name: Stage monitoring worker (${{ inputs.source || 'schedule' }})
+# Specs 0067 e 0093: um ciclo único a cada 30 minutos com o código implantado em Stage.
 on:
   schedule:
-    # Fora do início da hora: o agendador do GitHub atrasa ou descarta execuções nos picos.
+    # Preserva a cadência atual até validar o Cloudflare. Ver runbook de Stage.
     - cron: '17,47 * * * *'
   workflow_dispatch:
+    inputs:
+      source:
+        description: Origem do disparo
+        default: manual
+        required: true
+        type: choice
+        options: [manual, cloudflare]
 permissions:
   contents: read
 concurrency:
@@ -14,8 +21,14 @@ concurrency:
 jobs:
   cycle:
     name: Executar um ciclo do worker em stage
-    # STAGE_OPS_SCHEDULES_ENABLED=false pausa os agendamentos sem editar o workflow.
-    if: github.ref == 'refs/heads/develop' && vars.STAGE_OPS_SCHEDULES_ENABLED != 'false'
+    if: >-
+      github.ref == 'refs/heads/develop' && vars.STAGE_OPS_SCHEDULES_ENABLED != 'false'
+      && (
+        (github.event_name == 'schedule' && vars.STAGE_OPS_SCHEDULER != 'cloudflare')
+        || (github.event_name == 'workflow_dispatch' && inputs.source == 'manual')
+        || (github.event_name == 'workflow_dispatch' && inputs.source == 'cloudflare'
+            && vars.STAGE_OPS_SCHEDULER == 'cloudflare')
+      )
     environment: stage-validation
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -50,6 +63,7 @@ jobs:
         if: steps.support.outputs.ready == 'true'
         run: uv sync --locked --no-dev
       - name: Executar um ciclo e registrar o heartbeat
+        id: cycle
         if: steps.support.outputs.ready == 'true'
         env:
           APP_ENV: stage
@@ -62,3 +76,23 @@ jobs:
           MONITOR_BATCH_LIMIT: '20'
           MONITOR_MAX_CONCURRENCY: '1'
         run: uv run --no-sync python -m app.monitoring.worker --once
+      - name: Confirmar heartbeat no Healthchecks.io
+        if: steps.cycle.outcome == 'success'
+        shell: bash
+        env:
+          HEALTHCHECKS_PING_URL: ${{ secrets.STAGE_WORKER_HEALTHCHECKS_PING_URL }}
+        run: |
+          if [[ -z "$HEALTHCHECKS_PING_URL" ]]; then
+            echo "::notice::Monitor externo de heartbeat de Stage ainda não configurado."
+            exit 0
+          fi
+          if [[ "$HEALTHCHECKS_PING_URL" != https://hc-ping.com/* ]]; then
+            echo "::error::URL de confirmação do Healthchecks.io inválida."
+            exit 1
+          fi
+          if ! status=$(curl --fail --silent --output /dev/null --write-out '%{http_code}' \
+              --connect-timeout 5 --max-time 10 --retry 2 --retry-max-time 25 \
+              --proto '=https' --url "$HEALTHCHECKS_PING_URL") || [[ "$status" != 2[0-9][0-9] ]]; then
+            echo "::error::Não foi possível confirmar o heartbeat no Healthchecks.io."
+            exit 1
+          fi

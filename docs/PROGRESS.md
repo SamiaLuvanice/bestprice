@@ -1,5 +1,13 @@
 # Progresso das specs
 
+## 0093 — Agendamento confiável do monitoramento em Stage
+
+**29/12/2026 — pronta.** O código da [issue #516](https://github.com/SamiaLuvanice/bestprice/issues/516)
+prepara o disparo dos dois workflows via Cloudflare e confirma ao Healthchecks.io os ciclos com
+heartbeat gravado. O cron nativo permanece ativo até a validação dos disparos externos.
+Faltam a integração, a configuração dos provedores, o teste do e-mail e a observação de sete
+dias em Stage. Ver [evidência e limites](../specs/0093-agendamento-confiavel-stage/verification.md).
+
 ## 0091 — Favoritos privados de ofertas
 
 **28/12/2026 — implementada.** A [spec da #467](../specs/0091-favoritos-privados-de-ofertas/spec.md)
