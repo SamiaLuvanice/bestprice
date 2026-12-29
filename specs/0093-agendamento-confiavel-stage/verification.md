@@ -49,3 +49,28 @@ de Stage. O n8n e as instruções do harness não foram afetados.
 Integrar o suporte em `develop`, autenticar o Cloudflare, configurar os dois segredos e
 confirmar os disparos reais. Depois da troca, demonstrar interrupção e recuperação por e-mail
 e acompanhar sete dias antes de retirar os gatilhos `schedule` do GitHub.
+
+## Validação em Stage e correção do Worker em 29/12/2026
+
+O [PR #520](https://github.com/SamiaLuvanice/bestprice/pull/520) integrou o suporte em
+`develop`. A conta do Cloudflare estava em Workers Free e o check do Healthchecks.io
+em Hobbyist. O [ciclo manual](https://github.com/SamiaLuvanice/bestprice/actions/runs/52529959505)
+gravou o heartbeat e entregou o ping ao check.
+
+O histórico de crons do Cloudflare registrou execuções dos dois horários com erro e sem
+disparos correspondentes no GitHub. Uma cópia local com Wrangler 4.172.1 e credencial
+fictícia identificou `TypeError: Invalid redirect value` antes do pedido HTTP.
+Com a data de compatibilidade 2026-10-01, o Worker aceita `redirect: 'manual'`.
+O código trata qualquer resposta fora de 2xx como falha e mantém o destino fixo.
+
+- `node --test .github/scripts/stage-ops-scheduler.test.cjs` teve Red no caso de
+  redirecionamento e passou os seis testes após a correção. O caso 302 comprova que
+  não há segundo pedido.
+- `wrangler dev --local --test-scheduled` reproduziu a exceção original. Com a
+  correção, os dois horários chegaram ao GitHub e receberam HTTP 401 com a credencial
+  fictícia. Nenhum job de Stage foi iniciado no teste local.
+- `node .agents/scripts/gates.mjs --skip-install --scope automation` passou os
+  131 testes, o diagnóstico, as projeções e o orçamento de imagens.
+
+A seleção do agendador continua condicionada à comprovação dos dois disparos da
+versão corrigida no Cloudflare.

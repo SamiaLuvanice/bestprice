@@ -49,6 +49,20 @@ test('rejeição HTTP é registrada pelo código, sem corpo nem novo POST', asyn
   assert.equal(dispatch.mock.callCount(), 1);
 });
 
+test('redirecionamento é recusado sem enviar o token ao destino indicado', async (t) => {
+  const { default: worker } = await import('../../automation/stage-ops-scheduler/worker.mjs');
+  const dispatch = t.mock.method(globalThis, 'fetch', async (_url, request) => {
+    assert.equal(request.redirect, 'manual');
+    return new Response(null, { status: 302, headers: { Location: 'https://example.invalid/dispatch' } });
+  });
+
+  await assert.rejects(
+    worker.scheduled({ cron: '17,47 * * * *' }, { GITHUB_ACTIONS_TOKEN: 'token-de-teste' }),
+    { message: 'GitHub recusou o disparo de stage-monitoring-worker.yml (HTTP 302).' },
+  );
+  assert.equal(dispatch.mock.callCount(), 1);
+});
+
 test('falha de rede expõe mensagem fixa e encerra sem repetir o disparo', async (t) => {
   const { default: worker } = await import('../../automation/stage-ops-scheduler/worker.mjs');
   const dispatch = t.mock.method(globalThis, 'fetch', async () => {

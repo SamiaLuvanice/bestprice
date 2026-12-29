@@ -476,10 +476,16 @@ aviso independente para interrupções do worker.
 
 ### Configurar o agendador e o monitor externos — spec 0093
 
-O código do [agendador de Stage](../../automation/stage-ops-scheduler/) está preparado
-para Cloudflare Workers Free. A publicação do Worker, a troca de agendador e a validação com
-Healthchecks.io em Stage ainda estão pendentes. Durante essa preparação, os gatilhos nativos
-continuam disponíveis e são o padrão.
+O [agendador de Stage](../../automation/stage-ops-scheduler/) foi publicado no Cloudflare
+Workers Free com o segredo `GITHUB_ACTIONS_TOKEN`. O check Healthchecks.io Hobbyist está
+configurado com 30 minutos de período e 60 minutos de tolerância. Um ciclo manual em Stage
+gravou o heartbeat e enviou o ping com sucesso.
+[Execução do worker em Stage](https://github.com/SamiaLuvanice/bestprice/actions/runs/52529959505)
+
+Os primeiros eventos de cron falharam porque o runtime do Worker, com data de compatibilidade
+`2026-10-01`, rejeitou `redirect: 'error'`. A correção usa `redirect: 'manual'` e trata
+respostas fora de 2xx como falha, mantendo o token restrito à requisição original. O cron nativo
+segue como padrão até confirmar os dois disparos externos.
 
 1. Integre os dois workflows atualizados em `develop`. No Healthchecks.io, crie um check no plano
    gratuito para o worker de Stage com **período de 30 minutos**, **tolerância de 60 minutos** e
