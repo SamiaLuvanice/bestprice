@@ -1,11 +1,19 @@
 name: Stage operational alerts
+run-name: Stage operational alerts (${{ inputs.source || 'schedule' }})
 # Spec 0067: checa a API pública e a prontidão do banco Stage; abre, atualiza ou fecha a Issue
 # com rótulo ops-alert. Runbook: docs/apps/infraestrutura.md.
 on:
   schedule:
-    # Fora do início da hora e 15 min depois de cada ciclo do worker (:17/:47).
+    # Preserva a cadência atual até validar o Cloudflare. Ver runbook de Stage.
     - cron: '2,32 * * * *'
   workflow_dispatch:
+    inputs:
+      source:
+        description: Origem do disparo
+        default: manual
+        required: true
+        type: choice
+        options: [manual, cloudflare]
 permissions:
   contents: read
   issues: write
@@ -15,7 +23,14 @@ concurrency:
 jobs:
   check:
     name: Checar prontidão de stage e sincronizar alerta
-    if: github.ref == 'refs/heads/develop' && vars.STAGE_OPS_SCHEDULES_ENABLED != 'false'
+    if: >-
+      github.ref == 'refs/heads/develop' && vars.STAGE_OPS_SCHEDULES_ENABLED != 'false'
+      && (
+        (github.event_name == 'schedule' && vars.STAGE_OPS_SCHEDULER != 'cloudflare')
+        || (github.event_name == 'workflow_dispatch' && inputs.source == 'manual')
+        || (github.event_name == 'workflow_dispatch' && inputs.source == 'cloudflare'
+            && vars.STAGE_OPS_SCHEDULER == 'cloudflare')
+      )
     environment: stage-validation
     runs-on: ubuntu-latest
     timeout-minutes: 15
