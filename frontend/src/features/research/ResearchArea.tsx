@@ -1,7 +1,7 @@
 import { failureText, type ResearchProps } from './state'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, ChartNoAxesCombined, Columns2, Clock3, Laptop, Menu, MessageSquare, Monitor, Smartphone, Headphones, Tag, X } from 'lucide-react'
+import { ArrowRight, Columns2, Clock3, Laptop, Menu, MessageSquare, Smartphone, Headphones, Tag, X } from 'lucide-react'
 import { api, ApiFailure, type User } from '../../api'
 import { Brand } from '../../components/Brand'
 import { Button } from '../../components/ui/button'
@@ -9,6 +9,7 @@ import { AccountMenu } from '../../dashboard/AccountMenu'
 import { AccountArea } from '../../dashboard/AccountArea'
 import { OffersArea } from '../discovery/OffersArea'
 import { useFavorites } from '../discovery/useFavorites'
+import { homePath } from '../../navigation/returnTo'
 import { researchApi, researchHref, type ResearchPage } from './api'
 import { ResearchError } from './common'
 import { AssistantPage } from './AssistantPage'
@@ -18,11 +19,18 @@ import './research.css'
 import './assistant.css'
 
 const navigation = [
+  { href: homePath, label: 'Ofertas', Icon: Tag },
   { href: '/app/assistant', label: 'Assistente IA', Icon: MessageSquare },
   { href: '/app/history', label: 'Histórico', Icon: Clock3 },
-  { href: '/app/ofertas', label: 'Ofertas', Icon: Tag },
-  { href: '/app/monitoring', label: 'Monitoramento', Icon: Monitor },
 ]
+
+/** Seção mostrada no topo e no título. Comparador, monitoramento e Dashboard abrem só pelo endereço (0098). */
+function sectionLabel(pathname: string): string {
+  const item = navigation.find(({ href }) => pathname === href || pathname.startsWith(`${href}/`))
+  if (item) return item.label
+  if (pathname.startsWith('/app/compare')) return 'Comparador'
+  return pathname.startsWith('/app/monitoring') ? 'Monitoramento' : 'Dashboard'
+}
 
 function ResearchLayout({ user, children, onUnauthenticated, onLoggedOut, monitoring }: ResearchProps & {
   user: User; children: ReactNode; onLoggedOut: () => void; monitoring: boolean
@@ -37,7 +45,7 @@ function ResearchLayout({ user, children, onUnauthenticated, onLoggedOut, monito
   useEffect(() => {
     if (menuOpen) document.querySelector<HTMLElement>('#research-navigation a')?.focus()
   }, [menuOpen])
-  const current = navigation.find((item) => location.pathname === item.href || location.pathname.startsWith(`${item.href}/`))?.label ?? (location.pathname.startsWith('/app/compare') ? 'Comparador' : 'Dashboard')
+  const current = sectionLabel(location.pathname)
   useEffect(() => {
     document.title = `${current} · BestPrice AI`
   }, [current])
@@ -62,20 +70,20 @@ function ResearchLayout({ user, children, onUnauthenticated, onLoggedOut, monito
         event.preventDefault(); setMenuOpen(false); document.getElementById('research-menu-toggle')?.focus()
       }
     }}>
-      <Link className="research-brand" to="/app/assistant" aria-label="BestPrice IA — Assistente"><Brand decorative />{' '}<span className="research-ai">IA</span></Link>
+      <Link className="research-brand" to={homePath} aria-label="BestPrice IA — Ofertas"><Brand decorative />{' '}<span className="research-ai">IA</span></Link>
       <nav aria-label="Espaço de compras" id="research-navigation">
         {navigation.map(({ href, label, Icon }) => <NavLink key={href} to={href} onClick={() => setMenuOpen(false)}><Icon aria-hidden="true" /><span>{label}</span></NavLink>)}
       </nav>
       <div className="research-sidebar-note"><strong>Escolhas inteligentes.</strong><p>Compras melhores.</p></div>
     </aside>
     <div className="research-body">
-      <header className="research-topbar"><Button id="research-menu-toggle" variant="ghost" size="icon" aria-label={menuOpen ? 'Fechar navegação' : 'Abrir navegação'} aria-expanded={menuOpen} aria-controls="research-navigation" onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X /> : <Menu />}</Button><strong className="research-current-section">{current}</strong><Link className="research-mobile-brand research-brand" to="/app/assistant" aria-label="BestPrice IA — Assistente"><Brand decorative />{' '}<span className="research-ai">IA</span></Link><div className="research-topbar-actions">
+      <header className="research-topbar"><Button id="research-menu-toggle" variant="ghost" size="icon" aria-label={menuOpen ? 'Fechar navegação' : 'Abrir navegação'} aria-expanded={menuOpen} aria-controls="research-navigation" onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X /> : <Menu />}</Button><strong className="research-current-section">{current}</strong><Link className="research-mobile-brand research-brand" to={homePath} aria-label="BestPrice IA — Ofertas"><Brand decorative />{' '}<span className="research-ai">IA</span></Link><div className="research-topbar-actions">
         <AccountMenu email={user.email} loggingOut={busy} onLogout={() => void logout()} />
       </div></header>
       {error && <ResearchError text={error} />}
       {children}
     </div>
-    <nav className="research-bottom-nav" aria-label="Atalhos móveis">{navigation.map(({ href, label, Icon }) => <NavLink key={href} to={href}><Icon aria-hidden="true" /><span>{label === 'Assistente IA' ? 'Assistente' : label === 'Monitoramento' ? 'Monitorar' : label}</span></NavLink>)}</nav>
+    <nav className="research-bottom-nav" aria-label="Atalhos móveis">{navigation.map(({ href, label, Icon }) => <NavLink key={href} to={href}><Icon aria-hidden="true" /><span>{label === 'Assistente IA' ? 'Assistente' : label}</span></NavLink>)}</nav>
   </div>
 }
 
@@ -115,7 +123,6 @@ function DashboardPage({ onUnauthenticated, createDraft }: ResearchProps & { cre
     <section aria-labelledby="recent-research-title" className="research-recent"><div className="research-section-heading"><h2 id="recent-research-title">Suas pesquisas</h2><Link to="/app/history">Ver histórico</Link></div>
       {error ? <ResearchError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : page === null ? <p role="status">Carregando suas pesquisas…</p> : page.items.length > 0 ? <ul className="research-list">{page.items.map((item) => <li key={`${item.kind}-${item.id}`}><Link to={researchHref(item)}><strong>{item.title}</strong><span>{item.kind === 'conversation' ? 'Conversa' : 'Comparação'}</span></Link></li>)}</ul> : <div className="research-empty-pair"><div><MessageSquare aria-hidden="true" /><h3>Suas conversas</h3><p>As ideias que você explorar ficam aqui.</p><Link to="/app/assistant">Iniciar uma conversa</Link></div><div><Columns2 aria-hidden="true" /><h3>Suas comparações</h3><p>Coloque até três produtos lado a lado.</p><Link to="/app/compare">Criar comparação</Link></div></div>}
     </section>
-    <Link to="/app/monitoring" className="research-monitoring"><ChartNoAxesCombined aria-hidden="true" /><div><strong>Monitoramento em evolução</strong><p>Consulte os dados disponíveis dos produtos que você acompanha.</p></div><ArrowRight aria-hidden="true" /></Link>
   </main>
 }
 
@@ -182,6 +189,6 @@ export function ResearchArea({ user, clock, onUnauthenticated, onLoggedOut }: Re
   else if (/^\/app\/compare(?:\/[^/]+)?$/.test(location.pathname)) page = <ComparisonPage key={location.key} onUnauthenticated={onUnauthenticated} />
   else if (location.pathname === '/app/history') page = <HistoryPage onUnauthenticated={onUnauthenticated} />
   else if (/^\/app\/ofertas(?:\/[^/]+)?$/.test(location.pathname)) page = <OffersArea favorites={favorites} clock={clock} onUnauthenticated={onUnauthenticated} />
-  else page = <main className="research-content" id="research-content"><h1 tabIndex={-1}>Página não encontrada</h1><p>Confira o endereço ou volte para seu espaço.</p><Link to="/app/dashboard">Ir para Dashboard</Link></main>
+  else page = <main className="research-content" id="research-content"><h1 tabIndex={-1}>Página não encontrada</h1><p>Confira o endereço ou volte para seu espaço.</p><Link to={homePath}>Ir para Ofertas</Link></main>
   return <ResearchLayout user={user} onUnauthenticated={onUnauthenticated} onLoggedOut={onLoggedOut} monitoring={monitoring}>{page}{assistant && <p id="assistant-announcer" role="status" aria-live="polite" className="sr-only">{announcement}</p>}<p aria-live="polite" className="sr-only"><span key={favorites.spoken.turn}>{favorites.spoken.text}</span></p></ResearchLayout>
 }

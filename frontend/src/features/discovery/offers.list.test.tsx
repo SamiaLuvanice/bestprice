@@ -8,13 +8,13 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const cards = () => within(screen.getByRole('list', { name: 'Ofertas' })).getAllByRole('listitem')
 const titles = () => cards().map((card) => within(card).getByRole('heading', { level: 3 }).textContent)
 
-it('abre pelo menu, entre Histórico e Monitoramento, com o foco no título (AC01)', async () => {
+it('é o primeiro item dos dois menus, sem Monitoramento, e abre com o foco no título (AC01)', async () => {
   offersApi()
   const { user } = visitOffers('/app/history')
   await screen.findByRole('heading', { level: 1, name: 'Suas conversas' })
   for (const name of ['Espaço de compras', 'Atalhos móveis']) {
     const names = within(screen.getByRole('navigation', { name })).getAllByRole('link').map((link) => link.getAttribute('href'))
-    expect(names).toEqual(['/app/assistant', '/app/history', '/app/ofertas', '/app/monitoring'])
+    expect(names).toEqual(['/app/ofertas', '/app/assistant', '/app/history'])
   }
   await user.click(within(screen.getByRole('navigation', { name: 'Espaço de compras' })).getByRole('link', { name: 'Ofertas' }))
   const heading = await screen.findByRole('heading', { level: 1, name: 'Ofertas' })
@@ -197,11 +197,12 @@ describe('estados (AC06, AC14)', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('4 ofertas'))
   })
 
-  it('vitrine vazia oferece o Monitoramento', async () => {
+  it('vitrine vazia oferece o Assistente (0098/AC06)', async () => {
     offersApi((url) => url === offersUrl ? empty('empty') : undefined)
     visitOffers()
     expect(await screen.findByRole('heading', { level: 2, name: 'Ainda não há ofertas' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Monitorar anúncio' })).toHaveAttribute('href', '/app/monitoring')
+    expect(screen.getByRole('link', { name: 'Conversar com o Assistente' })).toHaveAttribute('href', '/app/assistant')
+    expect(document.body).not.toHaveTextContent(/monitor|acompanhar/i)
   })
 
   it('busca sem resultado cita o termo e oferece limpar só a busca', async () => {
@@ -247,13 +248,14 @@ describe('estados (AC06, AC14)', () => {
     await focusReaches('heading', { level: 2, name: 'Fonte de ofertas indisponível' })
   })
 
-  it('vitrine desligada explica, não insiste e leva ao Monitoramento', async () => {
+  it('vitrine desligada explica, não insiste e leva ao Assistente (0098/AC06)', async () => {
     offersApi((url) => url === offersUrl ? offerError(503, 'disabled', 'A descoberta de ofertas está desativada.') : undefined)
     const { user } = visitOffers()
     expect(await screen.findByRole('alert')).toHaveTextContent('As ofertas não estão disponíveis')
     expect(screen.queryByRole('button', { name: 'Tentar novamente' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('link', { name: 'Monitorar anúncio' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Monitoramento de preços' })).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent(/monitor|acompanhar/i)
+    await user.click(screen.getByRole('link', { name: 'Conversar com o Assistente' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/app/assistant'))
   })
 
   it('filtro recusado pela API pode ser limpo', async () => {

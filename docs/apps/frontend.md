@@ -371,7 +371,7 @@ quadros do Figma "01 · Landing · Desktop" (238:294), "Mobile" (239:180) e "Men
     `/cadastro?returnTo=/app/monitoring` se o cadastro estiver ligado, ou a
     `/login?returnTo=/app/monitoring` se não estiver.
   - Com sessão confirmada, essas ações levam direto a `/app/monitoring`.
-  - "Entrar" e "Já tenho conta" levam a `/login`, ou a `/app/dashboard` com sessão.
+  - "Entrar" e "Já tenho conta" levam a `/login`, ou a `/app/ofertas` com sessão (0098).
   - Sessão ou cadastro ainda em verificação, ou com falha, valem como "sem sessão" e
     "cadastro desligado". O `App` passa `authenticated` e `signupAvailable`.
 - **Link do hero:** o formulário vem logo após o subtítulo em desktop e mobile.
@@ -503,7 +503,7 @@ rede/5xx). Durante o envio, o botão mostra “Criando conta…” com `aria-bus
 região `role="status"` anuncia o resumo dos erros de campo, inclusive ao repetir
 o envio. O e-mail digitado é preservado; senha e
 confirmação são limpas após erro do servidor. No sucesso, o fluxo segue o login:
-destino de `returnTo` validado por `safeReturnTo` ou `/app/dashboard`. `api.ts`
+destino de `returnTo` validado por `safeReturnTo` ou `/app/ofertas` (`homePath`, 0098). `api.ts`
 acrescenta `signupStatus()`, `signup()` e `fields` em `ApiFailure`.
 
 Referência Figma, no [arquivo BestPrice IA](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA),
@@ -567,9 +567,9 @@ provisionada no backend antes do login.
 | URL | Conteúdo e acesso |
 |---|---|
 | `/` | Landing pública, inclusive com sessão válida |
-| `/login` | Entrada; sessão válida segue para `/app/dashboard` ou retorno conhecido |
-| `/cadastro` | Criar conta (0048); com sessão segue para `/app/dashboard`; com o cadastro desligado redireciona a `/login` preservando `returnTo` |
-| `/app` | Redireciona para `/app/dashboard` após autenticação |
+| `/login` | Entrada; sessão válida segue para `/app/ofertas` ou retorno conhecido |
+| `/cadastro` | Criar conta (0048); com sessão segue para `/app/ofertas`; com o cadastro desligado redireciona a `/login` preservando `returnTo` |
+| `/app` | Redireciona para `/app/ofertas` após autenticação (0098) |
 | `/app/dashboard` | Necessidade de compra, sugestões editáveis e seis pesquisas recentes |
 | `/app/assistant`, `/app/assistant/:id` | Nova conversa ou conversa própria salva |
 | `/app/compare`, `/app/compare/:id` | Nova comparação manual ou comparação própria salva |
@@ -585,8 +585,8 @@ provisionada no backend antes do login.
 
 Visitante segue para `/login?returnTo=...` e retorna ao caminho protegido após
 entrar. `safeReturnTo` aceita somente caminhos internos conhecidos, incluindo os
-novos destinos, sem query/fragmento ou escapes. Entrada direta no login leva ao
-dashboard. Logout vai a `/login`; restauração por bfcache revalida a sessão.
+novos destinos, sem query/fragmento ou escapes. Entrada direta no login leva a
+`/app/ofertas` (0098). Logout vai a `/login`; restauração por bfcache revalida a sessão.
 `ResearchArea` e `AccountArea` são isoladas pela chave `user.id`; respostas obsoletas
 são ignoradas após desmontagem. Quando a rota curinga corresponde ao endereço,
 `NotFoundPage` exibe “Este endereço saiu do radar.” mesmo durante a consulta da
@@ -670,7 +670,7 @@ com backend/banco reais, teclado virtual, leitor de tela ou deploy nesta revisã
 
 Fica em `frontend/src/features/discovery/`. Lê `GET /api/discovery/v1/offers` e `/offers/{id}` pelo
 cliente da 0089 e só grava os [favoritos](#favoritos-de-ofertas--spec-0091). Nenhum clique cria monitoramento ou alerta. Com a
-descoberta desligada (`503 disabled`), a página avisa e oferece “Monitorar anúncio”; as demais
+descoberta desligada (`503 disabled`), a página avisa e oferece “Conversar com o Assistente” (0098), assim como na vitrine vazia; as demais
 rotas não dependem dela. É o caso de Stage e Produção até a #471.
 
 | Arquivo | Papel |
@@ -762,9 +762,11 @@ começa recolhido em desktop e mobile, usando `useDisclosure`: Escape fecha e
 devolve foco ao acionador, clique fora ou saída do foco fecha o painel. Abrir e
 fechar não navega, não remonta a conversa, não apaga o rascunho e não envia mensagem.
 
-O shell de `/app/*` tem quatro destinos: Assistente IA, Histórico, Ofertas (0090) e
-Monitoramento. Desktop usa sidebar de 240 px e header de 80 px; mobile usa menu,
-marca com IA elevada, conta e quatro atalhos inferiores.
+O shell de `/app/*` tem três destinos, nesta ordem: Ofertas, Assistente IA e Histórico. Desde a
+[0098](../../specs/0098-ofertas-como-pagina-principal/spec.md), Ofertas é a página principal: login,
+cadastro, `/app` e a marca levam a ela por `homePath`, em `navigation/returnTo.ts`. O monitoramento
+saiu do menu e do Dashboard, mas suas rotas abrem pelo endereço até a #535. Desktop usa sidebar de 240 px e header de 80 px; mobile usa menu,
+marca com IA elevada, conta e três atalhos inferiores.
 Dashboard e comparador mantêm páginas, rotas, dados e APIs, embora seus atalhos
 tenham saído dessa navegação. A landing e a entrada preservam a composição pública.
 
@@ -989,7 +991,7 @@ Em Alertas, `ConfiguredAlerts` percorre páginas de monitoramentos para alcança
 | `frontend/src/LoginForm.tsx` | Entrada da 0027: arte e marca, validação própria, “Mostrar senha”, envio único, após falha senha apagada e foco em Senha (0057) e aviso opcional em status estável (0061) |
 | `frontend/src/NotFoundPage.tsx` | 404 público, título e foco da página, ação principal por sessão e ação de voltar |
 | `frontend/src/components/ui/`, `frontend/src/lib/utils.ts`, `frontend/components.json` | Componentes oficiais shadcn/ui, combinação de classes e configuração de geração |
-| `frontend/src/navigation/returnTo.ts` | Allowlist de destinos internos após login ou expiração de sessão |
+| `frontend/src/navigation/returnTo.ts` | Página principal da área logada (`homePath`, 0098) e allowlist de destinos internos após login ou expiração de sessão |
 | `frontend/src/dashboard/AccountArea.tsx` | Orquestra as telas autenticadas, dados, ações e foco; componentes de apresentação não chamam `fetch` |
 | `frontend/src/dashboard/AppHeader.tsx`, `AccountMenu.tsx` | Cabeçalho das rotas anteriores (`/produtos`, `/alertas`), links de rota, seção ativa e menu da conta; não aparece na área com barra lateral (0063) |
 | `frontend/src/dashboard/NotificationBell.tsx`, `useNotifications.ts` | Sino com contador e painel das não lidas; notificações da rota Alertas; marcar como lida |

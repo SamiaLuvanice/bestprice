@@ -41,6 +41,7 @@ it('preserva o destino protegido durante login e recarga', async () => {
   await screen.findByRole('button', { name: 'Entrar' })
   expect(window.location.pathname).toBe('/login')
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/produtos/tracking-1')
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Entrar na sua conta' })).toHaveFocus())
   const user = userEvent.setup()
   await user.type(screen.getByLabelText('E-mail'), 'pessoa@example.com')
   await user.type(screen.getByLabelText('Senha'), 'senha-segura')
@@ -166,7 +167,7 @@ it('falha ao interromper mantém detalhe, URL e foco na ação', async () => {
   await waitFor(() => expect(screen.getByRole('button', { name: 'Parar de monitorar' })).toHaveFocus())
 })
 
-it('login ignora retorno externo e não entra em ciclo com /login', async () => {
+it('login ignora retorno externo e leva às ofertas (0098/AC01)', async () => {
   fakeApi((url, init) => {
     if (url === '/api/auth/me') return reply(401, apiError('unauthenticated', 'Entre.'))
     if (url === '/api/auth/login' && init?.method === 'POST') return reply(200, { id: 'user-1', email: 'pessoa@example.com' })
@@ -181,8 +182,8 @@ it('login ignora retorno externo e não entra em ciclo com /login', async () => 
   await user.type(screen.getByLabelText('Senha'), 'senha-segura')
   expect(screen.getByLabelText('E-mail')).toHaveValue('pessoa@example.com')
   await user.click(screen.getByRole('button', { name: 'Entrar' }))
-  await waitFor(() => expect(window.location.pathname).toBe('/'))
-  expect(await screen.findByRole('heading', { name: 'Pare de dar F5 no preço.', level: 1 })).toBeInTheDocument()
+  await waitFor(() => expect(window.location.pathname).toBe('/app/ofertas'))
+  expect(await screen.findByRole('heading', { name: 'Ofertas', level: 1 })).toBeInTheDocument()
 })
 
 it('abrir notificação navega ao monitoramento sem marcá-la como lida', async () => {
@@ -304,7 +305,7 @@ it('na área com barra lateral, página única, detalhe e alertas acompanham o h
   window.history.back()
   await waitFor(() => expect(window.location.pathname).toBe('/app/monitoring/tracking-1'))
   expect(await screen.findByRole('heading', { name: 'Fone sem fio', level: 1 })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Monitoramento' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.queryByRole('link', { name: 'Monitoramento' })).not.toBeInTheDocument()
   expect(screen.queryByRole('navigation', { name: 'Principal' })).not.toBeInTheDocument()
 })
 
@@ -400,4 +401,51 @@ it('resposta tardia de parar não restaura área protegida após logout', async 
   // Uma navegação tardia para Produtos seria redirecionada de volta a /login, mas com returnTo.
   expect(window.location.search).toBe('')
   expect(screen.queryByRole('heading', { name: 'Seus produtos', level: 1 })).not.toBeInTheDocument()
+})
+
+// 0098: Ofertas é a página principal; os endereços antigos seguem abertos até a #535.
+it.each(['/app', '/app/'])('%s leva às ofertas (AC01)', async (path) => {
+  fakeApi(() => undefined)
+  visit(path)
+  await waitFor(() => expect(window.location.pathname).toBe('/app/ofertas'))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Ofertas' })).toBeInTheDocument()
+})
+
+it.each(['/app/history', '/app/dashboard', '/app/monitoring'])('login respeita o destino pedido %s (AC02)', async (target) => {
+  fakeApi((url, init) => {
+    if (url === '/api/auth/me') return reply(401, apiError('unauthenticated', 'Entre para continuar.'))
+    if (url === '/api/auth/login' && init?.method === 'POST') return reply(200, { id: 'user-1', email: 'pessoa@example.com' })
+    return undefined
+  }, dashboardFixture())
+  visit(target)
+  // O foco inicial no título, um quadro depois, interromperia a digitação simulada.
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Entrar na sua conta' })).toHaveFocus())
+  const user = userEvent.setup()
+  await user.type(screen.getByLabelText('E-mail'), 'pessoa@example.com')
+  await user.type(screen.getByLabelText('Senha'), 'senha-segura')
+  await user.click(screen.getByRole('button', { name: 'Entrar' }))
+  await waitFor(() => expect(window.location.pathname).toBe(target))
+})
+
+it.each(['/app/monitoring', '/app/monitoring/tracking-1', '/app/monitoring/alerts'])('%s abre por acesso direto, com o nome certo e sem item marcado (AC09)', async (path) => {
+  fakeApi((url) => {
+    if (url === '/api/tracked-products/tracking-1') return reply(200, trackedFixture())
+    if (url === '/api/tracked-products/tracking-1/history') return reply(200, { items: [], next_cursor: null })
+    if (url === '/api/alerts' || url === '/api/tracked-products') return reply(200, { items: [], next_cursor: null })
+    return undefined
+  }, dashboardFixture())
+  visit(path)
+  expect(await screen.findByText('Monitoramento', { selector: '.research-current-section' })).toBeInTheDocument()
+  expect(document.title).not.toMatch(/Dashboard/)
+  expect(window.location.pathname).toBe(path)
+  for (const name of ['Espaço de compras', 'Atalhos móveis']) {
+    within(screen.getByRole('navigation', { name })).getAllByRole('link').forEach((link) => expect(link).not.toHaveAttribute('aria-current'))
+  }
+})
+
+it('página inexistente da área logada oferece voltar às ofertas (AC10)', async () => {
+  fakeApi(() => undefined)
+  visit('/app/nao-existe')
+  expect(await screen.findByRole('heading', { level: 1, name: 'Página não encontrada' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Ir para Ofertas' })).toHaveAttribute('href', '/app/ofertas')
 })

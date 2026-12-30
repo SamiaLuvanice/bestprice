@@ -123,7 +123,8 @@ describe('produtos monitorados', () => {
     await user.click(within(screen.getByRole('rowgroup', { name: 'Notebook Inspiron 15' })).getByRole('link', { name: /Ver detalhes/ }))
     await waitFor(() => expect(window.location.pathname).toBe('/app/monitoring/tracking-1'))
     expect(await screen.findByRole('heading', { level: 1, name: 'Notebook Inspiron 15' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Monitoramento' })).toHaveAttribute('aria-current', 'page')
+    // 0098: o monitoramento saiu do menu e abre só pelo endereço.
+    expect(screen.queryByRole('link', { name: 'Monitoramento' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voltar ao monitoramento' })).toHaveAttribute('href', '/app/monitoring')
   })
 

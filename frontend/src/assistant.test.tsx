@@ -224,8 +224,9 @@ it('não mostra resultado atrasado da lista da conta anterior após sair e entra
   await user.type(screen.getByLabelText('Senha', { exact: true }), 'senha')
   await user.click(screen.getByRole('button', { name: 'Entrar' }))
   await screen.findByRole('button', { name: /outra@example.com/ })
-  // O login retoma a rota do assistente com um novo painel recolhido.
-  if (screen.queryByRole('button', { name: 'Conversas recentes' })) await openRecent()
+  // 0098: o login leva às ofertas; a conta nova abre o Assistente com o painel recolhido.
+  await user.click(within(screen.getByRole('navigation', { name: 'Espaço de compras' })).getByRole('link', { name: 'Assistente IA' }))
+  await openRecent()
   expect(await screen.findByRole('link', { name: /Conversa da nova conta/ })).toBeInTheDocument()
   await act(async () => complete(reply(200, { items: [conversation('private', 'Conversa privada da conta anterior')], next_offset: null })))
   expect(screen.queryByText('Conversa privada da conta anterior')).not.toBeInTheDocument()

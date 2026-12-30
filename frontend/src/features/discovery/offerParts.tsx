@@ -31,12 +31,12 @@ export function OfferNotice({ id, icon, title, text, alert = false, children }: 
   </section>
 }
 
-export function MonitorLink() {
-  return <Button asChild variant="outline"><Link to="/app/monitoring">Monitorar anúncio</Link></Button>
+export function AssistantLink() {
+  return <Button asChild variant="outline"><Link to="/app/assistant">Conversar com o Assistente</Link></Button>
 }
 
 export function FailureAction({ action, onRetry, onReset }: { action: OfferFailure['action']; onRetry: () => void; onReset?: () => void }) {
-  if (action === 'monitor') return <MonitorLink />
+  if (action === 'assistant') return <AssistantLink />
   if (action === 'reset' && onReset) return <Button variant="outline" onClick={onReset}>Limpar busca e filtros</Button>
   return <Button variant="outline" onClick={onRetry}>Tentar novamente</Button>
 }

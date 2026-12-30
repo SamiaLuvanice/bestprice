@@ -387,7 +387,7 @@ desativa transições e shimmer. Veja a [auditoria](../specs/0030-experiencia-vi
 
 A tela adota o robô original fornecido, sem edição, em PNG com transparência.
 O shell interno usa sidebar de 240 px, header de 80 px e marca IA elevada.
-A navegação segue a revisão 0043 e, desde a 0090, tem quatro destinos com Ofertas.
+A navegação segue a revisão 0043 e, desde a 0098, tem três destinos: Ofertas, Assistente IA e Histórico.
 O Button oferece a variante `brand` com `--primary` e `--primary-foreground`,
 para o envio rosa aprovado; o padrão verde das outras ações é preservado.
 As luzes junto ao personagem usam os tokens existentes `--color-brand-soft` e

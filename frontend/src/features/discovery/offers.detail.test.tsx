@@ -404,7 +404,7 @@ it('outra conta não herda lista, filtros nem posição (AC14)', async () => {
   await user.type(screen.getByLabelText('E-mail'), 'outra@example.com')
   await user.type(screen.getByLabelText('Senha', { selector: 'input' }), 'senha-de-teste')
   await user.click(screen.getByRole('button', { name: 'Entrar' }))
-  await user.click(within(await screen.findByRole('navigation', { name: 'Espaço de compras' })).getByRole('link', { name: 'Ofertas' }))
+  // 0098: o login já leva às ofertas.
   await screen.findByRole('heading', { level: 2, name: '4 ofertas' })
   expect(offerCalls(api).filter((url) => url === offersUrl)).toHaveLength(2)
   await focusReaches('heading', { level: 1, name: 'Ofertas' })

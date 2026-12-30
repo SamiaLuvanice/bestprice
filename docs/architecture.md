@@ -33,8 +33,8 @@ graph LR
 A SPA consome rotas de sessão, dashboard, monitoramentos, histórico, alertas e notificações por `frontend/src/api.ts`. FastAPI isola autenticação em `app/auth`, consulta externa em `app/marketplace`, regras e persistência em `app/products`, seleção periódica e heartbeat do worker em `app/monitoring`, checagem de prontidão operacional em `app/operations` e pesquisas privadas em `app/research`. O dashboard (`app/products/dashboard.py`) usa um número fixo de consultas limitadas, com filtros, contagens e agregações de preço feitas no PostgreSQL; desde a spec 0066, o feed lê no máximo 20 eventos por vínculo ativo (`JOIN LATERAL`) e mínimo/máximo usam o índice `(product_id, price)` de `price_history`, então o trabalho não cresce com o histórico. O cliente tipado `features/research/api.ts` usa o mesmo cookie e helpers HTTP; respostas da IA são texto não verificado, sem execução de HTML. A única busca externa é o grounding do Gemini no chat (spec 0047), opt-in; o HTML de sugestões do Google é isolado em iframe com sandbox sem scripts. O produto é compartilhado pelo identificador da publicação; cada usuário tem seu vínculo e alerta. A migration Alembic prepara o esquema antes de iniciar a API no Compose.
 
 Na interface, `BrowserRouter` mantém `/` pública mesmo com sessão válida. `/app`
-redireciona para `/app/dashboard`; assistente, comparador e histórico ficam em
-`/app/assistant`, `/app/compare` e `/app/history`, com IDs nas URLs dos recursos
+redireciona para `/app/ofertas`, a página principal (0098); Dashboard, assistente, comparador e histórico ficam em
+`/app/dashboard`, `/app/assistant`, `/app/compare` e `/app/history`, com IDs nas URLs dos recursos
 salvos. `App.tsx` valida a sessão antes da área protegida. `/app/monitoring` abre a
 página única de monitoramento (0063), `/app/monitoring/overview` redireciona para ela
 e `/app/monitoring/alerts` mostra os alertas; `/produtos`, `/produtos/:id` e `/alertas` continuam funcionais. A API valida
@@ -52,8 +52,8 @@ Na simplificação local da spec 0044, o acesso aos recentes começa recolhido n
 dois tamanhos e reutiliza `useDisclosure`, com foco e rascunho preservados. A
 composição e os textos mudam somente no frontend; contrato e dependências ficam
 na fronteira existente. Ver [guia frontend](apps/frontend.md#assistente-e-navegação-compartilhada--specs-0040-e-0044).
-Sidebar/header e atalhos móveis oferecem Assistente, Histórico e Monitoramento;
-dashboard e comparador permanecem acessíveis por suas rotas. Na revisão local
+Sidebar e atalhos móveis oferecem Ofertas, Assistente e Histórico (0098);
+dashboard, comparador e monitoramento permanecem acessíveis por suas rotas. Na revisão local
 0045, `HistoryPage` lista apenas conversas por `/api/research` com
 `kind=conversation`, busca por título e páginas de 20 registros. Cards retomam a
 conversa por ID e a exclusão usa a rota existente de conversas; a API e as

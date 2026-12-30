@@ -252,7 +252,7 @@ it('mostra envio ocupado sem reenviar, mantém o e-mail e apaga a senha após 40
   fillLogin('pessoa@example.com', 'certa')
   fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
   expect(await screen.findByText('pessoa@example.com')).toBeInTheDocument()
-  expect(window.location.pathname).toBe('/app/dashboard')
+  expect(window.location.pathname).toBe('/app/ofertas')
 })
 
 it('limpa alerta do servidor se novo envio falha na validação', async () => {
@@ -353,8 +353,8 @@ it.each([
 // 0050: com sessão confirmada, Entrar e Criar conta já levam ao destino final (returnTo seguro).
 it.each([
   ['/cadastro?returnTo=%2Fapp%2Fassistant', '/app/assistant'],
-  ['/cadastro', '/app/dashboard'],
-  ['/cadastro?returnTo=%2F%2Fevil.example', '/app/dashboard'],
+  ['/cadastro', '/app/ofertas'],
+  ['/cadastro?returnTo=%2F%2Fevil.example', '/app/ofertas'],
 ])('leva quem já tem sessão de %s a %s', async (path, destination) => {
   signupApi(() => reply(200, { enabled: true }), (url) => url === '/api/auth/me' ? reply(200, sessionUser) : undefined)
   visit(path)
@@ -414,9 +414,9 @@ function fillSignup(email: string, password: string) {
 }
 
 it.each([
-  ['/cadastro', '/app/dashboard'],
+  ['/cadastro', '/app/ofertas'],
   ['/cadastro?returnTo=%2Fapp%2Fassistant', '/app/assistant'],
-  ['/cadastro?returnTo=%2F%2Fevil.example', '/app/dashboard'],
+  ['/cadastro?returnTo=%2F%2Fevil.example', '/app/ofertas'],
 ])('depois do cadastro em %s segue para %s sem chamar o login', async (path, destination) => {
   let signedUp = false
   const mockFetch = signupApi(() => reply(200, { enabled: true }), (url, init) => {
@@ -446,8 +446,8 @@ it('do login com returnTo, o atalho Criar conta leva ao cadastro e volta com Ent
 
 it.each([
   ['/login?returnTo=%2Fapp%2Fmonitoring', '/app/monitoring'],
-  ['/login', '/app/dashboard'],
-  ['/login?returnTo=https%3A%2F%2Fevil.example', '/app/dashboard'],
+  ['/login', '/app/ofertas'],
+  ['/login?returnTo=https%3A%2F%2Fevil.example', '/app/ofertas'],
 ])('leva quem já tem sessão de %s a %s', async (path, destination) => {
   fakeApi()
   visit(path)

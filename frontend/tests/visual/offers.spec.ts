@@ -111,6 +111,31 @@ test('título longo, sem espaços e sem imagem não cria rolagem horizontal', as
   await check(page, info.project.name, (file) => info.outputPath(file), 'detalhe-longo')
 })
 
+test('página principal: ordem do menu, marca e atalho para o conteúdo (0098)', async ({ page }) => {
+  await api(page)
+  await page.goto('/app')
+  await expect(page).toHaveURL(/\/app\/ofertas$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Ofertas' })).toBeFocused()
+  const wide = (page.viewportSize()?.width ?? 0) >= 960
+  const menu = page.getByRole('navigation', { name: wide ? 'Espaço de compras' : 'Atalhos móveis' })
+  await expect(menu.getByRole('link')).toHaveText(['Ofertas', wide ? 'Assistente IA' : 'Assistente', 'Histórico'])
+  await expect(page.getByRole('link', { name: 'BestPrice IA — Ofertas' }).filter({ visible: true })).toHaveAttribute('href', '/app/ofertas')
+  if (!wide) {
+    const toggle = page.locator('#research-menu-toggle')
+    await toggle.click()
+    await expect(page.getByRole('navigation', { name: 'Espaço de compras' }).getByRole('link').first()).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(toggle).toBeFocused()
+  }
+  const skip = page.getByRole('link', { name: 'Pular para o conteúdo' })
+  await skip.focus()
+  await expect(skip).toBeInViewport()
+  await skip.press('Enter')
+  await expect(page).toHaveURL(/#research-content$/)
+  await expect(page.locator('#research-content')).toBeInViewport()
+  await fit(page)
+})
+
 test('só com teclado: buscar, abrir, voltar à posição e ao foco', async ({ page }) => {
   await api(page, (url) => url.pathname === '/api/discovery/v1/offers' ? { json: { ...list, items: many } } : undefined)
   await page.goto('/app/ofertas')

@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import { homePath } from '../navigation/returnTo'
 
 /**
  * Destinos das ações da landing (spec 0050, tabela "Para onde cada ação leva").
@@ -15,7 +16,7 @@ export type LandingDestinations = {
 const monitoringReturn = `?returnTo=${encodeURIComponent('/app/monitoring')}`
 
 export function landingDestinations(authenticated: boolean, signupAvailable: boolean): LandingDestinations {
-  if (authenticated) return { monitor: '/app/monitoring', login: '/app/dashboard' }
+  if (authenticated) return { monitor: '/app/monitoring', login: homePath }
   return {
     monitor: signupAvailable ? `/cadastro${monitoringReturn}` : `/login${monitoringReturn}`,
     login: '/login',
