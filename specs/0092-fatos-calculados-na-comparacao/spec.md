@@ -18,7 +18,7 @@ Na análise de uma comparação, a IA às vezes inverte números que a própria 
 
 ## Comportamento esperado
 
-O sistema ordena os preços e converte massas e volumes escritos em unidades diferentes. A IA recebe esses resultados prontos e é orientada a não refazer nem contrariar a conta. Quando a descrição é ambígua, o sistema não calcula nada.
+O sistema ordena os preços e converte massas e volumes escritos em unidades diferentes. A IA recebe esses resultados prontos e é orientada a seguir essas ordens e números, podendo fazer outras contas que o uso peça. Quando a descrição é ambígua, o sistema não calcula nada.
 
 ## Critérios de aceite
 
