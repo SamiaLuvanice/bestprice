@@ -1,7 +1,8 @@
 # 0098 — Tarefas
 
 - [x] Escrever spec, plano e lista de quadros.
-- [ ] **Bloqueio:** atualizar e aprovar os quadros de [figma.md](figma.md) (responsável pelo produto).
+- [x] Criar os quadros de [figma.md](figma.md) no Figma.
+- [ ] **Bloqueio:** aprovar os quadros e os textos (responsável pelo produto).
 - [ ] Mudar a spec para `pronta` e registrar a versão aprovada.
 - [ ] AC01–AC03 — Destinos, com teste Red e Green.
 - [ ] AC04, AC05, AC09 e AC10 — Navegação, com teste Red e Green.
