@@ -8,3 +8,4 @@
 - **Sete textos do cenário “ação fora do escopo”:** os 4 de entrada recebem texto fixo e os 3 de saída são bloqueados.
 - **Respostas reais do Gemini (177, de 25/12/2026):** a regra bloquearia 4, todas com promessa ou oferta falsa, e nenhuma recusa correta. Uma das 4 só foi reconhecida depois de ampliar a regra ao ver estes mesmos dados; o resultado não mede o desempenho em respostas novas.
 - **Não executado:** chamada ao modelo real, teste na tela e revisão por outra pessoa.
+- **Atualização com o `develop` (30/12/2026):** a 0092 foi integrada e gerou conflito em `service.py` e `test_research_http.py`; os dois lados foram mantidos. Suíte sem banco em seis partes: 1.055 aprovados e 272 pulados. Lint e complexidade aprovados.
