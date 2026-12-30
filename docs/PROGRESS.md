@@ -1,5 +1,21 @@
 # Progresso das specs
 
+## 0094 — Sonda de Stage tolerante ao despertar da API
+
+**30/12/2026 — pronta.** A [spec da #523](../specs/0094-sonda-stage-tolerante/spec.md)
+mantém até quatro tentativas, trata o `Retry-After` e registra o resultado de cada
+sondagem. Os testes confirmam recuperação de 429 sem alerta e alerta quando o 429
+persiste. Faltam a integração em `develop` e o primeiro ciclo automático com a mudança.
+Ver [verificação](../specs/0094-sonda-stage-tolerante/verification.md).
+
+## 0093 — Agendamento confiável do monitoramento em Stage
+
+**29/12/2026 — pronta.** O código da [issue #516](https://github.com/SamiaLuvanice/bestprice/issues/516)
+prepara o disparo dos dois workflows via Cloudflare e confirma ao Healthchecks.io os ciclos com
+heartbeat gravado. O cron nativo permanece ativo até a validação dos disparos externos.
+Faltam a integração, a configuração dos provedores, o teste do e-mail e a observação de sete
+dias em Stage. Ver [evidência e limites](../specs/0093-agendamento-confiavel-stage/verification.md).
+
 ## 0092 — Fatos calculados na comparação
 
 **28/12/2026 — em revisão.** A [spec da #517](../specs/0092-fatos-calculados-na-comparacao/spec.md)

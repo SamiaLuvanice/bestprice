@@ -10,3 +10,4 @@
 - **Falha inicial:** não se repetiu e a causa segue desconhecida. A hipótese é um teste sensível a tempo, sem confirmação.
 - **Não executado:** medição com o modelo real.
 - **Base atualizada:** as execuções acima usaram o `develop` em `ea33706`. Depois de atualizar para `124b650`, passaram o lint e os testes do assistente (297 aprovados e 13 pulados, sem banco). A suíte completa nessa base fica com o CI do PR.
+- **Conflito com `develop` resolvido (30/12/2026):** só `docs/PROGRESS.md`, mantendo as entradas 0092, 0093 e 0094. Na base `47c2453`, passaram lint, complexidade e a suíte sem banco em quatro partes (979 aprovados e 272 pulados). Os testes com PostgreSQL ficam com o CI.

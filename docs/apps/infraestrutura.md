@@ -414,24 +414,25 @@ worker, para que um worker parado não faça o Render reiniciar a API. Os demais
 usuário, senha, token, e-mail nem payload da integração. Saída 0 = saudável, 1 = alerta,
 2 = limiar inválido.
 
-Em stage, o Render gratuito não tem processo de fundo, então dois workflows agendados, ambos a
-partir de `develop` e executando o código da branch `stage` (o implantado), substituem o worker do
-Compose e o alerta:
+Em Stage, o Render gratuito não tem processo de fundo. Dois workflows partem de `develop` e
+executam o código implantado da branch `stage`.
 
 | Workflow | Agenda (UTC) | O que faz |
 |---|---|---|
 | `stage-monitoring-worker.yml` | `:17` e `:47` | `python -m app.monitoring.worker --once` contra o banco Stage; grava o heartbeat em `worker_heartbeats` |
-| `stage-operational-alerts.yml` | `:02` e `:32` | Sonda o health público (até 4 tentativas de 60 s, porque o Render pode estar acordando), roda a checagem de prontidão e abre, comenta ou fecha a Issue com rótulo `ops-alert` |
+| `stage-operational-alerts.yml` | `:02` e `:32` | Sonda o health público, roda a checagem de prontidão e abre, comenta ou fecha a Issue com rótulo `ops-alert` |
 
-Até a promoção desta spec para `stage`, o código implantado não tem `--once` nem a checagem: os
-dois workflows detectam isso, deixam um aviso (`::notice`) e terminam sem falhar e sem abrir Issue.
+Se o código de `stage` não incluir o modo `--once` ou a checagem de prontidão, o workflow
+correspondente deixa um aviso (`::notice`) e pula a execução.
 
-Ambos usam o environment `stage-validation` (segredo `STAGE_DATABASE_URL` e credenciais OAuth já
-existentes) e não se sobrepõem a si mesmos. Variáveis do repositório (Settings → Variables):
+Ambos usam o environment `stage-validation` com `STAGE_DATABASE_URL` e as credenciais OAuth
+existentes. Cada workflow executa um job por vez. As variáveis a seguir ficam em Settings →
+Secrets and variables → Actions → Variables.
 
 | Variável | Padrão | Efeito |
 |---|---|---|
-| `STAGE_OPS_SCHEDULES_ENABLED` | (vazia = ligado) | `false` pausa os dois agendamentos |
+| `STAGE_OPS_SCHEDULES_ENABLED` | Vazia | `false` pausa os dois workflows, inclusive os disparos manuais |
+| `STAGE_OPS_SCHEDULER` | Vazia | Durante a transição, `cloudflare` seleciona o disparo externo e faz os jobs do cron nativo pularem. Sem esse valor, os jobs do cron nativo executam e os externos pulam |
 | `STAGE_MERCADOLIVRE_THIRD_PARTY_VALIDATED` | `false` | Só `true` faz o worker consultar anúncios; desligado, o ciclo registra `waiting_integration` |
 | `STAGE_API_HEALTH_URL` | `https://bestprice-stage-api.onrender.com/api/health` | URL sondada |
 | `STAGE_OPS_WORKER_MAX_AGE_SECONDS` | `5400` | Idade máxima do último ciclo (cron de 30 min com folga) |
@@ -442,6 +443,20 @@ Fora de stage, a checagem lê `OPS_WORKER_MAX_AGE_SECONDS` (padrão 900, faixa 6
 `OPS_MAX_CHECK_DELAY_SECONDS` (padrão 7200, faixa 60–604800) e `OPS_MAX_CONSECUTIVE_FAILURES`
 (padrão 3, faixa 1–100).
 
+### Sonda HTTP da API de Stage — spec 0094
+
+A sonda faz até quatro GETs ao health, com limite de 60 s por tentativa. O primeiro HTTP 200
+encerra a sonda sem sinal de falha da API. Entre as tentativas, a espera padrão é de 20 s.
+Se a resposta for HTTP 429, a espera é de 20, 40 ou 60 s conforme o número da tentativa.
+A sonda usa um `Retry-After` válido em segundos ou data HTTP quando ele indica espera maior.
+Se a próxima espera exceder o saldo dos 120 s de espera acumulada, a sonda encerra com
+o resultado da última tentativa.
+
+O passo **Sondar o health público** registra por tentativa o código HTTP ou a ausência de
+resposta, a duração e os valores reconhecidos de `x-render-routing` e `Retry-After`.
+A sonda não imprime a URL, o corpo ou outros cabeçalhos da resposta. A cadência permanece
+a mesma nos planos gratuitos.
+
 ### O que fazer quando um sinal falha
 
 A Issue `ops-alert` é aberta na primeira falha, comentada só quando o conjunto de sinais em falha
@@ -450,17 +465,18 @@ quebrado, segredo ausente) não abre Issue: o GitHub notifica a falha do workflo
 
 | Sinal | Significa | Resposta |
 |---|---|---|
-| `api` | `/api/health` público não respondeu 200 em ~5 min | Ver Events/Logs do serviço no Render. Se o health for 503, o banco é a causa: siga `database`. Se o deploy falhou, refaça o deploy do último commit bom de `stage` (rollback descrito em "Stage preparado pela spec 0018") |
+| `api` | A sonda de `/api/health` terminou sem HTTP 200 | Confira as tentativas nos logs do GitHub Actions. Em um 429, `x-render-routing=hibernate-rate-limited` indica limitação enquanto a instância hiberna. Se persistir, compare o horário com Events/Logs do Render. Se o sinal `database` falhou, siga a linha abaixo. Se o deploy falhou, refaça o deploy do último commit bom de `stage` (rollback descrito em "Stage preparado pela spec 0018") |
 | `database` | A checagem não conectou no banco Stage | Ver o status do projeto Supabase (pausa por inatividade, limite do plano). Restaurar o projeto e reexecutar o workflow de alerta pelo `workflow_dispatch` |
 | `migrations` | `applied` ≠ `expected` | O Render aplica `alembic upgrade head` ao iniciar. Ver nos logs do deploy se a migration falhou; corrigir por PR e promover. Não aplicar migration manual sem registrar |
-| `worker` | Sem ciclo recente, ou último ciclo `failed` (inclui flag ligado sem conta operadora autorizada) | Abrir a última execução de `stage-monitoring-worker.yml`. Workflow desativado ou pausado: reativar (`gh workflow enable stage-monitoring-worker.yml`) ou rever `STAGE_OPS_SCHEDULES_ENABLED`. Ciclo `failed`: ler o log (só tipo e código do erro); falha da integração OAuth segue a [sonda oficial](#sonda-oficial-do-mercado-livre-no-github-actions) |
+| `worker` | Sem ciclo recente, ou último ciclo `failed` (inclui flag ligado sem conta operadora autorizada) | Abra a última execução de `stage-monitoring-worker.yml` e confira se o passo do ciclo rodou. Se faltam runs, confira o agendador selecionado e `STAGE_OPS_SCHEDULES_ENABLED`. Se o workflow estiver desativado, use `gh workflow enable stage-monitoring-worker.yml`. Para falha OAuth, siga a [sonda oficial](#sonda-oficial-do-mercado-livre-no-github-actions) |
 | `check_delay` | Produto com vínculo ativo vencido além do atraso máximo | Worker vivo mas sem dar conta: ver `listings_checked`, o tamanho do lote e a cadência. Com a integração aguardando autorização (último ciclo `waiting_integration`), o sinal vem como `paused`, é informado e não alerta |
 | `integration` | Produto(s) com falhas consecutivas no limite | Ver `last_attempt_status` dos produtos (429, token, `invalid_response`). Não forçar consultas; respeitar `Retry-After`. Persistindo, voltar `STAGE_MERCADOLIVRE_THIRD_PARTY_VALIDATED` para `false` |
 | `readiness_check` | A checagem não produziu relatório válido | Limiar inválido em uma variável `STAGE_OPS_*` ou erro de execução: ver o log do passo |
 
-O repositório é público: os logs dessas execuções também. Eles trazem só IDs internos de produto,
-IDs MLB consultados, tipos de exceção e códigos de erro, nunca tokens, URL do banco ou e-mails; o
-corpo da Issue traz só nomes de sinais, contagens e versões de migration. Se o banco cair no meio
+O repositório e os logs dessas execuções são públicos. Além do diagnóstico da sonda, os logs
+podem incluir IDs internos de produto, IDs MLB consultados, tipos de exceção e códigos de erro.
+Tokens, URL do banco e e-mails ficam fora dos logs. O corpo da Issue contém apenas os detalhes
+dos sinais com falha. Se o banco cair no meio
 da checagem, o relatório pode mostrar `database: ok` e os demais sinais com
 `error: OperationalError`: trate como `database`.
 
@@ -468,11 +484,105 @@ Os minutos ficam fora do início da hora porque o agendador concentra carga ali.
 versão (`:05/:35` e `:20/:50`), nenhuma execução agendada foi criada em quase 1h30 depois da
 integração (Issue #389).
 
-Limitações conhecidas do agendador do GitHub: execuções `schedule` podem atrasar ou ser puladas
-em horários de pico (por isso o limite de 90 min para o worker), e workflows agendados são
-desativados após 60 dias sem atividade no repositório. Nesse caso nenhum alerta chega:
-reative-os em Actions. Para pausar tudo numa manutenção, defina
-`STAGE_OPS_SCHEDULES_ENABLED=false` e feche manualmente a Issue `ops-alert`, se houver.
+O cron do GitHub pode atrasar ou pular execuções em horários de pico. Em repositórios públicos,
+o GitHub desativa o agendamento após 60 dias sem atividade. A issue #507 registrou 11h06 entre
+ciclos do worker. O agendador externo da spec 0093 mantém a mesma cadência e acrescenta um
+aviso independente para interrupções do worker.
+
+### Configurar o agendador e o monitor externos — spec 0093
+
+O [agendador de Stage](../../automation/stage-ops-scheduler/) foi publicado no Cloudflare
+Workers Free com o segredo `GITHUB_ACTIONS_TOKEN`. O check Healthchecks.io Hobbyist está
+configurado com 30 minutos de período e 60 minutos de tolerância. Um ciclo manual em Stage
+gravou o heartbeat e enviou o ping com sucesso.
+[Execução do worker em Stage](https://github.com/SamiaLuvanice/bestprice/actions/runs/52529959505)
+
+Os primeiros eventos de cron falharam porque o runtime do Worker, com data de compatibilidade
+`2026-10-01`, rejeitou `redirect: 'error'`. A correção usa `redirect: 'manual'` e trata
+respostas fora de 2xx como falha, mantendo o token restrito à requisição original. O cron nativo
+segue como padrão até confirmar os dois disparos externos.
+
+1. Integre os dois workflows atualizados em `develop`. No Healthchecks.io, crie um check no plano
+   gratuito para o worker de Stage com **período de 30 minutos**, **tolerância de 60 minutos** e
+   e-mail habilitado para interrupção e recuperação. Use a URL de confirmação `https://hc-ping.com/…`
+   fornecida pelo check. A confirmação ocorre após um ciclo bem-sucedido, inclusive em
+   `waiting_integration`, com heartbeat gravado no PostgreSQL. O Healthchecks.io recebe apenas
+   o ping. O alerta por issue continua trazendo o diagnóstico da prontidão.
+2. Cadastre a URL como segredo `STAGE_WORKER_HEALTHCHECKS_PING_URL` no environment
+   `stage-validation`. Execute o comando abaixo e informe a URL no prompt. Um segredo ausente
+   gera aviso no workflow sem bloquear o ciclo. Quando o segredo está configurado, uma falha de
+   entrega aparece no passo de confirmação.
+
+   ```powershell
+   gh secret set STAGE_WORKER_HEALTHCHECKS_PING_URL --env stage-validation --repo SamiaLuvanice/bestprice
+   ```
+
+3. Crie um token de acesso pessoal fine-grained no GitHub, com validade definida, restrito ao
+   repositório `SamiaLuvanice/bestprice` e permissão de repositório **Actions: write**. Na conta
+   Cloudflare com Workers Free, publique o Worker com o Wrangler e cadastre o token no prompt
+   do comando `secret put`. Execute os comandos da pasta
+   `automation/stage-ops-scheduler/` da revisão que será publicada.
+
+   ```powershell
+   npx --yes wrangler@4.172.1 login
+   npx --yes wrangler@4.172.1 deploy
+   npx --yes wrangler@4.172.1 secret put GITHUB_ACTIONS_TOKEN
+   ```
+
+   O Worker publicado é `bestprice-stage-ops-scheduler`. Cada evento de cron envia
+   `workflow_dispatch` para `develop` com `source=cloudflare`, nos horários UTC da tabela.
+   Guarde o token apenas no Cloudflare e a URL do ping apenas no GitHub.
+   [Cron Triggers do Cloudflare](https://developers.cloudflare.com/workers/configuration/cron-triggers/) ·
+   [Permissões de workflow dispatch](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) ·
+   [Configuração de checks](https://healthchecks.io/docs/configuring_checks/)
+
+### Trocar de agendador e validar a cadência
+
+1. Com o cron do GitHub ainda ativo e Stage fora de pausa, espere um evento de cada cron do
+   Cloudflare. Confirme no GitHub que ambos criaram runs identificados como `(cloudflare)` a
+   partir de `develop`. Os jobs externos devem aparecer pulados nesta etapa. A evidência
+   comprova o disparo, enquanto o cron atual continua executando os jobs.
+2. Selecione o Cloudflare para os dois workflows com o comando abaixo. A partir da troca, os
+   runs nativos pulam os jobs e os externos executam. O disparo manual com `source=manual`
+   continua disponível.
+
+   ```powershell
+   gh variable set STAGE_OPS_SCHEDULER --body cloudflare --repo SamiaLuvanice/bestprice
+   ```
+
+3. Registre os links dos primeiros runs externos que efetivamente executaram. No worker,
+   confirme o sucesso de **Executar um ciclo e registrar o heartbeat** e **Confirmar heartbeat
+   no Healthchecks.io**, e confira o ping no painel do monitor. No alerta, confira a checagem
+   de prontidão e a ação registrada para a issue `ops-alert`. Se a troca falhar, reverta
+   conforme a seção abaixo.
+4. Em uma janela controlada, defina `STAGE_OPS_SCHEDULES_ENABLED=false`. Confirme que o check
+   envia e-mail após 90 minutos sem um ping. Depois remova a variável e confirme o próximo ciclo
+   bem-sucedido, o ping e o e-mail de recuperação. Mantenha o check ativo durante esse teste.
+5. Acompanhe sete dias fora da janela de interrupção. Use os horários UTC de conclusão do passo
+   de ciclo nos runs do worker (campo `completedAt` do passo em `gh run view RUN_ID --json jobs`)
+   para medir os intervalos entre heartbeats, com limite de 90 minutos. Registre a evidência
+   na [verificação da spec](../../specs/0093-agendamento-confiavel-stage/verification.md). Depois
+   da validação, retire por PR os dois gatilhos `schedule` do GitHub e a lógica temporária de
+   seleção, preservando os disparos externos, manuais e a pausa de Stage.
+
+### Pausar, reverter ou renovar o acesso
+
+- **Pausa.** Use `STAGE_OPS_SCHEDULES_ENABLED=false` para impedir a execução dos jobs.
+  Em manutenção planejada, pause também o check do Healthchecks.io se quiser suprimir o e-mail.
+  Para retomar, remova a variável, confirme a retomada do check e verifique um ciclo completo.
+  Após despausar, você pode antecipar o ciclo com
+  `gh workflow run stage-monitoring-worker.yml --ref develop -f source=manual`.
+- **Reversão durante a transição.** Remova `STAGE_OPS_SCHEDULER` para voltar ao cron nativo.
+  Os dispatches do Cloudflare serão pulados. Se for suspender o Worker, desative seus Cron Triggers.
+  Confira a execução manual e o próximo run nativo do worker e da checagem.
+- **Reversão após retirar o cron nativo.** Reverta por PR a retirada dos gatilhos e da lógica de
+  seleção. Use o disparo manual durante a recuperação, se necessário. Quando a reversão
+  estiver integrada, remova `STAGE_OPS_SCHEDULER` e confirme os dois runs nativos.
+- **Rotação.** Antes do vencimento, crie um novo token com o mesmo escopo e atualize
+  `GITHUB_ACTIONS_TOKEN` com `npx --yes wrangler@4.172.1 secret put GITHUB_ACTIONS_TOKEN`.
+  Confirme a criação de runs nos dois horários e revogue o token anterior. Se trocar a URL
+  do check, atualize o segredo do GitHub e confirme um novo ping. Mantenha os valores fora
+  de logs, arquivos versionados e Issues.
 
 ## CI e entrega
 
