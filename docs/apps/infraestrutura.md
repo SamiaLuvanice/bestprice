@@ -420,7 +420,7 @@ executam o código implantado da branch `stage`.
 | Workflow | Agenda (UTC) | O que faz |
 |---|---|---|
 | `stage-monitoring-worker.yml` | `:17` e `:47` | `python -m app.monitoring.worker --once` contra o banco Stage; grava o heartbeat em `worker_heartbeats` |
-| `stage-operational-alerts.yml` | `:02` e `:32` | Sonda o health público (até 4 tentativas de 60 s, porque o Render pode estar acordando), roda a checagem de prontidão e abre, comenta ou fecha a Issue com rótulo `ops-alert` |
+| `stage-operational-alerts.yml` | `:02` e `:32` | Sonda o health público, roda a checagem de prontidão e abre, comenta ou fecha a Issue com rótulo `ops-alert` |
 
 Se o código de `stage` não incluir o modo `--once` ou a checagem de prontidão, o workflow
 correspondente deixa um aviso (`::notice`) e pula a execução.
@@ -443,6 +443,20 @@ Fora de stage, a checagem lê `OPS_WORKER_MAX_AGE_SECONDS` (padrão 900, faixa 6
 `OPS_MAX_CHECK_DELAY_SECONDS` (padrão 7200, faixa 60–604800) e `OPS_MAX_CONSECUTIVE_FAILURES`
 (padrão 3, faixa 1–100).
 
+### Sonda HTTP da API de Stage — spec 0094
+
+A sonda faz até quatro GETs ao health, com limite de 60 s por tentativa. O primeiro HTTP 200
+encerra a sonda sem sinal de falha da API. Entre as tentativas, a espera padrão é de 20 s.
+Se a resposta for HTTP 429, a espera é de 20, 40 ou 60 s conforme o número da tentativa.
+A sonda usa um `Retry-After` válido em segundos ou data HTTP quando ele indica espera maior.
+Se a próxima espera exceder o saldo dos 120 s de espera acumulada, a sonda encerra com
+o resultado da última tentativa.
+
+O passo **Sondar o health público** registra por tentativa o código HTTP ou a ausência de
+resposta, a duração e os valores reconhecidos de `x-render-routing` e `Retry-After`.
+A sonda não imprime a URL, o corpo ou outros cabeçalhos da resposta. A cadência permanece
+a mesma nos planos gratuitos.
+
 ### O que fazer quando um sinal falha
 
 A Issue `ops-alert` é aberta na primeira falha, comentada só quando o conjunto de sinais em falha
@@ -451,7 +465,7 @@ quebrado, segredo ausente) não abre Issue: o GitHub notifica a falha do workflo
 
 | Sinal | Significa | Resposta |
 |---|---|---|
-| `api` | `/api/health` público não respondeu 200 em ~5 min | Ver Events/Logs do serviço no Render. Se o health for 503, o banco é a causa: siga `database`. Se o deploy falhou, refaça o deploy do último commit bom de `stage` (rollback descrito em "Stage preparado pela spec 0018") |
+| `api` | A sonda de `/api/health` terminou sem HTTP 200 | Confira as tentativas nos logs do GitHub Actions. Em um 429, `x-render-routing=hibernate-rate-limited` indica limitação enquanto a instância hiberna. Se persistir, compare o horário com Events/Logs do Render. Se o sinal `database` falhou, siga a linha abaixo. Se o deploy falhou, refaça o deploy do último commit bom de `stage` (rollback descrito em "Stage preparado pela spec 0018") |
 | `database` | A checagem não conectou no banco Stage | Ver o status do projeto Supabase (pausa por inatividade, limite do plano). Restaurar o projeto e reexecutar o workflow de alerta pelo `workflow_dispatch` |
 | `migrations` | `applied` ≠ `expected` | O Render aplica `alembic upgrade head` ao iniciar. Ver nos logs do deploy se a migration falhou; corrigir por PR e promover. Não aplicar migration manual sem registrar |
 | `worker` | Sem ciclo recente, ou último ciclo `failed` (inclui flag ligado sem conta operadora autorizada) | Abra a última execução de `stage-monitoring-worker.yml` e confira se o passo do ciclo rodou. Se faltam runs, confira o agendador selecionado e `STAGE_OPS_SCHEDULES_ENABLED`. Se o workflow estiver desativado, use `gh workflow enable stage-monitoring-worker.yml`. Para falha OAuth, siga a [sonda oficial](#sonda-oficial-do-mercado-livre-no-github-actions) |
@@ -459,9 +473,10 @@ quebrado, segredo ausente) não abre Issue: o GitHub notifica a falha do workflo
 | `integration` | Produto(s) com falhas consecutivas no limite | Ver `last_attempt_status` dos produtos (429, token, `invalid_response`). Não forçar consultas; respeitar `Retry-After`. Persistindo, voltar `STAGE_MERCADOLIVRE_THIRD_PARTY_VALIDATED` para `false` |
 | `readiness_check` | A checagem não produziu relatório válido | Limiar inválido em uma variável `STAGE_OPS_*` ou erro de execução: ver o log do passo |
 
-O repositório é público: os logs dessas execuções também. Eles trazem só IDs internos de produto,
-IDs MLB consultados, tipos de exceção e códigos de erro, nunca tokens, URL do banco ou e-mails; o
-corpo da Issue traz só nomes de sinais, contagens e versões de migration. Se o banco cair no meio
+O repositório e os logs dessas execuções são públicos. Além do diagnóstico da sonda, os logs
+podem incluir IDs internos de produto, IDs MLB consultados, tipos de exceção e códigos de erro.
+Tokens, URL do banco e e-mails ficam fora dos logs. O corpo da Issue contém apenas os detalhes
+dos sinais com falha. Se o banco cair no meio
 da checagem, o relatório pode mostrar `database: ok` e os demais sinais com
 `error: OperationalError`: trate como `database`.
 
