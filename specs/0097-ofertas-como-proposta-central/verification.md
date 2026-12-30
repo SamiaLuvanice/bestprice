@@ -11,7 +11,7 @@ Execução em 30/12/2026, sobre `5cf63b8` de `develop`. Entrega documental, sem 
 | AC05 | Aprovado | `docs/product-context.md`, `.agents/rules/workspace.md` e `AGENTS.md`, com o estado do código identificado até a #535. |
 | AC06 | Aprovado | Aviso logo após o título da 0013. |
 | AC07 | Aprovado | Spec: "Impacto nas tarefas abertas", com os seis itens. |
-| AC08 | Aprovado | O diff só tem arquivos Markdown. Nenhuma Issue avaliada nem o PR #146 foi alterado. |
+| AC08 | Aprovado | O diff só tem arquivos Markdown. Nenhuma Issue avaliada nem o PR #146 foi alterado pelo PR. |
 
 ## Comandos
 
@@ -32,6 +32,8 @@ Execução em 30/12/2026, sobre `5cf63b8` de `develop`. Entrega documental, sem 
 - Desvio da regra documental: os quatro documentos apontados foram conferidos manualmente, sem o
   agente `doc-sync-onboarding`.
 - Portões de backend e frontend não foram executados localmente, pois nada neles mudou. O CI os executa.
-- A responsável pelo produto escolheu D3 a D6 em 30/12/2026. Falta confirmar D1 e D2 na aprovação do PR.
+- A responsável pelo produto escolheu D3 a D6 em 30/12/2026. Ela autorizou o merge
+  do [PR #537](https://github.com/SamiaLuvanice/bestprice/pull/537) com D1 e D2 (`33c7727`). Depois dele, a #127 e o
+  PR #146 foram encerrados, e as #458, #469, #470, #471, #516, #535 e #536 foram ajustadas.
 - O estado de Stage foi conferido pela branch: `origin/stage` ainda não contém a vitrine da 0090. O
   ambiente implantado não foi acessado.

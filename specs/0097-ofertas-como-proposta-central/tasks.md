@@ -8,4 +8,4 @@
 - [x] AC08 — Conferir que o diff só contém documentação.
 - [x] Rodar o portão de automação e a checagem de impacto documental.
 - [x] Revisar o diff e registrar `verification.md`.
-- [ ] Integrar o PR com aprovação da responsável pelo produto.
+- [x] Integrar o PR (#537) com aprovação da responsável pelo produto.

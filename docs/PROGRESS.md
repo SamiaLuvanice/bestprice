@@ -1,11 +1,18 @@
 # Progresso das specs
 
+## 0098 — Ofertas como página principal
+
+**30/12/2026 — rascunho.** A [spec da #531](../specs/0098-ofertas-como-pagina-principal/spec.md) leva login,
+cadastro e marca às ofertas e tira o monitoramento do menu. Spec e plano escritos; a interface espera a
+aprovação dos [quadros do Figma](../specs/0098-ofertas-como-pagina-principal/figma.md).
+
 ## 0097 — Ofertas como proposta central
 
-**30/12/2026 — pronta.** A [spec da #530](../specs/0097-ofertas-como-proposta-central/spec.md)
+**30/12/2026 — implementada.** A [spec da #530](../specs/0097-ofertas-como-proposta-central/spec.md)
 registra a nova direção: Ofertas vira a página principal, e o monitoramento sai em etapas (#531 a #536).
 A promoção para Stage espera uma fonte real (#469), os dados do monitoramento serão apagados sem backup
-e a integração OAuth do Mercado Livre será retirada. Entrega só de documentação; o código não mudou.
+e a integração OAuth do Mercado Livre será retirada. Entrega só de documentação; o código não mudou. O [PR #537](https://github.com/SamiaLuvanice/bestprice/pull/537)
+integrou a decisão em `develop` (`33c7727`).
 Ver [verificação](../specs/0097-ofertas-como-proposta-central/verification.md).
 
 ## 0095 — Respostas fixas e escopo do assistente

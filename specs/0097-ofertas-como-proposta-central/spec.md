@@ -3,7 +3,7 @@ numero: 0097
 titulo: Ofertas como proposta central e retirada do monitoramento
 tipo: melhoria
 prioridade: P1
-status: pronta
+status: implementada
 toca: [docs]
 depende_de: [0013, 0083, 0090]
 ---
@@ -137,14 +137,14 @@ Outras tarefas também precisam de ajuste:
 
 ## Critérios de aceite
 
-- [ ] **AC01** — A spec registra a proposta de valor, o que sai, o que permanece e a ordem das sete etapas.
-- [ ] **AC02** — A spec define o destino após login e cadastro e o papel de `/`.
-- [ ] **AC03** — A spec diz o que acontece em Stage sem fonte real, quando a espera começa e o que fazer se a fonte for negada.
-- [ ] **AC04** — A spec define o destino dos dados e da integração OAuth e responde se ela pode servir de fonte à #469.
-- [ ] **AC05** — O contexto do produto e as regras lidas pelos agentes apresentam Ofertas como proposta central e distinguem a direção do que ainda está implementado.
-- [ ] **AC06** — Quem abre a 0013 encontra, antes do conteúdo, o aviso de que esta spec a revisa e em quais pontos.
-- [ ] **AC07** — #127, #516, #458, #470, #471 e PR #146 têm recomendação de manter, ajustar ou encerrar, com motivo.
-- [ ] **AC08** — Nenhum código da aplicação muda, e nenhuma dessas Issues ou o PR #146 é encerrado por esta entrega.
+- [x] **AC01** — A spec registra a proposta de valor, o que sai, o que permanece e a ordem das sete etapas.
+- [x] **AC02** — A spec define o destino após login e cadastro e o papel de `/`.
+- [x] **AC03** — A spec diz o que acontece em Stage sem fonte real, quando a espera começa e o que fazer se a fonte for negada.
+- [x] **AC04** — A spec define o destino dos dados e da integração OAuth e responde se ela pode servir de fonte à #469.
+- [x] **AC05** — O contexto do produto e as regras lidas pelos agentes apresentam Ofertas como proposta central e distinguem a direção do que ainda está implementado.
+- [x] **AC06** — Quem abre a 0013 encontra, antes do conteúdo, o aviso de que esta spec a revisa e em quais pontos.
+- [x] **AC07** — #127, #516, #458, #470, #471 e PR #146 têm recomendação de manter, ajustar ou encerrar, com motivo.
+- [x] **AC08** — Nenhum código da aplicação muda, e nenhuma dessas Issues ou o PR #146 é encerrado por esta entrega.
 
 ## Fora de escopo
 
