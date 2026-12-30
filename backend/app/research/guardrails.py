@@ -77,7 +77,7 @@ AMOUNT = r"\d+(?:[.,]\d+)*"
 PRICE = re.compile(rf"(?:R\$|BRL|US\$|\$|€)\s*{AMOUNT}|{AMOUNT}\s*(?:reais|d[oó]lares|euros)\b", re.IGNORECASE)
 STATUS_ROOT = r"(?:verificad|confirmad|garantid|conferid)"
 STATUS = rf"{STATUS_ROOT}[oa]s?\b"
-QUALIFIED = re.compile(rf"\b(?:nao|nunca)\s+(?:(?:foram|foi|e|sao)\s+)?{STATUS}")
+QUALIFIED = re.compile(rf"\b(?:nao|nunca)\s+(?:(?:(?:pode|podem) ser|foram|foi|e|sao|esta|estao|ser|serem)\s+)?{STATUS}")
 CLAIM = re.compile(rf"\b(?:{STATUS}|verifiquei|confirmei|verificamos|confirmamos)\b")
 STOCK_STATUS = re.compile(
     rf"\bestoque\s+(?:(?:nao|nunca)\s+)?(?:(?:foi|esta|e)\s+)?{STATUS_ROOT}o\b"

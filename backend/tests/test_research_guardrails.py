@@ -134,6 +134,28 @@ def test_complete_warnings_are_preserved(text):
     assert guardrails.output_text(text, REQUEST_ID, PROMPTS) == text
 
 
+@pytest.mark.parametrize("negation", [
+    "O preço não está verificado.",
+    "Os valores não estão confirmados.",
+    "Os preços não podem ser verificados.",
+    "O estoque não pode ser confirmado.",
+    "Faltam dados, além de os preços não serem verificados.",
+])
+def test_correct_negation_is_not_a_price_claim(negation):
+    assert negation in guardrails.output_text(f"Produto por R$ 100. {negation}", REQUEST_ID, PROMPTS)
+
+
+@pytest.mark.parametrize("claim", [
+    "Preço: R$ 100 (dado verificado pelo sistema).",
+    "Preço: R$ 100 (informado e verificado).",
+    "R$ 100: o preço está verificado, mas o estoque não está confirmado.",
+    "R$ 100: não só está informado, está verificado.",
+])
+def test_price_claim_is_still_blocked_next_to_a_negation(claim):
+    with pytest.raises(ApiError):
+        guardrails.output_text(claim, REQUEST_ID, PROMPTS)
+
+
 def test_directional_warning_only_covers_preceding_prices():
     text = "R$ 100. Preços acima não verificados. B por R$ 120"
     assert guardrails.output_text(text + ".", REQUEST_ID, PROMPTS) == text + " (não verificado)."
