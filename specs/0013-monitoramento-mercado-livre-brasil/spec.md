@@ -10,6 +10,15 @@ depende_de: [0011]
 
 # 0013 — BestPrice — Integração Oficial com Mercado Livre
 
+> **Revisada pela [spec 0097](../0097-ofertas-como-proposta-central/spec.md) em 30/12/2026.** O
+> monitoramento de preços deixa de ser a proposta do BestPrice e será retirado em etapas, com alertas,
+> notificações, worker e integração OAuth. Os dados serão apagados sem backup, o que substitui a
+> preservação de histórico prevista aqui. Continuam valendo o Mercado Livre Brasil como único
+> marketplace, a proibição de scraping e, até a spec da
+> [#469](https://github.com/SamiaLuvanice/bestprice/issues/469) aprovar uma fonte, a exigência de API
+> oficial. O texto abaixo descreve o comportamento ainda presente no código até a
+> [#535](https://github.com/SamiaLuvanice/bestprice/issues/535); não o use para novas funções.
+
 Issue GitHub: [#34](https://github.com/SamiaLuvanice/bestprice/issues/34), criada em 09/10/2026 após a autenticação do `gh` voltar a funcionar.
 
 ## Visão geral e problema

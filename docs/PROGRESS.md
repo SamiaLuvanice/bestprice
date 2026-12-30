@@ -1,5 +1,13 @@
 # Progresso das specs
 
+## 0097 — Ofertas como proposta central
+
+**30/12/2026 — pronta.** A [spec da #530](../specs/0097-ofertas-como-proposta-central/spec.md)
+registra a nova direção: Ofertas vira a página principal, e o monitoramento sai em etapas (#531 a #536).
+A promoção para Stage espera uma fonte real (#469), os dados do monitoramento serão apagados sem backup
+e a integração OAuth do Mercado Livre será retirada. Entrega só de documentação; o código não mudou.
+Ver [verificação](../specs/0097-ofertas-como-proposta-central/verification.md).
+
 ## 0095 — Respostas fixas e escopo do assistente
 
 **30/12/2026 — implementada.** A [spec da #525](../specs/0095-respostas-fixas-e-escopo-do-assistente/spec.md)

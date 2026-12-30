@@ -1,6 +1,6 @@
 # BestPrice
 
-O BestPrice reúne assistência de compras por conversa, comparação manual de 2–3 produtos e histórico privado de pesquisas por 90 dias, além do monitoramento de publicações do Mercado Livre Brasil. O [contexto do produto](docs/product-context.md) registra essa evolução na spec 0034 e preserva a entrada por URL para monitoramento. A stack é FastAPI, React e PostgreSQL. A IA é opt-in e fica desativada por padrão; a integração real com anúncios de terceiros permanece bloqueada até a validação externa existente.
+O BestPrice reúne assistência de compras por conversa, comparação manual de 2–3 produtos e histórico privado de pesquisas por 90 dias, além do monitoramento de publicações do Mercado Livre Brasil. A direção do produto mudou na [spec 0097](specs/0097-ofertas-como-proposta-central/spec.md): a vitrine de ofertas passa a ser central, e o monitoramento será retirado em etapas. Este guia descreve o que está implementado hoje; a visão está no [contexto do produto](docs/product-context.md). A stack é FastAPI, React e PostgreSQL. A IA é opt-in e fica desativada por padrão; a integração real com anúncios de terceiros permanece bloqueada até a validação externa existente.
 
 ## Preparar e executar localmente
 
