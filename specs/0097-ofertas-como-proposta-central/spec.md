@@ -15,7 +15,7 @@ depende_de: [0013, 0083, 0090]
 ## Problema
 
 O BestPrice foi definido como um monitor de preços por link. Essa promessa depende de ler anúncios
-de terceiros na API oficial do Mercado Livre, e as duas leituras autenticadas feitas na #127
+de terceiros na API oficial do Mercado Livre. Na #127, as leituras autenticadas de dois anúncios
 retornaram 403, sem causa confirmada. Enquanto isso, a vitrine de ofertas foi construída (0084 a 0091).
 
 A visão do produto, a spec 0013 e várias tarefas abertas ainda tratam o monitoramento como central.
@@ -43,8 +43,8 @@ Ofertas segue exigindo conta.
 
 ### D3 — Stage espera a fonte real
 
-- As etapas 2, 3 e 4 podem entrar em `develop`. A promoção para Stage espera a #469 conectar uma
-  fonte autorizada. Não haverá página provisória.
+- As etapas 2 a 5 podem entrar em `develop`. A promoção para Stage espera a #469 conectar uma
+  fonte autorizada, e a #535 só começa depois dela. Não haverá página provisória.
 - A promoção leva `develop` inteira. A espera começa quando a #531 for integrada e alcança também
   mudanças sem relação com as ofertas, inclusive correções. O que precisar chegar a Stage antes deve
   ser promovido antes da #531.
@@ -59,7 +59,8 @@ Ofertas segue exigindo conta.
 - A remoção só ocorre com a release da #535 estável em Stage, nenhum código implantado usando esses
   dados e nova confirmação da responsável pelo produto no momento de aplicar.
 - Até lá, os dados ficam intactos.
-- Contas, sessões, ofertas, favoritos e conversas não são afetados.
+- Contas, sessões, ofertas, favoritos, conversas e comparações salvas não são afetados. As comparações
+  seguem a retenção atual de 90 dias, e seu destino final cabe à 0096.
 - Esta decisão substitui o critério de backup escrito na #536 e a preservação de histórico da 0013.
 
 ### D5 — A integração OAuth do Mercado Livre será retirada
@@ -121,7 +122,7 @@ São recomendações. Nenhuma Issue ou PR é encerrada ou editada por esta spec.
 |---|---|---|
 | [#127](https://github.com/SamiaLuvanice/bestprice/issues/127) — validar a API oficial | **Encerrar** como não planejada | Valida uma integração que será retirada (D5). |
 | [PR #146](https://github.com/SamiaLuvanice/bestprice/pull/146) — evidências da #127 | **Encerrar** sem merge | O rascunho perde o objetivo. A 0083 cita suas evidências por commit, e o PR fechado as mantém consultáveis. |
-| [#516](https://github.com/SamiaLuvanice/bestprice/issues/516) — agendamento em Stage | **Ajustar** | O agendamento dos alertas permanece. O do worker só precisa evitar alerta falso até a #535. Retirar do aceite os sete dias de observação do worker e o investimento novo no aviso externo de heartbeat. |
+| [#516](https://github.com/SamiaLuvanice/bestprice/issues/516) — agendamento em Stage | **Ajustar** | O agendamento dos alertas permanece. O do worker só precisa evitar alerta falso até a #535. Retirar do aceite os sete dias de observação do worker e o investimento novo no aviso externo de heartbeat, também na spec 0093. O check já criado no Healthchecks.io é desativado na #535. |
 | [#458](https://github.com/SamiaLuvanice/bestprice/issues/458) — épico de ofertas | **Ajustar** e manter P1 | Passa a ser a frente central. Remover a garantia de que o acompanhamento por URL continua e indicar a #469 como caminho crítico. |
 | [#470](https://github.com/SamiaLuvanice/bestprice/issues/470) — demonstração local | **Ajustar** e manter P1 | Começar pela página principal nova. Retirar a regressão da jornada por URL e das notificações. |
 | [#471](https://github.com/SamiaLuvanice/bestprice/issues/471) — homologação em Stage | **Ajustar** e manter P1 | Vira a primeira homologação da nova página principal. O comparativo com o worker vale só enquanto ele existir. A reversão não pode contar com o monitoramento como alternativa. |
@@ -153,6 +154,9 @@ Outras tarefas também precisam de ajuste:
 
 ## Riscos e pontos em aberto
 
+- **Falta definir quando ligar o cadastro.** Ele fica desligado por padrão até a integração do Mercado
+  Livre funcionar, condição da 0048 que a D5 torna impossível. A responsável pelo produto precisa
+  escolher a nova condição antes da #532. Até lá, o cadastro não muda.
 - **Stage pode ficar parado por tempo indeterminado.** A #469 depende de autorização de terceiros, e a
   0083 ainda não tinha proposta nem contato enviado. Não há data-limite definida para rever D3.
 - **O monitoramento ficará visível em Stage durante a espera**, com novos cadastros de anúncio ainda bloqueados.

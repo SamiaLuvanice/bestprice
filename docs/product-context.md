@@ -39,7 +39,8 @@ entrega, vale o comportamento descrito nesta seção.
 
 A implementação local tem dashboard, assistente textual, comparador e histórico,
 com contas provisionadas por comando ou criadas pelo cadastro self-service da spec
-0048, que fica desligado por padrão até a integração do Mercado Livre funcionar.
+0048, que fica desligado por padrão. A condição original para ligá-lo, a integração do
+Mercado Livre funcionar, deixou de valer com a 0097, e a nova ainda será definida.
 Salvar e editar comparação independe da IA; analisar ou conversar exige configuração explícita. A IA fica desativada por padrão. O plano
 fixa cota gratuita, sem fallback pago e com limites locais; não comprova a
 configuração de cobrança da conta operadora. A 0034 escolheu `gemini-3.5-flash-lite`;
@@ -128,6 +129,8 @@ Enquanto o código existir, continuam obrigatórios a autorização por usuário
 - Usar `Decimal`/`NUMERIC` para dinheiro, com moeda explícita, e instantes UTC; formatar na interface no fuso do usuário.
 - Comparar somente preços da mesma publicação e das mesmas condições. Anúncios diferentes não são agrupados por nome ou modelo.
 - Favoritos, conversas e comparações pertencem ao usuário e exigem autorização em toda operação.
+- Preço comparável é o de uma unidade da publicação, em BRL, sem frete, cupom ou benefício pessoal. Produto de catálogo não identifica uma publicação (specs [0031](../specs/0031-link-catalogo-publicacao/spec.md) e [0084](../specs/0084-contrato-ofertas-lotes-sinteticos/spec.md)).
+- Links recebidos de fontes ou de pessoas são dados: o backend não segue endereços arbitrários, valida destino e redirecionamentos e bloqueia redes internas (SSRF). Credenciais de fontes ficam só no backend.
 - Falha de consulta nunca vira mudança de preço ou de disponibilidade.
 
 Consulte o [estado atual do banco](database.md).
@@ -168,8 +171,9 @@ Mudanças de comportamento seguem `/spec` → `/plan` → `/implement` com TDD �
 
 ## Próximas decisões a detalhar em specs
 
-1. Fonte autorizada de ofertas: direitos de uso, cobertura, custo e revisão da exigência de API oficial da 0013 (#469).
-2. Etapas da retirada do monitoramento (#531 a #536).
-3. Busca do Assistente nas ofertas em vigor e descontinuação do comparador.
-4. Homologação da vitrine em Stage, com limites e reversão (#471).
-5. Operação DEV/STAGE/PROD, observabilidade, recuperação e critérios de liberação para usuários reais.
+1. Condição para ligar o cadastro de contas.
+2. Fonte autorizada de ofertas: direitos de uso, cobertura, custo e revisão da exigência de API oficial da 0013 (#469).
+3. Etapas da retirada do monitoramento (#531 a #536).
+4. Busca do Assistente nas ofertas em vigor e descontinuação do comparador.
+5. Homologação da vitrine em Stage, com limites e reversão (#471).
+6. Operação DEV/STAGE/PROD, observabilidade, recuperação e critérios de liberação para usuários reais.

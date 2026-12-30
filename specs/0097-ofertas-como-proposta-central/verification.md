@@ -26,8 +26,11 @@ Execução em 30/12/2026, sobre `5cf63b8` de `develop`. Entrega documental, sem 
 
 ## Revisão e limites
 
-- O diff foi revisado pelo próprio autor contra a Issue, a 0083, a 0093 e as etapas #531 a #536.
-  Não houve revisão independente.
+- A revisão independente pelo papel `arch-reviewer` aprovou com ajustes: três achados médios e seis
+  baixos. Os ajustes de texto foram aplicados. A condição para ligar o cadastro ficou em aberto na
+  spec, pois depende da responsável pelo produto.
+- Desvio da regra documental: os quatro documentos apontados foram conferidos manualmente, sem o
+  agente `doc-sync-onboarding`.
 - Portões de backend e frontend não foram executados localmente, pois nada neles mudou. O CI os executa.
 - A responsável pelo produto escolheu D3 a D6 em 30/12/2026. Falta confirmar D1 e D2 na aprovação do PR.
 - O estado de Stage foi conferido pela branch: `origin/stage` ainda não contém a vitrine da 0090. O
