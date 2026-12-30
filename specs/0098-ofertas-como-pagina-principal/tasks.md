@@ -9,4 +9,4 @@
 - [x] AC06–AC08 — Estados e textos, com teste Red e Green.
 - [x] AC11 — Comparar com o Figma em desktop e celular e conferir foco e teclado.
 - [x] Portões, revisão independente, conferência dos critérios e documentação.
-- [ ] Integrar o PR, depois de confirmar que nada mais precisa ir para Stage.
+- [x] Integrar o PR, depois de confirmar que nada mais precisa ir para Stage.

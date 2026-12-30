@@ -56,4 +56,10 @@ três documentos, e `designsystem/README.md` foi atualizado.
 
 - Sem conferência com a API real nem em Stage: o contrato e o backend não mudaram.
 - As capturas ficam fora do repositório.
-- Integrar esta spec inicia a espera de Stage pela fonte real (#469).
+- A integração iniciou a espera de Stage pela fonte real (#469).
+
+## Integração
+
+Com a autorização da responsável pelo produto, o [PR #538](https://github.com/SamiaLuvanice/bestprice/pull/538) entrou
+em `develop` em 30/12/2026 (`2f25484`), sem promoção prévia para Stage. O [CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/52840600422)
+passou.
