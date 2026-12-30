@@ -561,3 +561,11 @@ it('salvar não toca monitoramento, alertas, avisos nem IA (AC07)', async () => 
   expect(mock.mock.calls.filter(([url]) => /tracked-products|alerts|notifications|ai\//.test(url))).toEqual([])
   expect(offerCalls(mock)).toEqual([offersUrl])
 })
+
+it('Salvas diz que salvar não acompanha o preço nem avisa, sem citar monitoramento (0098/AC08)', async () => {
+  favoritesApi()
+  visitOffers('/app/ofertas/salvas')
+  expect(await screen.findByRole('heading', { level: 1, name: 'Ofertas salvas' })).toBeInTheDocument()
+  expect(screen.getByText('Só você vê esta lista. Salvar não acompanha o preço nem envia avisos.')).toBeInTheDocument()
+  expect(document.body).not.toHaveTextContent(/monitor/i)
+})

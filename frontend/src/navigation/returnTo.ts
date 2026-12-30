@@ -1,3 +1,6 @@
+/** Página principal da área logada (0098): destino do login, do cadastro, de `/app` e da marca. */
+export const homePath = '/app/ofertas'
+
 /** A URL de retorno é só um caminho conhecido, sem query ou fragmento. */
 export function safeReturnTo(value: string | null): string {
   if (!value || /[%\\?#]/.test(value) ||

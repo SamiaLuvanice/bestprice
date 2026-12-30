@@ -371,7 +371,7 @@ quadros do Figma "01 · Landing · Desktop" (238:294), "Mobile" (239:180) e "Men
     `/cadastro?returnTo=/app/monitoring` se o cadastro estiver ligado, ou a
     `/login?returnTo=/app/monitoring` se não estiver.
   - Com sessão confirmada, essas ações levam direto a `/app/monitoring`.
-  - "Entrar" e "Já tenho conta" levam a `/login`, ou a `/app/dashboard` com sessão.
+  - "Entrar" e "Já tenho conta" levam a `/login`, ou a `/app/ofertas` com sessão (0098).
   - Sessão ou cadastro ainda em verificação, ou com falha, valem como "sem sessão" e
     "cadastro desligado". O `App` passa `authenticated` e `signupAvailable`.
 - **Link do hero:** o formulário vem logo após o subtítulo em desktop e mobile.
@@ -503,7 +503,7 @@ rede/5xx). Durante o envio, o botão mostra “Criando conta…” com `aria-bus
 região `role="status"` anuncia o resumo dos erros de campo, inclusive ao repetir
 o envio. O e-mail digitado é preservado; senha e
 confirmação são limpas após erro do servidor. No sucesso, o fluxo segue o login:
-destino de `returnTo` validado por `safeReturnTo` ou `/app/dashboard`. `api.ts`
+destino de `returnTo` validado por `safeReturnTo` ou `/app/ofertas` (`homePath`, 0098). `api.ts`
 acrescenta `signupStatus()`, `signup()` e `fields` em `ApiFailure`.
 
 Referência Figma, no [arquivo BestPrice IA](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA),
@@ -567,9 +567,9 @@ provisionada no backend antes do login.
 | URL | Conteúdo e acesso |
 |---|---|
 | `/` | Landing pública, inclusive com sessão válida |
-| `/login` | Entrada; sessão válida segue para `/app/dashboard` ou retorno conhecido |
-| `/cadastro` | Criar conta (0048); com sessão segue para `/app/dashboard`; com o cadastro desligado redireciona a `/login` preservando `returnTo` |
-| `/app` | Redireciona para `/app/dashboard` após autenticação |
+| `/login` | Entrada; sessão válida segue para `/app/ofertas` ou retorno conhecido |
+| `/cadastro` | Criar conta (0048); com sessão segue para `/app/ofertas`; com o cadastro desligado redireciona a `/login` preservando `returnTo` |
+| `/app` | Redireciona para `/app/ofertas` após autenticação (0098) |
 | `/app/dashboard` | Necessidade de compra, sugestões editáveis e seis pesquisas recentes |
 | `/app/assistant`, `/app/assistant/:id` | Nova conversa ou conversa própria salva |
 | `/app/compare`, `/app/compare/:id` | Nova comparação manual ou comparação própria salva |
@@ -670,7 +670,7 @@ com backend/banco reais, teclado virtual, leitor de tela ou deploy nesta revisã
 
 Fica em `frontend/src/features/discovery/`. Lê `GET /api/discovery/v1/offers` e `/offers/{id}` pelo
 cliente da 0089 e só grava os [favoritos](#favoritos-de-ofertas--spec-0091). Nenhum clique cria monitoramento ou alerta. Com a
-descoberta desligada (`503 disabled`), a página avisa e oferece “Monitorar anúncio”; as demais
+descoberta desligada (`503 disabled`), a página avisa e oferece “Conversar com o Assistente” (0098), assim como na vitrine vazia; as demais
 rotas não dependem dela. É o caso de Stage e Produção até a #471.
 
 | Arquivo | Papel |
@@ -762,9 +762,11 @@ começa recolhido em desktop e mobile, usando `useDisclosure`: Escape fecha e
 devolve foco ao acionador, clique fora ou saída do foco fecha o painel. Abrir e
 fechar não navega, não remonta a conversa, não apaga o rascunho e não envia mensagem.
 
-O shell de `/app/*` tem quatro destinos: Assistente IA, Histórico, Ofertas (0090) e
-Monitoramento. Desktop usa sidebar de 240 px e header de 80 px; mobile usa menu,
-marca com IA elevada, conta e quatro atalhos inferiores.
+O shell de `/app/*` tem três destinos, nesta ordem: Ofertas, Assistente IA e Histórico. Desde a
+[0098](../../specs/0098-ofertas-como-pagina-principal/spec.md), Ofertas é a página principal: login,
+cadastro, `/app` e a marca levam a ela por `homePath`, em `navigation/returnTo.ts`. O monitoramento
+saiu do menu e do Dashboard, mas suas rotas abrem pelo endereço até a #535. Desktop usa sidebar de 240 px e header de 80 px; mobile usa menu,
+marca com IA elevada, conta e três atalhos inferiores.
 Dashboard e comparador mantêm páginas, rotas, dados e APIs, embora seus atalhos
 tenham saído dessa navegação. A landing e a entrada preservam a composição pública.
 

@@ -8,7 +8,7 @@ import { Input } from '../../components/ui/input'
 import { formatMoney } from '../../lib/format'
 import { discoveryApi } from './api'
 import { OfferCard } from './OfferCard'
-import { FailureAction, MonitorLink, OfferNotice } from './offerParts'
+import { AssistantLink, FailureAction, OfferNotice } from './offerParts'
 import { hasFilters, offersPath, savedPath, writeSearch, type OfferSearch } from './offerQuery'
 import { cardId, filtersButtonId, isSavedCard, recallList, savedLinkId, type OfferList, type OffersProps } from './offersMemory'
 import { describeFailure, isDemo, listSummary, sortLabels } from './offerText'
@@ -181,7 +181,7 @@ function OfferResults({ query, search, memory, favorites, clock, onUnauthenticat
   }
   if (list.items.length === 0) {
     if (list.emptyReason !== 'no_match') {
-      return <OfferNotice id="offers-empty" icon={<Inbox aria-hidden="true" />} title="Ainda não há ofertas" text="Quando houver novas observações, elas aparecerão aqui."><MonitorLink /></OfferNotice>
+      return <OfferNotice id="offers-empty" icon={<Inbox aria-hidden="true" />} title="Ainda não há ofertas" text="Quando houver novas observações, elas aparecerão aqui."><AssistantLink /></OfferNotice>
     }
     return <OfferNotice id="offers-no-match" icon={<Search aria-hidden="true" />} title="Nenhuma oferta encontrada" text={query.q
       ? `Não encontramos ofertas para “${query.q}”${hasFilters(query) ? ' com os filtros e a ordem escolhidos' : ''}. Tente outro termo ou limpe a busca.`

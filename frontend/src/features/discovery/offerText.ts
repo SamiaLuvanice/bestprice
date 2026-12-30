@@ -97,12 +97,12 @@ export function favoriteFailure(failure: unknown, saving: boolean): string {
   return `Não foi possível ${saving ? 'salvar' : 'remover'} a oferta. ${code === 'network_error' ? 'Confira sua internet e tente novamente.' : 'Tente novamente.'}`
 }
 
-export type OfferFailure = { title: string; text: string; action: 'retry' | 'monitor' | 'reset' }
+export type OfferFailure = { title: string; text: string; action: 'retry' | 'assistant' | 'reset' }
 
 export function describeFailure(failure: unknown, fallback: string): OfferFailure {
   const { code, status, message } = failure instanceof ApiFailure ? failure : new ApiFailure(0, 'unknown', 'Tente novamente em instantes.')
   if (code === 'disabled') {
-    return { title: 'As ofertas não estão disponíveis', text: 'A descoberta de ofertas está desativada no momento. Você ainda pode acompanhar um anúncio pelo link.', action: 'monitor' }
+    return { title: 'As ofertas não estão disponíveis', text: 'A descoberta de ofertas está desativada no momento. Enquanto isso, o Assistente pode ajudar a organizar sua compra.', action: 'assistant' }
   }
   if (code === 'source_unavailable') {
     return { title: 'Fonte de ofertas indisponível', text: 'Não conseguimos consultar as ofertas agora. Tente novamente em alguns minutos.', action: 'retry' }

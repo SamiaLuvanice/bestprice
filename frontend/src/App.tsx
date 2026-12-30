@@ -6,7 +6,7 @@ import { LoginForm } from './LoginForm'
 import { NotFoundPage } from './NotFoundPage'
 import { LandingPage } from './landing/LandingPage'
 import { AccountArea } from './dashboard/AccountArea'
-import { safeReturnTo } from './navigation/returnTo'
+import { homePath, safeReturnTo } from './navigation/returnTo'
 import { discardPendingTrackLink } from './navigation/pendingTrackLink'
 import { Brand } from './components/Brand'
 import { ResearchArea } from './features/research/ResearchArea'
@@ -110,7 +110,7 @@ function AppRoutes({ clock }: { clock: () => Date }) {
     try {
       const result = await api.login(email, password)
       const requested = new URLSearchParams(location.search).get('returnTo')
-      const target = requested ? safeReturnTo(requested) : '/app/dashboard'
+      const target = requested ? safeReturnTo(requested) : homePath
       setPostLoginTarget(target)
       settleSession(result)
     } catch (failure) {
@@ -125,7 +125,7 @@ function AppRoutes({ clock }: { clock: () => Date }) {
   // 0048/AC02: a sessão já veio no 201; segue ao destino válido como o login, sem novo login.
   function signedUp(result: User) {
     setGuestMessage(null)
-    setPostLoginTarget(requestedReturnTo === '/' ? '/app/dashboard' : requestedReturnTo)
+    setPostLoginTarget(requestedReturnTo === '/' ? homePath : requestedReturnTo)
     settleSession(result)
   }
 
@@ -181,11 +181,11 @@ function AppRoutes({ clock }: { clock: () => Date }) {
     : <Navigate to={logoutRedirect ? '/login' : `/login?returnTo=${encodeURIComponent(location.pathname)}`} replace />
 
   // 0050: quem já tem sessão em Entrar ou Criar conta segue ao returnTo seguro, ou ao destino padrão.
-  const signedInTarget = postLoginTarget ?? (requestedReturnTo === '/' ? '/app/dashboard' : requestedReturnTo)
+  const signedInTarget = postLoginTarget ?? (requestedReturnTo === '/' ? homePath : requestedReturnTo)
   return <Routes>
     <Route path="/login" element={showLogin ? loginPage : sessionPage ?? <Navigate to={signedInTarget} replace />} />
     <Route path="/cadastro" element={showSignup ? signupPage : sessionPage ?? <Navigate to={signedInTarget} replace />} />
-    <Route path="/app" element={sessionPage ?? (user ? <Navigate to="/app/dashboard" replace /> : researchArea)} />
+    <Route path="/app" element={sessionPage ?? (user ? <Navigate to={homePath} replace /> : researchArea)} />
     <Route path="/app/*" element={sessionPage ?? researchArea} />
     <Route path="/" element={sessionPage ?? protectedArea} />
     <Route path="/produtos" element={sessionPage ?? protectedArea} />

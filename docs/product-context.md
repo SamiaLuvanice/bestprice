@@ -13,7 +13,7 @@ BestPrice é uma aplicação web destinada a usuários reais e a operação em p
 ## Experiência principal: ofertas
 
 1. A pessoa conhece o produto na landing pública, em `/`, e entra ou cria uma conta.
-2. Após login ou cadastro, chega a Ofertas (`/app/ofertas`), a página principal. Um endereço de retorno válido é respeitado. O código ainda leva ao dashboard até a [#531](https://github.com/SamiaLuvanice/bestprice/issues/531).
+2. Após login ou cadastro, chega a Ofertas (`/app/ofertas`), a página principal. Um endereço de retorno válido é respeitado.
 3. Busca, filtra e ordena as ofertas em vigor e abre o detalhe.
 4. No detalhe, vê preço, condições, origem, momento da observação e, quando houver base comparável, a variação e o menor preço já observado.
 5. Salva a oferta para rever depois ou segue para a loja. O favorito é privado, não acompanha o preço e não avisa.

@@ -32,7 +32,12 @@ it('abre dashboard A e transporta o rascunho sem incluir a mensagem na URL', asy
   const fetch = researchApi()
   visit('/app/dashboard')
   expect(await screen.findByRole('heading', { name: /Uma boa compra começa/ })).toBeInTheDocument()
-  screen.getAllByRole('link', { name: 'BestPrice IA — Assistente' }).forEach((brand) => expect(brand).toHaveTextContent('BestPrice IA'))
+  screen.getAllByRole('link', { name: 'BestPrice IA — Ofertas' }).forEach((brand) => {
+    expect(brand).toHaveTextContent('BestPrice IA')
+    expect(brand).toHaveAttribute('href', '/app/ofertas')
+  })
+  // 0098/AC05: o Dashboard não leva mais ao monitoramento.
+  expect(screen.getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('/app/monitoring'))).toEqual([])
   fireEvent.change(screen.getByLabelText('O que você deseja comprar hoje?'), { target: { value: 'Notebook para estudar' } })
   await userEvent.setup().click(screen.getByRole('button', { name: 'Conversar com a IA' }))
   expect(await screen.findByLabelText('Sua mensagem')).toHaveValue('Notebook para estudar')
@@ -197,7 +202,7 @@ it('fecha navegação ao sair por Tab e Escape retorna foco ao acionador', async
   const toggle = await screen.findByRole('button', { name: 'Abrir navegação' })
   await user.click(toggle)
   const nav = screen.getByRole('navigation', { name: 'Espaço de compras' })
-  const last = within(nav).getByRole('link', { name: 'Monitoramento' })
+  const last = within(nav).getByRole('link', { name: 'Histórico' })
   last.focus()
   await user.tab()
   expect(toggle).toHaveAttribute('aria-expanded', 'false')

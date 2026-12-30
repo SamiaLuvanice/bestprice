@@ -3,7 +3,7 @@ numero: 0098
 titulo: Ofertas como página principal
 tipo: melhoria
 prioridade: P1
-status: rascunho
+status: pronta
 toca: [frontend]
 depende_de: [0085, 0090, 0091, 0097]
 ---
@@ -12,9 +12,8 @@ depende_de: [0085, 0090, 0091, 0097]
 
 [Issue #531](https://github.com/SamiaLuvanice/bestprice/issues/531) · etapa 2 de 7 da retirada do monitoramento
 
-> **Aguarda o Figma.** Em 30/12/2026, a responsável pelo produto decidiu atualizar e aprovar os
-> quadros antes da implementação. A lista está em [figma.md](figma.md). Os textos marcados com
-> "proposta" também dependem dessa aprovação.
+> **Design aprovado.** A responsável pelo produto aprovou em 30/12/2026 os oito quadros e os textos
+> registrados em [figma.md](figma.md).
 
 ## Problema
 
@@ -32,9 +31,9 @@ se for o Dashboard ou o monitoramento.
 Monitoramento sai dos dois e do Dashboard.
 
 **Sem ofertas para mostrar.** A vitrine vazia e a desligada explicam a situação e oferecem conversar com
-o Assistente (proposta). Falhas temporárias continuam oferecendo nova tentativa.
+o Assistente. Falhas temporárias continuam oferecendo nova tentativa.
 
-**Ofertas salvas.** O texto informa que salvar não acompanha o preço nem envia avisos (proposta), sem
+**Ofertas salvas.** O texto informa que salvar não acompanha o preço nem envia avisos, sem
 citar monitoramento.
 
 **Endereços antigos.** O monitoramento continua funcionando por acesso direto até a #535, com o título

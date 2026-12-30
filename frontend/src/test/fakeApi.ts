@@ -111,6 +111,8 @@ export function fakeApi(route: Route = () => undefined, dashboard: unknown = emp
       if (url === '/api/auth/signup') return Promise.resolve(reply(200, { enabled: false }))
       if (url.startsWith('/api/research?')) return Promise.resolve(reply(200, { items: [], next_offset: null }))
       if (url === '/api/ai/capabilities') return Promise.resolve(reply(200, { enabled: false, provider: 'google', model: 'gemini-2.5-flash-lite', retention_days: 90, max_message_chars: 2000, user_daily_limit: 20 }))
+      // 0098: a página principal; vitrine vazia para quem não testa as ofertas.
+      if (url === '/api/discovery/v1/offers') return Promise.resolve(reply(200, { version: 1, source: 'synthetic', items: [], next_cursor: null, empty_reason: 'empty' }))
       if (url === '/api/dashboard') return Promise.resolve(reply(200, dashboard))
       if (url === '/api/tracked-products') {
         const page = typeof dashboard === 'object' && dashboard !== null && 'tracked_products' in dashboard

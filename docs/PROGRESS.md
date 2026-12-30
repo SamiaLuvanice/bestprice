@@ -2,9 +2,11 @@
 
 ## 0098 — Ofertas como página principal
 
-**30/12/2026 — rascunho.** A [spec da #531](../specs/0098-ofertas-como-pagina-principal/spec.md) leva login,
-cadastro e marca às ofertas e tira o monitoramento do menu. Spec, plano e quadros prontos; a interface espera a
-aprovação dos [quadros do Figma](../specs/0098-ofertas-como-pagina-principal/figma.md).
+**30/12/2026 — pronta.** A [spec da #531](../specs/0098-ofertas-como-pagina-principal/spec.md) leva login,
+cadastro e marca às ofertas e tira o monitoramento do menu e do Dashboard; as rotas dele continuam
+abrindo pelo endereço. Implementação entregue; aguarda revisão e integração, que inicia a espera de
+Stage pela fonte real (#469).
+Ver [verificação](../specs/0098-ofertas-como-pagina-principal/verification.md).
 
 ## 0097 — Ofertas como proposta central
 

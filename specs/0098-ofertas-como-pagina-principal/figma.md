@@ -2,7 +2,7 @@
 
 Arquivo [BestPrice IA](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA), versão
 **0098 — Ofertas como página principal (proposta)**, ID `2438865052679083397`, salva em 30/12/2026.
-**Aguarda aprovação da responsável pelo produto.**
+**Aprovada pela responsável pelo produto em 30/12/2026.**
 
 | Quadro | Desktop (1440 × 1040) | Mobile (390 × 844) |
 |---|---|---|
@@ -11,7 +11,7 @@ Arquivo [BestPrice IA](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestP
 | Vitrine desligada | [408:739](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=408-739) | [408:1143](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=408-1143) |
 | Ofertas salvas | [408:789](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=408-789) | [408:1195](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA?node-id=408-1195) |
 
-## Textos propostos
+## Textos aprovados
 
 - **Menu:** Ofertas, Assistente IA (Assistente no celular) e Histórico.
 - **Sem ofertas:** "Ainda não há ofertas" / "Quando houver novas observações, elas aparecerão aqui." (sem mudança)
@@ -34,4 +34,4 @@ Arquivo [BestPrice IA](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestP
 ## Para liberar a implementação
 
 - [x] Quadros desktop e mobile criados.
-- [ ] Quadros e textos aprovados pela responsável pelo produto.
+- [x] Quadros e textos aprovados pela responsável pelo produto.

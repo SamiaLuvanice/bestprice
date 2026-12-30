@@ -147,7 +147,7 @@ export function SavedOffersPage({ list: from, memory, favorites, clock, onUnauth
 
   return <main id="research-content" className="research-content offers-page">
     <Link className="offers-back" to={offersPath + from}><ArrowLeft aria-hidden="true" />Voltar para ofertas</Link>
-    <header className="offers-heading"><h1 tabIndex={-1}>Ofertas salvas</h1><p>Só você vê esta lista. Salvar não inicia o monitoramento do preço.</p></header>
+    <header className="offers-heading"><h1 tabIndex={-1}>Ofertas salvas</h1><p>Só você vê esta lista. Salvar não acompanha o preço nem envia avisos.</p></header>
     <p role="status" className="sr-only">{announcement()}</p>
     {content()}
   </main>

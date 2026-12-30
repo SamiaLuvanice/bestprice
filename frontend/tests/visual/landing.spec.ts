@@ -90,7 +90,7 @@ test.describe('AC03 — destinos das ações', () => {
     ['sem sessão, cadastro com falha', 'guest', 'error', loginMonitoring, '/login'],
     ['sessão em verificação, cadastro ligado', 'loading', 'enabled', signupMonitoring, '/login'],
     ['sessão com falha na verificação, cadastro ligado', 'error', 'enabled', signupMonitoring, '/login'],
-    ['com sessão', 'user', 'enabled', '/app/monitoring', '/app/dashboard'],
+    ['com sessão', 'user', 'enabled', '/app/monitoring', '/app/ofertas'],
   ]
   for (const [name, session, signup, monitor, entry] of cases) {
     test(name, async ({ page }, info) => {
@@ -131,7 +131,7 @@ test.describe('AC03 — destinos das ações', () => {
     await page.getByRole('banner').getByRole('link', { name: 'Entrar', exact: true }).click()
     await expect(page).toHaveURL(/\/login$/)
     await login(page)
-    await expect(page).toHaveURL(/\/app\/dashboard/)
+    await expect(page).toHaveURL(/\/app\/ofertas/)
   })
 })
 

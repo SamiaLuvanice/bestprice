@@ -138,7 +138,7 @@ test('shell: teclado desktop e página única do monitoramento', async ({ page }
   await api(page)
   if ((page.viewportSize()?.width ?? 0) >= 960) {
     await page.goto('/app/assistant')
-    const last = page.getByRole('navigation', { name: 'Espaço de compras' }).getByRole('link', { name: 'Monitoramento' })
+    const last = page.getByRole('navigation', { name: 'Espaço de compras' }).getByRole('link', { name: 'Histórico' })
     await last.focus()
     await last.press('Tab')
     await expect(page.getByRole('button', { name: 'Conta: pessoa@example.com' })).toBeFocused()

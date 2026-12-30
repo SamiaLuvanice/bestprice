@@ -134,10 +134,10 @@ describe('Entrar (/login)', () => {
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'certa' } })
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
     await advance()
-    expect(window.location.pathname).toBe('/app/dashboard')
+    expect(window.location.pathname).toBe('/app/ofertas')
     await act(async () => { lateSession.resolve(noSession()) })
     await advance(60_000)
-    expect(window.location.pathname).toBe('/app/dashboard')
+    expect(window.location.pathname).toBe('/app/ofertas')
     expect(callsTo(mockFetch, '/api/auth/me')).toHaveLength(1)
   })
 

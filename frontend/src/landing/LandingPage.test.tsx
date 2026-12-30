@@ -45,8 +45,8 @@ const matrix: [string, Props, string, string][] = [
   ['sem sessão, cadastro ligado', { authenticated: false, signupAvailable: true }, signupMonitoring, '/login'],
   ['sem sessão, cadastro desligado', { authenticated: false, signupAvailable: false }, loginMonitoring, '/login'],
   ['sem sessão, cadastro carregando ou com falha (props omitidas)', {}, loginMonitoring, '/login'],
-  ['com sessão, cadastro ligado', { authenticated: true, signupAvailable: true }, '/app/monitoring', '/app/dashboard'],
-  ['com sessão, cadastro desligado', { authenticated: true, signupAvailable: false }, '/app/monitoring', '/app/dashboard'],
+  ['com sessão, cadastro ligado', { authenticated: true, signupAvailable: true }, '/app/monitoring', '/app/ofertas'],
+  ['com sessão, cadastro desligado', { authenticated: true, signupAvailable: false }, '/app/monitoring', '/app/ofertas'],
 ]
 
 describe.each(matrix)('destinos — %s', (_case, props, monitorTarget, loginTarget) => {
