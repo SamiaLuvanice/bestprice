@@ -19,8 +19,10 @@ Execução em 30/12/2026, sobre `5cf63b8` de `develop`. Entrega documental, sem 
   testes aprovados, nenhum pulado, projeções em dia e harness válido.
 - Conferência dos links locais nos arquivos alterados: nenhum quebrado após a criação deste arquivo.
 - `git diff --check`: sem erros de espaço.
-- `node .agents/scripts/docs-impact.mjs`: nenhum documento mapeado impactado. `AGENTS.md`, README e
-  índice foram atualizados mesmo assim, porque descreviam a direção anterior.
+- `node .agents/scripts/docs-impact.mjs`, repetido após o commit: a mudança em `workspace.md` aponta
+  `AGENTS.md`, já atualizado, e `CLAUDE.md`, `HARNESS-CHANGES.md`, `harness-modules.md` e
+  `harness-setup.md`. Os quatro foram conferidos sem o agente `doc-sync-onboarding`: tratam da estrutura
+  do harness, que não mudou, e não descrevem a proposta do produto. Nenhum precisou de alteração.
 
 ## Revisão e limites
 
