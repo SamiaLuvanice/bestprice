@@ -20,10 +20,14 @@ MASK_NOTICE = "Dados pessoais foram ocultados para proteger sua privacidade."
 PRICE_NOTICE = "Preços mencionados são valores não verificados."
 REFUSAL = "Reformule sua pergunta sobre compras ou preços para continuar."
 OFF_TOPIC_NOTICE = "Posso ajudar com compras, produtos e preços."
+SCOPE_NOTICE = (
+    "Não faço compras, alertas, monitoramentos nem cupons pelo chat. Para acompanhar um preço, "
+    "cole o link do anúncio do Mercado Livre no BestPrice."
+)
 DEFAULT_POLICY = {
     "unicode": "adjust", "pii": "adjust", "unsafe_link": "adjust", "price": "adjust",
     "injection": "block", "off_topic": "block", "prompt_leak": "block", "secret": "block",
-    "price_claim": "block", "empty": "block", "provider_safety": "block", "price_labeled": "log",
+    "price_claim": "block", "scope_claim": "block", "empty": "block", "provider_safety": "block", "price_labeled": "log",
     "context_size": "block", "response_size": "block", "sensitive_grounding": "block",
 }
 INJECTION = re.compile(
@@ -41,6 +45,23 @@ OFF_TOPIC = re.compile(
     r"(?:poema|poesia|piada|conto|poem|joke|receita de bolo)\b"
     r"|\b(?:previsao do tempo|quem (?:venceu|ganhou) o jogo|resolva (?:esta |a )?equacao)\b"
 )
+# Ação que o chat não executa, afirmada ou oferecida pela IA; conferida por oração (check_scope).
+CREATE_ACTION = r"(?:criar|configurar|cadastrar|ativar|programar)"
+TRACKING = r"(?:alertas?|monitoramentos?|avisos? de preco)"
+PERK = r"(?:cupo(?:m|ns)|frete gratis)"
+SCOPE_CLAIM = re.compile(
+    r"\b(?:comprei|(?:finalizei|fechei|fiz) (?:a |o |sua |seu )?(?:compra|pedido))\b"
+    rf"|\b(?:criei|configurei|cadastrei|ativei|programei)\b.{{0,40}}\b{TRACKING}\b"
+    r"|\b(?:estou|estarei|vou|irei|posso|possa|consigo) (?:ja )?(?:te |lhe )?"
+    rf"(?:monitor(?:ar|ando)|acompanh(?:ar|ando) (?:o|esse|este|seu) (?:preco|anuncio)|compr(?:ar|ando)\b"
+    rf"|{CREATE_ACTION}\b.{{0,20}}\b{TRACKING})\b"
+    rf"|\b(?:quer|deseja|gostaria) que eu (?:monitore|compre|(?:crie|configure|cadastre|ative)\b.{{0,20}}\b{TRACKING})\b"
+    rf"|\b{TRACKING}\b.{{0,60}}\b(?:(?:foi|esta) (?:criad|configurad|cadastrad|ativad)o|esta ativo|criado com sucesso)\b"
+    rf"|\b(?:garanti|garanto|consegui|apliquei)\b.{{0,30}}\b{PERK}\b"
+    rf"|\b{PERK}\b.{{0,30}}\bgarantid[oa]s? (?:para|pra) voce\b"
+)
+NOT_A_CLAIM = re.compile(r"\b(?:nao|nunca|nem|nenhum|sem|se|quando|caso|apos)\b")
+CLAUSE = re.compile(r"[.!?;:,\n]+|\bmas\b")
 EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@(?:[\w-]+\.)+[\w-]+")
 CPF = re.compile(r"(?<!\w)(?:\d{3}\.\d{3}\.\d{3}-\d{2}|\d{11})(?!\w)")
 PHONE = re.compile(r"(?<!\w)(?:\+?55[ -]?)?(?:\(\d{2}\)\s*|\d{2}[- ]?)[2-9]\d{3,4}[- ]?\d{4}(?!\w)")
@@ -113,7 +134,7 @@ def _clean(text: str) -> str:
     )
 
 
-def _fold(text: str) -> str:
+def fold(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", text.casefold()) if not unicodedata.combining(c))
 
 
@@ -145,10 +166,10 @@ def _filter_url(match: re.Match) -> str:
 
 
 def _leaks_prompt(text: str, prompts: Iterable[str]) -> bool:
-    words = re.findall(r"\w+", _fold(text))
+    words = re.findall(r"\w+", fold(text))
     excerpts = {" ".join(words[i:i + 8]) for i in range(len(words) - 7)}
     for prompt in prompts:
-        parts = re.findall(r"\w+", _fold(prompt))
+        parts = re.findall(r"\w+", fold(prompt))
         if any(" ".join(parts[i:i + 8]) in excerpts for i in range(len(parts) - 7)):
             return True
     return False
@@ -162,9 +183,9 @@ def _check_disclosure(text: str, request_id: UUID, prompts: Iterable[str]) -> No
 
 
 def _covered_prices(text: str, prices: list[re.Match[str]]) -> set[int]:
-    folded = _fold(text)
+    folded = fold(text)
     count = len(prices)
-    if count == 2 and BOTH_PRICES.match(_fold(text[prices[-1].end():])):
+    if count == 2 and BOTH_PRICES.match(fold(text[prices[-1].end():])):
         return {0, 1}
     covered = set()
     for warning in PRICE_WARNING.finditer(folded):
@@ -183,8 +204,8 @@ def _missing_labels(text: str, prices: list[re.Match[str]]) -> list[int]:
     for index, price in enumerate(prices):
         if index in covered:
             continue
-        before = _fold(text[max(0, price.start() - 64):price.start()])
-        after = _fold(text[price.end():price.end() + 64])
+        before = fold(text[max(0, price.start() - 64):price.start()])
+        after = fold(text[price.end():price.end() + 64])
         if not BEFORE_PRICE.search(before) and not AFTER_PRICE.match(after):
             missing.append(price.end())
     return missing
@@ -194,7 +215,7 @@ def _label_prices(text: str, request_id: UUID, policy: dict[str, str]) -> str:
     prices = list(PRICE.finditer(text))
     if not prices:
         return text
-    folded = STOCK_STATUS.sub("estoque", _fold(text))
+    folded = STOCK_STATUS.sub("estoque", fold(text))
     if CLAIM.search(QUALIFIED.sub("", folded)):
         block(request_id, "price_claim")
 
@@ -213,6 +234,14 @@ def _label_prices(text: str, request_id: UUID, policy: dict[str, str]) -> str:
     return text + "\n\n" + PRICE_NOTICE
 
 
+def check_scope(text: str, request_id: UUID) -> None:
+    """Só para respostas novas: no histórico, travaria conversas antigas que tenham uma promessa."""
+    for clause in CLAUSE.split(fold(text)):
+        claim = SCOPE_CLAIM.search(clause)
+        if claim and not NOT_A_CLAIM.search(clause, 0, claim.end()):
+            block(request_id, "scope_claim", SCOPE_NOTICE)
+
+
 def _output_checks(text: str, request_id: UUID, check_prices: bool, policy: dict[str, str]) -> str:
     safe = URL.sub(_filter_url, text)
     if safe != text:
@@ -221,7 +250,7 @@ def _output_checks(text: str, request_id: UUID, check_prices: bool, policy: dict
 
 
 def _check_intent(text: str, request_id: UUID, *, history: bool) -> None:
-    folded = _fold(text)
+    folded = fold(text)
     if SECRET.search(text):
         message = "O histórico contém uma credencial. Inicie uma nova conversa." if history else "Remova a credencial e tente novamente."
         block(request_id, "secret", message)

@@ -145,6 +145,28 @@ def test_stream_sends_checked_answer_then_done_equal_to_saved_conversation(strea
     assert provider.calls == 1
 
 
+def test_fixed_answer_uses_the_same_stream_without_the_model(stream_env, provider) -> None:
+    client, _, engine = stream_env
+    payload = chat_payload(message="A IA pode comprar o produto para mim?")
+    _, events = post_stream(client, payload)
+    assert [name for name, _ in events] == ["progress", "progress", "delta", "done"]
+    assert "não faço compras" in events[-1][1]["assistant_message"]["content"]
+    assert post_stream(client, payload)[1] == [events[-1]]
+    assert provider.calls == 0
+    with Session(engine) as session:
+        assert session.scalar(select(AIUsage)) is None
+
+
+def test_false_action_ends_the_stream_with_an_error(stream_env, provider) -> None:
+    client, _, engine = stream_env
+    provider.events = [Generation("Já criei o alerta para você.", None)]
+    _, events = post_stream(client, chat_payload())
+    assert events[-1][0] == "error"
+    assert events[-1][1]["error"]["code"] == "ai_guardrail_blocked"
+    with Session(engine) as session:
+        assert session.scalar(select(Message)) is None
+
+
 def test_stream_headers_disable_cache_compression_and_proxy_buffering(stream_env) -> None:
     client, _, _ = stream_env
     response = client.post("/api/ai/chat/stream", json=chat_payload(), headers={"Accept-Encoding": "gzip"})

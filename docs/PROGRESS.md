@@ -1,5 +1,12 @@
 # Progresso das specs
 
+## 0095 — Respostas fixas e escopo do assistente
+
+**30/12/2026 — em revisão.** A [spec da #525](../specs/0095-respostas-fixas-e-escopo-do-assistente/spec.md)
+responde com texto fixo às perguntas sobre o produto, sem IA nem cota, e bloqueia promessas de compra,
+monitoramento, alerta ou cupom. Pendentes: aprovação do texto de privacidade e revisão independente.
+Ver [verificação e limites](../specs/0095-respostas-fixas-e-escopo-do-assistente/verification.md).
+
 ## 0094 — Sonda de Stage tolerante ao despertar da API
 
 **30/12/2026 — pronta.** A [spec da #523](../specs/0094-sonda-stage-tolerante/spec.md)

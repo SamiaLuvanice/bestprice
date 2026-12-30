@@ -16,6 +16,7 @@ from app.errors import ApiError
 from app.research import guardrails
 from app.research import repository as repo
 from app.research.comparison_facts import calculated_facts
+from app.research.fixed_answers import fixed_answer
 from app.research.models import (
     AIRequest,
     Comparison,
@@ -191,7 +192,8 @@ def reserve_attempt(session: Session, owner_id: UUID, request_id: UUID, kind: st
         require_version(resource, payload["version"])
         history = comparison_context(resource, request_id)
     provider.ensure_available()
-    repo.reserve_quota(session, owner_id, now)
+    if kind != "conversation" or fixed_answer(history[-1]["content"]) is None:
+        repo.reserve_quota(session, owner_id, now)
     attempt = AIRequest(
         user_id=owner_id, request_id=request_id, kind=kind, target_id=target_id,
         fingerprint=digest, state="processing", created_at=now,
@@ -266,13 +268,18 @@ def send_chat(session: Session, owner_id: UUID, payload: ChatInput, provider: Ge
     attempt, replay, history = start_chat(session, owner_id, payload, provider, clock)
     if replay is not None:
         return replay
-    generation = generate(session, attempt, payload.request_id, lambda: provider.generate_chat(history))
+    generation = fixed_generation(history) or generate(session, attempt, payload.request_id, lambda: provider.generate_chat(history))
     try:
         return complete_chat(session, attempt, payload, history, generation, clock())
     except ApiError as error:
         session.rollback()
         fail_attempt(session, attempt, error)
         raise
+
+
+def fixed_generation(history: list[dict[str, str]]) -> Generation | None:
+    answer = fixed_answer(history[-1]["content"]) if history else None
+    return Generation(answer, None) if answer else None
 
 
 def start_chat(session: Session, owner_id: UUID, payload: ChatInput, provider: GeminiProvider, clock: Clock):
@@ -351,10 +358,10 @@ def stream_and_complete(
     session: Session, attempt_id: UUID, payload: ChatInput, history: list[dict[str, str]],
     provider: GeminiProvider, clock: Clock, publish: Publish,
 ) -> dict:
-    generation = None
+    generation = fixed_generation(history)
+    publish(Progress("generating"))
     with provider_errors(payload.request_id):
-        publish(Progress("generating"))
-        for event in provider.stream_chat(history):
+        for event in () if generation else provider.stream_chat(history):
             if isinstance(event, Generation):
                 generation = event
             elif isinstance(event, (Progress, Reset)):
@@ -401,6 +408,7 @@ def check_metadata(value: str, request_id: UUID) -> None:
 
 def checked_answer(text: str, request_id: UUID, history: list[dict[str, str]]) -> str:
     clean = guardrails.output_text(text, request_id, SYSTEM_PROMPTS)
+    guardrails.check_scope(clean, request_id)
     if guardrails.MASK in clean or any(guardrails.MASK in message["content"] for message in history):
         clean = f"{guardrails.MASK_NOTICE}\n\n{clean}"
     if len(clean) > MAX_RESPONSE_CHARS:
