@@ -744,10 +744,12 @@ def test_comparison_sends_calculated_facts_without_user_text_outside_the_data(re
     assert "Produto 2 (1.100 g) < Produto 1 (1.200 g)" in trusted
     assert "Drone" not in trusted
     assert data.index('"product": 1') < data.index("Drone Vento") < data.index('"product": 2') < data.index("Drone Brisa")
+    assert "continuam não verificados" in trusted
+    assert "Faça outras contas se o uso declarado pedir" in trusted
 
 
 def test_comparison_without_calculable_data_sends_no_facts(research_client, fake_provider):
     client, _, _ = research_client
     saved = client.post("/api/comparisons", json=comparison_payload()).json()
     client.post(f"/api/comparisons/{saved['id']}/analyze", json={"request_id": str(uuid4()), "version": 1})
-    assert "Fatos calculados" not in fake_provider.calls[0][0]["content"]
+    assert "Contas feitas" not in fake_provider.calls[0][0]["content"]

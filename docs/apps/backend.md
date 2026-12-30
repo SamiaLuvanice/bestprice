@@ -409,7 +409,7 @@ Em `backend/`, execute `uv sync --locked --extra dev`, `uv run ruff check .` e `
 
 ## Fatos calculados na comparação — spec 0092
 
-Antes de chamar o Gemini, `calculated_facts` (`backend/app/research/comparison_facts.py`) ordena os preços informados e converte massas e volumes escritos em unidades diferentes. Os resultados entram no contexto antes de `<dados>`, citando só "Produto N" e números, porque o nome do produto é texto não confiável. Medidas contraditórias, embalagens múltiplas, faixas, taxas e números de leitura dupla (`1.200 kg`) não geram conversão. Os fatos orientam o modelo, mas nenhuma regra de saída confere se a resposta os seguiu. O contrato da API e os dados salvos não mudam.
+Antes de chamar o Gemini, `calculated_facts` (`backend/app/research/comparison_facts.py`) ordena os preços informados e converte massas e volumes escritos em unidades diferentes. Os resultados entram no contexto antes de `<dados>`, citando só "Produto N" e números, porque o nome do produto é texto não confiável. Medidas contraditórias, embalagens múltiplas, faixas, taxas e números de leitura dupla (`1.200 kg`) não geram conversão. O texto avisa que os valores vieram da pessoa e continuam não verificados; sem esse aviso, o modelo os chamava de verificados (issue #528). Os fatos orientam o modelo, mas nenhuma regra de saída confere se a resposta os seguiu. O contrato da API e os dados salvos não mudam.
 
 ## Segurança do assistente
 

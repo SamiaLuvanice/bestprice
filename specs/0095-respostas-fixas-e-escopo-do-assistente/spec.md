@@ -3,7 +3,7 @@ numero: 0095
 titulo: Respostas fixas e escopo do assistente
 tipo: melhoria
 prioridade: P1
-status: pronta
+status: implementada
 toca: [backend]
 depende_de: [0034, 0080]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/525
@@ -39,5 +39,5 @@ Consultar o estado real do alerta da pessoa, mudar prompt, modelo ou tela e resp
 
 ## Perguntas em aberto
 
-- O texto de privacidade repete os avisos que já estão na tela e precisa da aprovação da responsável pelo produto.
+- O texto de privacidade repete os avisos que já estão na tela. Aprovado pela responsável pelo produto em 30/12/2026.
 - As regras reconhecem expressões conhecidas. Paráfrases ainda podem chegar à IA ou passar pelo bloqueio.

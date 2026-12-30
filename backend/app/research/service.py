@@ -233,7 +233,12 @@ def comparison_context(resource: Comparison, request_id: UUID) -> list[dict[str,
     data = data.replace("<", "\\u003c").replace(">", "\\u003e")
     facts = "".join(f"- {fact}\n" for fact in calculated_facts(products))
     if facts:
-        facts = f"Fatos calculados pelo sistema, com a numeração dos dados. Não refaça nem contrarie estas contas:\n{facts}"
+        # Sem o aviso, a IA passa a chamar de verificado o preço que a pessoa digitou (issue #528).
+        # Proibir refazer a conta fazia a IA recusar outras, como o custo por quilo.
+        facts = (
+            "Contas feitas com os valores que a pessoa informou, com a numeração dos dados. Siga estas ordens e números. "
+            f"Faça outras contas se o uso declarado pedir. Os valores continuam não verificados:\n{facts}"
+        )
     content = (
         "Compare os produtos somente pelos dados fornecidos, relacionando as diferenças ao uso declarado. "
         "Apresente prós, contras e lacunas de informação. Identifique preços e especificações não verificados. "
