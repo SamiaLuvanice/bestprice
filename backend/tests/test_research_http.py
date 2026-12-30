@@ -745,6 +745,7 @@ def test_comparison_sends_calculated_facts_without_user_text_outside_the_data(re
     assert "Drone" not in trusted
     assert data.index('"product": 1') < data.index("Drone Vento") < data.index('"product": 2') < data.index("Drone Brisa")
     assert "continuam não verificados" in trusted
+    assert "Faça outras contas se o uso declarado pedir" in trusted
 
 
 def test_comparison_without_calculable_data_sends_no_facts(research_client, fake_provider):
