@@ -1,5 +1,13 @@
 # Progresso das specs
 
+## 0094 — Sonda de Stage tolerante ao despertar da API
+
+**30/12/2026 — pronta.** A [spec da #523](../specs/0094-sonda-stage-tolerante/spec.md)
+mantém até quatro tentativas, trata o `Retry-After` e registra o resultado de cada
+sondagem. Os testes confirmam recuperação de 429 sem alerta e alerta quando o 429
+persiste. Faltam a integração em `develop` e o primeiro ciclo automático com a mudança.
+Ver [verificação](../specs/0094-sonda-stage-tolerante/verification.md).
+
 ## 0093 — Agendamento confiável do monitoramento em Stage
 
 **29/12/2026 — pronta.** O código da [issue #516](https://github.com/SamiaLuvanice/bestprice/issues/516)

@@ -104,7 +104,7 @@ precisar ser congelada, crie uma decisão explícita de produto antes de prosseg
 | Release | Push de tag `v*`; execução manual em `stage` para tag existente | Valida tag, SHA de stage, health, Quality; publica as imagens e cria release |
 | Validate Mercado Livre Stage | Execução manual em `develop` (`workflow_dispatch`) | Usa environment `stage-validation` e secrets para executar a sonda OAuth/API existente contra o banco Stage; somente leitura para anúncios e não altera o gate |
 | Stage monitoring worker | `:17` e `:47` UTC pelo agendador selecionado, ou disparo manual de `develop` | Environment `stage-validation`. Faz checkout de `stage`, roda um ciclo único (`--once`) com token de leitura e grava o heartbeat no banco Stage. Envia ping ao Healthchecks.io se configurado. A flag `STAGE_MERCADOLIVRE_THIRD_PARTY_VALIDATED` tem padrão `false` |
-| Stage operational alerts | `:02` e `:32` UTC pelo agendador selecionado, ou disparo manual de `develop` | Environment `stage-validation` com `issues: write`. Sonda o health público, roda a checagem de prontidão com o código de `stage` e abre, comenta ou fecha a Issue com rótulo `ops-alert` |
+| Stage operational alerts | `:02` e `:32` UTC pelo agendador selecionado, ou disparo manual de `develop` | Environment `stage-validation` com `issues: write`. Sonda o health público com diagnóstico por tentativa, roda a checagem de prontidão com o código de `stage` e abre, comenta ou fecha a Issue com rótulo `ops-alert` |
 
 O check obrigatório chama-se **CI**. Ele falha se qualquer gate falhar ou for
 cancelado. Não usamos filtros de caminhos que deixariam checks obrigatórios
@@ -137,6 +137,11 @@ Os workflows de prontidão da spec 0067 só aceitam jobs a partir de `develop` e
 execuções de cada workflow. `STAGE_OPS_SCHEDULES_ENABLED=false` pausa os dois, inclusive o
 disparo manual. A Issue `ops-alert` abre na primeira falha, recebe comentário quando o conjunto
 de sinais muda e fecha na recuperação. Falhas do próprio workflow aparecem no GitHub Actions.
+
+A sonda ajustada pela spec 0094 roda a partir de `develop` e tolera HTTP 429 temporário no mesmo
+ciclo. O alerta recebe o resultado final da sonda. Após integrar a mudança, confira na primeira
+execução automática de Stage o passo **Sondar o health público** e o resultado da checagem de
+prontidão. Detalhes no [runbook da sonda](apps/infraestrutura.md#sonda-http-da-api-de-stage--spec-0094).
 
 A spec 0093 acrescenta `workflow_dispatch` com `source=cloudflare` para o agendador externo.
 Durante a transição, `STAGE_OPS_SCHEDULER=cloudflare` habilita os jobs de origem externa e
