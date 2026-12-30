@@ -699,3 +699,30 @@ def test_price_response(research_client, fake_provider, price_response, mode):
     else:
         assert response.status_code == 200
         assert response.json()[field]["content"] == expected
+
+
+def test_fixed_answer_skips_the_model_and_the_quota(research_client, fake_provider) -> None:
+    client, _, engine = research_client
+    payload = chat_payload(message="Outros usuários veem minhas conversas?")
+    first = client.post("/api/ai/chat", json=payload)
+    assert first.status_code == 200
+    body = first.json()
+    assert "90 dias" in body["assistant_message"]["content"]
+    assert body["assistant_message"]["grounding"] is None
+    assert client.post("/api/ai/chat", json=payload).json() == body
+    assert fake_provider.calls == []
+    with Session(engine) as session:
+        assert session.scalar(select(AIUsage)) is None
+    follow_up = client.post("/api/ai/chat", json=chat_payload(body["conversation_id"]))
+    assert follow_up.status_code == 200
+    assert len(fake_provider.calls[0]) == 3
+
+
+def test_false_action_is_blocked_and_not_saved(research_client, fake_provider) -> None:
+    client, _, engine = research_client
+    fake_provider.generate = lambda _history: "O monitoramento foi criado com sucesso."
+    response = client.post("/api/ai/chat", json=chat_payload())
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "ai_guardrail_blocked"
+    with Session(engine) as session:
+        assert session.scalar(select(Message)) is None
