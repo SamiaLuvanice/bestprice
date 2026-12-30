@@ -3,7 +3,7 @@ numero: 0098
 titulo: Ofertas como página principal
 tipo: melhoria
 prioridade: P1
-status: pronta
+status: implementada
 toca: [frontend]
 depende_de: [0085, 0090, 0091, 0097]
 ---
@@ -41,17 +41,17 @@ correto da página e sem item marcado no menu.
 
 ## Critérios de aceite
 
-- [ ] **AC01** — Sem destino pedido ou com destino inválido, login, cadastro e `/app` levam a `/app/ofertas`.
-- [ ] **AC02** — Com um destino válido, como `/app/history`, `/app/dashboard` ou `/app/monitoring`, a pessoa chega a ele após entrar.
-- [ ] **AC03** — Com sessão, `/login`, `/cadastro` e a ação de entrar da landing levam a `/app/ofertas`.
-- [ ] **AC04** — A marca da área logada leva a `/app/ofertas` no desktop e no celular, e seu nome acessível indica esse destino.
-- [ ] **AC05** — Os dois menus têm exatamente Ofertas, Assistente IA e Histórico, nesta ordem. Nenhum link do Dashboard leva ao monitoramento.
-- [ ] **AC06** — Na vitrine vazia e na desligada (`503`), não há menção a monitoramento nem a acompanhar anúncio, e a ação oferecida leva ao Assistente.
-- [ ] **AC07** — Com erro de rede ou fonte indisponível, a vitrine continua oferecendo nova tentativa.
-- [ ] **AC08** — Ofertas salvas não citam monitoramento e deixam claro que salvar não acompanha o preço nem avisa.
-- [ ] **AC09** — `/app/monitoring`, um detalhe, `/app/monitoring/alerts`, `/produtos` e `/alertas` abrem por acesso direto, e o título da página não diz "Dashboard".
-- [ ] **AC10** — A página inexistente dentro de `/app` oferece voltar às ofertas.
-- [ ] **AC11** — Em 1440 e 390 px, a tela corresponde aos quadros aprovados, sem rolagem horizontal. Foco inicial, ordem do teclado, Esc e atalho para o conteúdo continuam funcionando.
+- [x] **AC01** — Sem destino pedido ou com destino inválido, login, cadastro e `/app` levam a `/app/ofertas`.
+- [x] **AC02** — Com um destino válido, como `/app/history`, `/app/dashboard` ou `/app/monitoring`, a pessoa chega a ele após entrar.
+- [x] **AC03** — Com sessão, `/login`, `/cadastro` e a ação de entrar da landing levam a `/app/ofertas`.
+- [x] **AC04** — A marca da área logada leva a `/app/ofertas` no desktop e no celular, e seu nome acessível indica esse destino.
+- [x] **AC05** — Os dois menus têm exatamente Ofertas, Assistente IA e Histórico, nesta ordem. Nenhum link do Dashboard leva ao monitoramento.
+- [x] **AC06** — Na vitrine vazia e na desligada (`503`), não há menção a monitoramento nem a acompanhar anúncio, e a ação oferecida leva ao Assistente.
+- [x] **AC07** — Com erro de rede ou fonte indisponível, a vitrine continua oferecendo nova tentativa.
+- [x] **AC08** — Ofertas salvas não citam monitoramento e deixam claro que salvar não acompanha o preço nem avisa.
+- [x] **AC09** — `/app/monitoring`, um detalhe, `/app/monitoring/alerts`, `/produtos` e `/alertas` abrem por acesso direto, e o título da página não diz "Dashboard".
+- [x] **AC10** — A página inexistente dentro de `/app` oferece voltar às ofertas.
+- [x] **AC11** — Em 1440 e 390 px, a tela corresponde aos quadros aprovados, sem rolagem horizontal. Foco inicial, ordem do teclado, Esc e atalho para o conteúdo continuam funcionando.
 
 ## Fora de escopo
 
