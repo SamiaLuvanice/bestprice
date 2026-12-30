@@ -14,7 +14,7 @@
 | Documento | Conteúdo |
 |---|---|
 | [README](../README.md) | Setup rápido, execução local e Compose |
-| [Contexto do produto](product-context.md) | Assistência de compras, comparação manual, monitoramento por URL e decisões pendentes |
+| [Contexto do produto](product-context.md) | Ofertas como proposta central, papel do Assistente, retirada do monitoramento e decisões pendentes |
 | [Arquitetura](architecture.md) | Componentes, dependências, requisição, configuração e operação |
 | [Banco de dados](database.md) | Conexão, migrations, tabelas de domínio e proteção RLS de stage |
 | [Fluxo GitHub](github-workflow.md) | Processo de contribuição, CI, sincronização opcional e entrega |

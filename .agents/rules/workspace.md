@@ -5,9 +5,9 @@ alwaysApply: true
 
 # Workspace
 
-Stack: FastAPI (Python 3.13) em backend/, React + TypeScript em frontend/ e PostgreSQL. BestPrice é um produto de monitoramento de preços de anúncios do Mercado Livre Brasil (marketplace exclusivo desta fase, conforme a spec 0013; a premissa anterior era a Amazon) destinado a usuários reais. Priorize simplicidade, qualidade de produção e explicação das decisões.
+Stack: FastAPI (Python 3.13) em backend/, React + TypeScript em frontend/ e PostgreSQL. BestPrice é um produto de descoberta de ofertas do Mercado Livre Brasil (marketplace exclusivo desta fase) destinado a usuários reais. A [spec 0097](../../specs/0097-ofertas-como-proposta-central/spec.md) definiu Ofertas como proposta central e a retirada do monitoramento de preços. Priorize simplicidade, qualidade de produção e explicação das decisões.
 
-Leia [docs/product-context.md](../../docs/product-context.md) antes de definir ou implementar comportamento. Preserve a proposta central: o usuário informa apenas o link uma vez e o acompanhamento passa a ser automático. Não exija cadastro manual dos dados obtidos pela integração. O contexto descreve a direção do produto; consulte a documentação técnica e o código para verificar o que já existe. Atue como engenheiro responsável por evolução incremental; prefira serviços gratuitos/free tier quando adequados, sem comprometer segurança e confiabilidade.
+Leia [docs/product-context.md](../../docs/product-context.md) antes de definir ou implementar comportamento. Preserve a proposta central: a pessoa encontra ofertas, entende o que se sabe sobre o preço e segue para a loja. Não crie nem amplie monitoramento, alertas ou notificações de preço; o código existente permanece até a #535 e só recebe correções necessárias. Não use dados fictícios em Stage ou Produção nem conecte fonte de ofertas sem autorização comprovada em spec. O contexto descreve a direção do produto; consulte a documentação técnica e o código para verificar o que já existe. Atue como engenheiro responsável por evolução incremental; prefira serviços gratuitos/free tier quando adequados, sem comprometer segurança e confiabilidade.
 
 - Diagnóstico com evidência: evidencia.md.
 - API e persistência: architecture.md, backend.md, errors.md.
