@@ -8,5 +8,5 @@
 - [x] AC04, AC05, AC09 e AC10 — Navegação, com teste Red e Green.
 - [x] AC06–AC08 — Estados e textos, com teste Red e Green.
 - [x] AC11 — Comparar com o Figma em desktop e celular e conferir foco e teclado.
-- [ ] Portões, revisão independente, QA e documentação.
+- [x] Portões, revisão independente, conferência dos critérios e documentação.
 - [ ] Integrar o PR, depois de confirmar que nada mais precisa ir para Stage.

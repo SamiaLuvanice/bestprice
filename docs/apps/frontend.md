@@ -585,8 +585,8 @@ provisionada no backend antes do login.
 
 Visitante segue para `/login?returnTo=...` e retorna ao caminho protegido após
 entrar. `safeReturnTo` aceita somente caminhos internos conhecidos, incluindo os
-novos destinos, sem query/fragmento ou escapes. Entrada direta no login leva ao
-dashboard. Logout vai a `/login`; restauração por bfcache revalida a sessão.
+novos destinos, sem query/fragmento ou escapes. Entrada direta no login leva a
+`/app/ofertas` (0098). Logout vai a `/login`; restauração por bfcache revalida a sessão.
 `ResearchArea` e `AccountArea` são isoladas pela chave `user.id`; respostas obsoletas
 são ignoradas após desmontagem. Quando a rota curinga corresponde ao endereço,
 `NotFoundPage` exibe “Este endereço saiu do radar.” mesmo durante a consulta da
@@ -991,7 +991,7 @@ Em Alertas, `ConfiguredAlerts` percorre páginas de monitoramentos para alcança
 | `frontend/src/LoginForm.tsx` | Entrada da 0027: arte e marca, validação própria, “Mostrar senha”, envio único, após falha senha apagada e foco em Senha (0057) e aviso opcional em status estável (0061) |
 | `frontend/src/NotFoundPage.tsx` | 404 público, título e foco da página, ação principal por sessão e ação de voltar |
 | `frontend/src/components/ui/`, `frontend/src/lib/utils.ts`, `frontend/components.json` | Componentes oficiais shadcn/ui, combinação de classes e configuração de geração |
-| `frontend/src/navigation/returnTo.ts` | Allowlist de destinos internos após login ou expiração de sessão |
+| `frontend/src/navigation/returnTo.ts` | Página principal da área logada (`homePath`, 0098) e allowlist de destinos internos após login ou expiração de sessão |
 | `frontend/src/dashboard/AccountArea.tsx` | Orquestra as telas autenticadas, dados, ações e foco; componentes de apresentação não chamam `fetch` |
 | `frontend/src/dashboard/AppHeader.tsx`, `AccountMenu.tsx` | Cabeçalho das rotas anteriores (`/produtos`, `/alertas`), links de rota, seção ativa e menu da conta; não aparece na área com barra lateral (0063) |
 | `frontend/src/dashboard/NotificationBell.tsx`, `useNotifications.ts` | Sino com contador e painel das não lidas; notificações da rota Alertas; marcar como lida |

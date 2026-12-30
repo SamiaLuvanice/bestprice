@@ -85,6 +85,8 @@ function AppRoutes({ clock }: { clock: () => Date }) {
   // 0051/AC06: canonical e descrição por rota, independentes do estado da sessão.
   usePageMeta(location.pathname, signup.availability === 'enabled')
   const requestedReturnTo = safeReturnTo(new URLSearchParams(location.search).get('returnTo'))
+  // Sem destino pedido ou com destino inválido, a entrada leva à página principal (0098/AC01).
+  const entryTarget = requestedReturnTo === '/' ? homePath : requestedReturnTo
   const returnToQuery = requestedReturnTo === '/' ? '' : `?returnTo=${encodeURIComponent(requestedReturnTo)}`
 
   const endSession = useCallback((text: string | null) => {
@@ -109,9 +111,7 @@ function AppRoutes({ clock }: { clock: () => Date }) {
     setBusy(true)
     try {
       const result = await api.login(email, password)
-      const requested = new URLSearchParams(location.search).get('returnTo')
-      const target = requested ? safeReturnTo(requested) : homePath
-      setPostLoginTarget(target)
+      setPostLoginTarget(entryTarget)
       settleSession(result)
     } catch (failure) {
       setGuestMessage(loginMessage(failure))
@@ -125,7 +125,7 @@ function AppRoutes({ clock }: { clock: () => Date }) {
   // 0048/AC02: a sessão já veio no 201; segue ao destino válido como o login, sem novo login.
   function signedUp(result: User) {
     setGuestMessage(null)
-    setPostLoginTarget(requestedReturnTo === '/' ? homePath : requestedReturnTo)
+    setPostLoginTarget(entryTarget)
     settleSession(result)
   }
 
@@ -181,7 +181,7 @@ function AppRoutes({ clock }: { clock: () => Date }) {
     : <Navigate to={logoutRedirect ? '/login' : `/login?returnTo=${encodeURIComponent(location.pathname)}`} replace />
 
   // 0050: quem já tem sessão em Entrar ou Criar conta segue ao returnTo seguro, ou ao destino padrão.
-  const signedInTarget = postLoginTarget ?? (requestedReturnTo === '/' ? homePath : requestedReturnTo)
+  const signedInTarget = postLoginTarget ?? entryTarget
   return <Routes>
     <Route path="/login" element={showLogin ? loginPage : sessionPage ?? <Navigate to={signedInTarget} replace />} />
     <Route path="/cadastro" element={showSignup ? signupPage : sessionPage ?? <Navigate to={signedInTarget} replace />} />

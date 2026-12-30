@@ -141,7 +141,7 @@ for (const [name, path, state] of scenarios) {
       .or(brandRoot.getByRole('link', { name: 'BestPrice — Início', exact: true }))
       .or(brandRoot.getByRole('link', { name: 'BestPrice AI — Início', exact: true }))
       .or(brandRoot.getByRole('link', { name: 'BestPrice AI — Dashboard', exact: true }))
-      // Shell interno (ResearchArea, desde fb46498): a marca leva ao assistente.
+      // Shell interno (ResearchArea): a marca leva às ofertas (0098).
       .or(brandRoot.getByRole('link', { name: 'BestPrice IA — Ofertas', exact: true })).filter({ visible: true })
     await expect(brand).toHaveCount(1)
     await expect(brand).toBeVisible()

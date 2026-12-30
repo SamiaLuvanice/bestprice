@@ -52,8 +52,8 @@ Na simplificação local da spec 0044, o acesso aos recentes começa recolhido n
 dois tamanhos e reutiliza `useDisclosure`, com foco e rascunho preservados. A
 composição e os textos mudam somente no frontend; contrato e dependências ficam
 na fronteira existente. Ver [guia frontend](apps/frontend.md#assistente-e-navegação-compartilhada--specs-0040-e-0044).
-Sidebar/header e atalhos móveis oferecem Assistente, Histórico e Monitoramento;
-dashboard e comparador permanecem acessíveis por suas rotas. Na revisão local
+Sidebar e atalhos móveis oferecem Ofertas, Assistente e Histórico (0098);
+dashboard, comparador e monitoramento permanecem acessíveis por suas rotas. Na revisão local
 0045, `HistoryPage` lista apenas conversas por `/api/research` com
 `kind=conversation`, busca por título e páginas de 20 registros. Cards retomam a
 conversa por ID e a exclusão usa a rota existente de conversas; a API e as

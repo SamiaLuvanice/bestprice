@@ -41,6 +41,7 @@ it('preserva o destino protegido durante login e recarga', async () => {
   await screen.findByRole('button', { name: 'Entrar' })
   expect(window.location.pathname).toBe('/login')
   expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/produtos/tracking-1')
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Entrar na sua conta' })).toHaveFocus())
   const user = userEvent.setup()
   await user.type(screen.getByLabelText('E-mail'), 'pessoa@example.com')
   await user.type(screen.getByLabelText('Senha'), 'senha-segura')
@@ -166,7 +167,7 @@ it('falha ao interromper mantém detalhe, URL e foco na ação', async () => {
   await waitFor(() => expect(screen.getByRole('button', { name: 'Parar de monitorar' })).toHaveFocus())
 })
 
-it('login ignora retorno externo e não entra em ciclo com /login', async () => {
+it('login ignora retorno externo e leva às ofertas (0098/AC01)', async () => {
   fakeApi((url, init) => {
     if (url === '/api/auth/me') return reply(401, apiError('unauthenticated', 'Entre.'))
     if (url === '/api/auth/login' && init?.method === 'POST') return reply(200, { id: 'user-1', email: 'pessoa@example.com' })
@@ -181,8 +182,8 @@ it('login ignora retorno externo e não entra em ciclo com /login', async () => 
   await user.type(screen.getByLabelText('Senha'), 'senha-segura')
   expect(screen.getByLabelText('E-mail')).toHaveValue('pessoa@example.com')
   await user.click(screen.getByRole('button', { name: 'Entrar' }))
-  await waitFor(() => expect(window.location.pathname).toBe('/'))
-  expect(await screen.findByRole('heading', { name: 'Pare de dar F5 no preço.', level: 1 })).toBeInTheDocument()
+  await waitFor(() => expect(window.location.pathname).toBe('/app/ofertas'))
+  expect(await screen.findByRole('heading', { name: 'Ofertas', level: 1 })).toBeInTheDocument()
 })
 
 it('abrir notificação navega ao monitoramento sem marcá-la como lida', async () => {

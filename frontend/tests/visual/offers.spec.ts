@@ -130,6 +130,9 @@ test('página principal: ordem do menu, marca e atalho para o conteúdo (0098)',
   const skip = page.getByRole('link', { name: 'Pular para o conteúdo' })
   await skip.focus()
   await expect(skip).toBeInViewport()
+  await skip.press('Enter')
+  await expect(page).toHaveURL(/#research-content$/)
+  await expect(page.locator('#research-content')).toBeInViewport()
   await fit(page)
 })
 

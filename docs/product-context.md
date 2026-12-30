@@ -81,8 +81,8 @@ permanece `pronta`, sem integração, CI ou deploy presumidos.
 
 Na implementação local da [spec 0040](../specs/0040-assistente-ia-com-robo/spec.md),
 o Assistente passa a apresentar o robô original e até quatro conversas recentes
-obtidas da API existente. O shell interno acompanha o Figma atual com Assistente,
-Histórico e Monitoramento; a saída de dashboard e comparador dessa navegação não
+obtidas da API existente. O menu interno tem Ofertas, Assistente e
+Histórico desde a [0098](../specs/0098-ofertas-como-pagina-principal/spec.md); a saída de dashboard e comparador dessa navegação não
 remove suas páginas, dados ou APIs. Chat, retenção, privacidade e disponibilidade
 da IA conservam as regras acima. Essa entrega de frontend tem validação local
 controlada e ainda não comprova integração ou publicação em ambiente externo.
