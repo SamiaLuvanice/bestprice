@@ -3,7 +3,7 @@ numero: 0094
 titulo: Sonda de Stage tolerante ao despertar da API
 tipo: melhoria
 prioridade: P2
-status: pronta
+status: implementada
 toca: [infraestrutura]
 depende_de: [0067, 0093]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/523
@@ -24,7 +24,7 @@ indeterminada porque a resposta não foi registrada com os cabeçalhos de diagn�
   a janela de espera.
 - [x] **AC03.** Cada tentativa registra status, duração e os valores reconhecidos de
   `x-render-routing` e `Retry-After`, sem expor URL, corpo ou outros cabeçalhos.
-- [ ] **AC04.** O próximo disparo automático após a integração executa a sonda revisada em Stage
+- [x] **AC04.** O próximo disparo automático após a integração executa a sonda revisada em Stage
   com os planos gratuitos existentes.
 
 O agendamento, os sinais do banco e o contrato de `/api/health` seguem as specs existentes.

@@ -20,6 +20,18 @@ independente confirmou o CLI e aprovou depois da inclusão dos formatos legados 
 
 ## Stage
 
-**AC04 pendente de integração em `develop`.** Conferir a primeira execução automática do
-Cloudflare no SHA que contém a mudança, os registros por tentativa e a decisão do alerta.
-Os cenários com 429 são demonstrados com dublês para preservar a API de Stage.
+**AC04 confirmado em 30/12/2026.** O [PR #524](https://github.com/SamiaLuvanice/bestprice/pull/524)
+entrou em `develop` às 12:05:57 UTC, no commit `47c2453`. O
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/52746412116)
+passou. O [primeiro disparo automático](https://github.com/SamiaLuvanice/bestprice/actions/runs/52750725567)
+veio do Cloudflare às 12:32:52 UTC, executou o commit descendente `5e84583` e terminou com sucesso.
+
+```text
+Tentativa 1/4: HTTP 200, duração 1250 ms, x-render-routing=-, retry-after=-
+Health público: 200
+READINESS_EXIT_CODE: 0
+Sinais com falha: nenhum; ação: none
+```
+
+O ciclo usou os mesmos serviços gratuitos. As respostas 429 transitória e persistente foram
+simuladas nos testes locais e no CI, sem provocar erros na API de Stage.
