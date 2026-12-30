@@ -699,3 +699,28 @@ def test_price_response(research_client, fake_provider, price_response, mode):
     else:
         assert response.status_code == 200
         assert response.json()[field]["content"] == expected
+
+
+def test_comparison_sends_calculated_facts_without_user_text_outside_the_data(research_client, fake_provider):
+    client, _, _ = research_client
+    payload = comparison_payload()
+    payload["products"] = [
+        {"name": "Drone Vento", "details": "Peso de 1.200 g", "price": "219.00", "currency": "BRL", "url": None},
+        {"name": "Drone Brisa", "details": "Peso de 1,1 kg", "price": "159.00", "currency": "BRL", "url": None},
+    ]
+    saved = client.post("/api/comparisons", json=payload).json()
+    response = client.post(f"/api/comparisons/{saved['id']}/analyze", json={"request_id": str(uuid4()), "version": 1})
+    assert response.status_code == 200
+    assert response.json()["products"] == saved["products"]
+    trusted, data = fake_provider.calls[0][0]["content"].split("<dados>")
+    assert "Produto 2 (R$ 159,00) < Produto 1 (R$ 219,00)" in trusted
+    assert "Produto 2 (1.100 g) < Produto 1 (1.200 g)" in trusted
+    assert "Drone" not in trusted
+    assert data.index('"product": 1') < data.index("Drone Vento") < data.index('"product": 2') < data.index("Drone Brisa")
+
+
+def test_comparison_without_calculable_data_sends_no_facts(research_client, fake_provider):
+    client, _, _ = research_client
+    saved = client.post("/api/comparisons", json=comparison_payload()).json()
+    client.post(f"/api/comparisons/{saved['id']}/analyze", json={"request_id": str(uuid4()), "version": 1})
+    assert "Fatos calculados" not in fake_provider.calls[0][0]["content"]
