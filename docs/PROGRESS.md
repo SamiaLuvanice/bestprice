@@ -9,10 +9,12 @@ Ver [verificação e limites](../specs/0095-respostas-fixas-e-escopo-do-assisten
 
 ## 0094 — Sonda de Stage tolerante ao despertar da API
 
-**30/12/2026 — pronta.** A [spec da #523](../specs/0094-sonda-stage-tolerante/spec.md)
+**30/12/2026 — implementada.** A [spec da #523](../specs/0094-sonda-stage-tolerante/spec.md)
 mantém até quatro tentativas, trata o `Retry-After` e registra o resultado de cada
 sondagem. Os testes confirmam recuperação de 429 sem alerta e alerta quando o 429
-persiste. Faltam a integração em `develop` e o primeiro ciclo automático com a mudança.
+persiste. O [PR #524](https://github.com/SamiaLuvanice/bestprice/pull/524) entrou em `develop`.
+No [primeiro ciclo automático](https://github.com/SamiaLuvanice/bestprice/actions/runs/52750725567),
+a API respondeu HTTP 200 na primeira tentativa, em 1,25 s, e nenhum alerta foi aberto.
 Ver [verificação](../specs/0094-sonda-stage-tolerante/verification.md).
 
 ## 0093 — Agendamento confiável do monitoramento em Stage
