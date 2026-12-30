@@ -3,7 +3,7 @@ numero: 0092
 titulo: Fatos calculados na comparação
 tipo: melhoria
 prioridade: P2
-status: pronta
+status: implementada
 toca: [backend]
 depende_de: [0034]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/517
@@ -35,4 +35,4 @@ Preço por quilo ou litro, outras grandezas, exibir os cálculos na tela, corrig
 
 ## Perguntas em aberto
 
-- Os cálculos orientam a IA, mas não garantem que ela os siga. O efeito precisa ser medido com o modelo real.
+- Os cálculos orientam a IA, mas não garantem que ela os siga. No teste de 30/12/2026 não houve erro de ordem nem de unidade; ver `verification.md`.

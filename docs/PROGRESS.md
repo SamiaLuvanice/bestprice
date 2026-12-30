@@ -2,9 +2,9 @@
 
 ## 0095 — Respostas fixas e escopo do assistente
 
-**30/12/2026 — em revisão.** A [spec da #525](../specs/0095-respostas-fixas-e-escopo-do-assistente/spec.md)
+**30/12/2026 — implementada.** A [spec da #525](../specs/0095-respostas-fixas-e-escopo-do-assistente/spec.md)
 responde com texto fixo às perguntas sobre o produto, sem IA nem cota, e bloqueia promessas de compra,
-monitoramento, alerta ou cupom. Pendentes: aprovação do texto de privacidade e revisão independente.
+monitoramento, alerta ou cupom. A responsável pelo produto aprovou o texto de privacidade.
 Ver [verificação e limites](../specs/0095-respostas-fixas-e-escopo-do-assistente/verification.md).
 
 ## 0094 — Sonda de Stage tolerante ao despertar da API
@@ -25,9 +25,9 @@ dias em Stage. Ver [evidência e limites](../specs/0093-agendamento-confiavel-st
 
 ## 0092 — Fatos calculados na comparação
 
-**28/12/2026 — em revisão.** A [spec da #517](../specs/0092-fatos-calculados-na-comparacao/spec.md)
+**30/12/2026 — implementada.** A [spec da #517](../specs/0092-fatos-calculados-na-comparacao/spec.md)
 ordena os preços e converte massas e volumes antes de chamar o Gemini, sem mudar o contrato da API.
-Pendentes: revisão independente e medição com o modelo real.
+A medição com o modelo real levou à correção da #528: a IA chamava de verificado o preço informado.
 Ver [verificação e limites](../specs/0092-fatos-calculados-na-comparacao/verification.md).
 
 ## 0091 — Favoritos privados de ofertas
