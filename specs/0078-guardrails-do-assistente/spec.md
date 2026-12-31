@@ -11,6 +11,8 @@ agente_sugerido: fullstack
 ---
 # Guardrails do assistente
 
+> **Revisada pela [0100](../0100-assistente-sem-monitoramento/spec.md)** em 31/12/2026: o Assistente não orienta mais a monitorar preços nem a criar alertas.
+
 Pessoas que pesquisam compras podem compartilhar dados pessoais inadvertidamente ou receber conteúdo inseguro vindo do modelo ou da pesquisa web.
 
 ## Critérios de aceite

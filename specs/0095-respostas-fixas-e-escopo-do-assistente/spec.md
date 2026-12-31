@@ -12,6 +12,8 @@ agente_sugerido: backend
 
 # 0095 — Respostas fixas e escopo do assistente
 
+> **Revisada pela [0100](../0100-assistente-sem-monitoramento/spec.md)** em 31/12/2026: o Assistente não orienta mais a monitorar preços nem a criar alertas.
+
 ## Problema
 
 Perguntas sobre o próprio BestPrice vão para a IA, que não conhece as regras do produto e pode inventar. No teste de 25/12/2026, ela disse que um monitoramento “foi criado com sucesso” sem nada ter sido criado e garantiu sigilo sem conhecer a política de privacidade. A pessoa pode ficar esperando um aviso que nunca virá.
