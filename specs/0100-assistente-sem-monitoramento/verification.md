@@ -47,5 +47,10 @@ A terceira revisão (`08fef03`) aprovou a entrega, sem achado que bloqueie o mer
 - Portões do frontend não executados, pois nada mudou nele.
 - Nenhuma chamada ao Gemini real nem teste na tela. O efeito das novas instruções nas respostas reais não foi medido.
 - As regras cobrem expressões conhecidas. “Quero ser avisado quando o preço cair” ainda vai para a IA, e “A plataforma monitora os preços”, sem citar o BestPrice, não é bloqueada.
-- Ainda escapam “Você receberá um alerta do BestPrice”, “Você será avisado pelo BestPrice” “Se o preço cair o BestPrice avisa” e “Vou te avisar quando chegar a R$ 500”.
+- Ainda escapam “Você receberá um alerta do BestPrice”, “Você será avisado pelo BestPrice”, “Se o preço cair o BestPrice avisa” e “Vou te avisar quando chegar a R$ 500”.
 - Pode haver engano em frases raras: “link simbólico que não funciona” recebe o texto de link recusado, e “Como ativar o monitoramento do sono no relógio?” recebe o de monitoramento. São bloqueadas sem necessidade “No Amazon, crie alertas e compare no BestPrice”, “Defina seu preço-alvo e procure ofertas no BestPrice” e “Configurar alertas deixou de existir no BestPrice”.
+
+## Integração
+
+O [PR #545](https://github.com/SamiaLuvanice/bestprice/pull/545) entrou em `develop` em 31/12/2026 (`5179865`), e o
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/52977285323) passou.
