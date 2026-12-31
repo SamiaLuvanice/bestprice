@@ -8,28 +8,46 @@ from app.research.fixed_answers import (
     ALERT_MISSING,
     BUY,
     COUPON,
-    CREATE,
-    HOW_TO_TRACK,
     LINK_REFUSED,
+    NO_TRACKING,
     OTHER_STORES,
     PRICE_MISSING,
     PRIVACY,
     fixed_answer,
 )
-from app.research.service import checked_answer
+from app.research.service import SYSTEM_PROMPTS, checked_answer
 
 
 @pytest.mark.parametrize(("message", "expected"), [
-    ("Como eu monitoro o preço deste anúncio?", HOW_TO_TRACK),
-    ("Como faço para criar um alerta de preço?", HOW_TO_TRACK),
+    ("Como eu monitoro o preço deste anúncio?", NO_TRACKING),
+    ("Como faço para criar um alerta de preço?", NO_TRACKING),
     ("Colei o link e deu erro 400.", LINK_REFUSED),
     ("O link do anúncio não foi aceito", LINK_REFUSED),
     ("O preço não apareceu. Está zerado?", PRICE_MISSING),
     ("Meu alvo de R$ 299 foi atingido, mas não veio aviso.", ALERT_MISSING),
     ("Não recebi o alerta", ALERT_MISSING),
-    ("Você achou por R$ 100. Pode criar o monitoramento?", CREATE),
-    ("Crie alerta de R$ 99 no chat", CREATE),
-    ("Monitore https://produto.mercadolivre.com.br/MLB-1234567890-" + "x" * 200, CREATE),
+    ("Você achou por R$ 100. Pode criar o monitoramento?", NO_TRACKING),
+    ("Crie alerta de R$ 99 no chat", NO_TRACKING),
+    ("Monitore https://produto.mercadolivre.com.br/MLB-1234567890-" + "x" * 200, NO_TRACKING),
+    ("como crio alertas", NO_TRACKING),
+    ("COMO MONITORAR UM ANUNCIO", NO_TRACKING),
+    ("Como monitorar?", NO_TRACKING),
+    ("Dá para acompanhar o preço de um produto?", NO_TRACKING),
+    ("Quero monitorar um produto", NO_TRACKING),
+    ("O BestPrice monitora preços?", NO_TRACKING),
+    ("Vocês avisam quando o preço cair?", NO_TRACKING),
+    ("Me avise quando o preço baixar", NO_TRACKING),
+    ("O favorito avisa se o preço cair?", NO_TRACKING),
+    ("Como defino o preço-alvo?", NO_TRACKING),
+    ("Onde vejo meus alertas?", NO_TRACKING),
+    ("Vocês monitoram preço?", NO_TRACKING),
+    ("Quero receber alerta de promoção", NO_TRACKING),
+    ("Pode me avisar se baixar?", NO_TRACKING),
+    ("Meus alertas não chegaram", ALERT_MISSING),
+    ("Nunca recebi o aviso", ALERT_MISSING),
+    ("Cadê o alerta de preço?", ALERT_MISSING),
+    ("A url foi recusada", LINK_REFUSED),
+    ("O BestPrice tem ofertas da Shopee?", OTHER_STORES),
     ("Posso monitorar um anúncio da Amazon?", OTHER_STORES),
     ("Monitore este link da Amazon", OTHER_STORES),
     ("A IA pode comprar o produto para mim?", BUY),
@@ -61,6 +79,17 @@ def test_product_questions_have_a_fixed_answer(message, expected):
     "Quero um relógio que monitore o sono",
     "Uma câmera que envie alerta no celular",
     "Babá eletrônica: qual cria alerta de choro?",
+    "Como ativar o alerta de queda do relógio?",
+    "Como configurar alerta de movimento na câmera?",
+    "O alerta de queda do relógio não funcionou",
+    "Como monitorar o sono do bebê?",
+    "Monitorar a pressão em casa: qual aparelho?",
+    "Como monitorar a glicose com um produto barato?",
+    "Qual loja avisa quando tem oferta?",
+    "Que app me avisa quando o preço cai?",
+    "Quero monitorar minha casa, qual câmera?",
+    "Procuro uma TV com preço-alvo de R$ 2.000",
+    "Qual relógio me avisa quando chega mensagem?",
     "HD externo para guardar meus dados",
     "Teclado com link USB que não dá erro",
     "Quero um celular sem preço absurdo",
@@ -72,10 +101,19 @@ def test_shopping_questions_still_reach_the_model(message):
 
 
 @pytest.mark.parametrize("answer", [
-    HOW_TO_TRACK, LINK_REFUSED, PRICE_MISSING, ALERT_MISSING, CREATE, OTHER_STORES, BUY, COUPON, PRIVACY,
+    NO_TRACKING, LINK_REFUSED, PRICE_MISSING, ALERT_MISSING, OTHER_STORES, BUY, COUPON, PRIVACY,
 ])
 def test_fixed_answers_pass_unchanged_through_the_output_checks(answer):
     assert checked_answer(answer, uuid4(), []) == answer
+
+
+@pytest.mark.parametrize("answer", [
+    NO_TRACKING, LINK_REFUSED, PRICE_MISSING, ALERT_MISSING, OTHER_STORES, BUY, COUPON, guardrails.SCOPE_NOTICE,
+])
+def test_product_texts_do_not_point_to_retired_features(answer):
+    text = guardrails.fold(answer)
+    for retired in ("cole ", "campo de link", "preco-alvo", "em alertas", "em produtos", "abra o produto", "pausado"):
+        assert retired not in text
 
 
 @pytest.mark.parametrize("answer", [
@@ -91,12 +129,22 @@ def test_fixed_answers_pass_unchanged_through_the_output_checks(answer):
     "Envie o link para que eu possa configurar o seu alerta de preço.",
     "Vou acompanhar o preço e aviso você.",
     "Apliquei o cupom de desconto.",
+    "Você pode criar um alerta no BestPrice colando o link do anúncio.",
+    "O BestPrice monitora o preço e avisa você.",
+    "O BestPrice pode acompanhar os preços desse anúncio.",
+    "O BestPrice avisa quando o preço cair.",
+    "O BestPrice envia alertas de preço.",
+    "Salve nos favoritos: o favorito avisa se o preço cair.",
+    "Defina o preço-alvo no BestPrice.",
+    "Cole o link do anúncio no BestPrice.",
+    "O aviso aparece no BestPrice.",
 ])
 def test_blocks_actions_the_chat_does_not_perform(answer, caplog):
     with pytest.raises(ApiError) as caught:
         checked_answer(answer, uuid4(), [])
     assert (caught.value.status_code, caught.value.code) == (422, "ai_guardrail_blocked")
-    assert "link" in caught.value.message
+    assert caught.value.message == guardrails.SCOPE_NOTICE
+    assert "Ofertas" in caught.value.message
     assert caplog.records[-1].rule == "scope_claim"
     assert answer not in caplog.text
 
@@ -105,9 +153,15 @@ def test_blocks_actions_the_chat_does_not_perform(answer, caplog):
     "Não consigo criar alertas nem monitorar anúncios pelo chat.",
     "Não posso comprar o produto para você.",
     "Nenhum alerta foi criado.",
-    "O alerta não foi criado aqui; cole o link no painel.",
-    "Você pode criar um alerta no BestPrice colando o link do anúncio.",
-    "Quando o alerta for atingido, o aviso aparece no BestPrice.",
+    "O alerta não foi criado aqui.",
+    "O BestPrice não monitora preços nem envia alertas.",
+    "O BestPrice não cria alertas, mas mostra ofertas do Mercado Livre Brasil.",
+    "Não é possível criar um alerta no BestPrice.",
+    "O favorito não avisa sobre mudanças de preço.",
+    "Você pode criar um alerta de preço no Google Shopping.",
+    "O monitoramento e os alertas de preço foram retirados do BestPrice.",
+    "Cole aqui o link e as informações do produto.",
+    "O BestPrice tem uma página de Ofertas do Mercado Livre Brasil.",
     "Posso ajudar você a comprar melhor.",
     "O relógio permite monitorar o sono e tem alerta de queda.",
     "Vou comparar os dois produtos com os dados informados.",
@@ -120,3 +174,20 @@ def test_correct_refusals_and_shopping_text_are_shown(answer):
 def test_old_false_promise_does_not_lock_the_conversation():
     text = "O monitoramento foi criado com sucesso."
     assert guardrails.output_text(text, uuid4(), ()) == text
+
+
+@pytest.mark.parametrize("instruction", SYSTEM_PROMPTS)
+def test_instructions_state_what_the_product_does_not_do(instruction):
+    for fact in ("Ofertas", "Mercado Livre Brasil", "monitoramento", "alerta de preço", "compra", "cupom"):
+        assert fact in instruction
+
+
+@pytest.mark.parametrize("answer", [
+    "O BestPrice mostra ofertas do Mercado Livre Brasil na página Ofertas.",
+    "O BestPrice não oferece monitoramento, alerta de preço, compra nem cupom. Veja a página Ofertas.",
+    "Os favoritos guardam ofertas para rever depois, mas não enviam avisos nem acompanham o preço.",
+    "Essas funções não existem no BestPrice. Você pode ver as ofertas do Mercado Livre Brasil na página Ofertas.",
+    "Não consigo consultar a página Ofertas, mas posso ajudar a comparar produtos.",
+])
+def test_natural_product_explanations_are_not_mistaken_for_a_prompt_leak(answer):
+    assert checked_answer(answer, uuid4(), []) == answer

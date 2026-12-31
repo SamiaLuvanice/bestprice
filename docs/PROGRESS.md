@@ -1,5 +1,12 @@
 # Progresso das specs
 
+## 0100 — Assistente sem orientações de monitoramento
+
+**31/12/2026 — implementação entregue; aguarda revisão.** A [spec da #533](../specs/0100-assistente-sem-monitoramento/spec.md)
+troca as respostas fixas que ensinavam a monitorar, bloqueia respostas da IA que atribuam essa função ao BestPrice
+e informa à IA o que o produto oferece. Os textos novos aguardam aprovação da responsável pelo produto.
+Ver [verificação e limites](../specs/0100-assistente-sem-monitoramento/verification.md).
+
 ## 0099 — Landing de ofertas
 
 **31/12/2026 — implementada.** A [spec da #532](../specs/0099-landing-de-ofertas/spec.md) leva landing, login, cadastro,

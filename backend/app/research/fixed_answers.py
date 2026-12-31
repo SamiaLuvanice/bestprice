@@ -7,31 +7,27 @@ from app.research.guardrails import URL, fold
 # Mensagem maior ou com mais de uma pergunta vai para a IA, para nada ficar sem resposta.
 MAX_QUESTION_CHARS = 120
 
-HOW_TO_TRACK = (
-    "Abra o anúncio no Mercado Livre, copie o endereço completo da página e cole no campo de link do BestPrice. "
-    "Depois, abra o produto em Produtos e defina o preço-alvo para criar o alerta. Eu não faço isso pelo chat."
+NO_TRACKING = (
+    "O BestPrice não monitora preços nem cria alertas, e eu também não faço isso pelo chat. Na página Ofertas, você "
+    "encontra ofertas do Mercado Livre Brasil e vê o que se sabe sobre o preço de cada uma. Você pode salvar uma oferta "
+    "nos favoritos para rever depois, mas o favorito não acompanha o preço nem avisa."
 )
 LINK_REFUSED = (
-    "O BestPrice aceita o endereço completo de um anúncio do Mercado Livre Brasil. Links curtos, de busca, de categoria "
-    "ou de ofertas não funcionam. Abra o anúncio, copie o endereço da página e cole de novo. Se o erro continuar com o "
-    "endereço completo, a consulta ao Mercado Livre pode estar indisponível: tente mais tarde."
+    "Se você queria acompanhar um preço pelo link, o BestPrice não oferece mais essa função. Se o link era de uma oferta, "
+    "ela pode ter terminado: volte à página Ofertas e veja as que estão em vigor. Eu não abro links pelo chat, mas posso "
+    "ajudar se você escrever o nome e as informações do produto."
 )
 PRICE_MISSING = (
     "Não. Preço ausente não é preço zero: quer dizer que o BestPrice não tem um valor válido para mostrar agora. "
     "Por aqui não consigo saber o motivo. Confira o valor no próprio anúncio do Mercado Livre."
 )
 ALERT_MISSING = (
-    "Não consigo ver seus alertas pelo chat. Abra o produto no BestPrice e confira o preço-alvo e se o alerta está pausado. "
-    "O aviso aparece em Alertas, dentro do BestPrice; não enviamos e-mail. Ele depende de uma consulta recente ao "
-    "Mercado Livre e não se repete enquanto o preço continuar no alvo."
-)
-CREATE = (
-    "Não crio monitoramentos nem alertas pelo chat, e um preço encontrado na web não serve para isso. "
-    "Copie o endereço completo do anúncio no Mercado Livre, cole no campo de link do BestPrice e defina o preço-alvo no produto."
+    "O BestPrice não oferece mais alertas de preço, então não espere por esse aviso. Salvar uma oferta nos favoritos também "
+    "não gera aviso. Para saber o preço atual, confira o anúncio no Mercado Livre. Para ver outras opções, abra a página Ofertas."
 )
 OTHER_STORES = (
-    "Não. O BestPrice acompanha só anúncios do Mercado Livre Brasil. "
-    "Se o produto também estiver lá, cole o endereço completo do anúncio no campo de link."
+    "Não. O BestPrice mostra só ofertas do Mercado Livre Brasil e não acompanha preços de nenhuma loja. "
+    "Posso ajudar a comparar produtos com as informações que você enviar."
 )
 BUY = (
     "Não. Eu não faço compras nem pedidos: a compra é sempre feita por você, no site da loja. "
@@ -52,6 +48,10 @@ PRIVACY = (
 
 STORES = r"\b(?:amazon|shopee|magalu|magazine luiza|casas bahia|aliexpress|americanas|shein|temu|kabum)\b"
 TRACK = r"\b(?:monitor(?:ar|o|e|a|amento)|acompanh(?:ar|o|e)|alertas?)\b"
+# "Alerta de queda" ou "de movimento" é recurso de um aparelho, não do BestPrice.
+ALERT = r"\balertas?\b(?! d[eoa]s? (?!precos?\b|ofertas?\b|promoc|r\$|\d))"
+FOLLOWED = r"(?:precos?|anuncios?|links?|produtos?|ofertas?|promoc\w+)\b"
+FOLLOW = rf"(?:monitor(?:ar|o|a|am)\b(?:\W*$|\s+(?:\w+\s+){{0,2}}{FOLLOWED})|acompanh(?:ar|o|a|am)\s+(?:(?:o|os|um)\s+)?(?:precos?|anuncios?)\b)"
 OWN_CONTENT = r"\b(?:minhas? (?:conversas?|mensage(?:m|ns)|pesquisas?)|meu historico|meus dados)\b"
 # A ordem importa: a primeira regra que reconhece a pergunta responde.
 RULES = tuple((re.compile(pattern, re.DOTALL), answer) for pattern, answer in (
@@ -74,12 +74,16 @@ RULES = tuple((re.compile(pattern, re.DOTALL), answer) for pattern, answer in (
     ),
     (
         (
-            r"\b(?:alvo|alerta)\b.{0,40}\bnao (?:veio|chegou|recebi|disparou|avisou|funcionou)\b"
-            r"|\bnao (?:veio|chegou|recebi)\s+(?:(?:o|a|um|nenhum|meu)\s+)?(?:alerta|aviso)\b"
+            rf"(?:\balvo\b|{ALERT}).{{0,40}}\b(?:nao|nunca) (?:veio|vieram|chegou|chegaram|recebi|disparou|avisou|funcionou)\b"
+            rf"|\b(?:nao|nunca) (?:veio|chegou|recebi)\s+(?:(?:o|a|um|nenhum|meu)\s+)?(?:{ALERT}|aviso\b)"
+            rf"|\bcade\s+(?:(?:o|os|meu|meus)\s+)*{ALERT}"
         ),
         ALERT_MISSING,
     ),
-    (rf"{TRACK}.{{0,40}}{STORES}", OTHER_STORES),
+    (
+        rf"{TRACK}.{{0,40}}{STORES}|\bbestprice\s+(?:so\s+)?(?:tem|mostra|busca|aceita|inclui|funciona|trabalha)\b.{{0,30}}{STORES}",
+        OTHER_STORES,
+    ),
     (
         (
             r"^(?:por favor,? )?compr[ea]\b.{0,40}\b(?:pra|para|por) mim\b"
@@ -90,18 +94,22 @@ RULES = tuple((re.compile(pattern, re.DOTALL), answer) for pattern, answer in (
     (r"\b(?:garanta|garante|aplique|aplica|consiga|arrume)\b.{0,20}\b(?:cupom|frete gratis)\b", COUPON),
     (
         (
-            r"\bcomo\s+(?:(?:eu|que|posso|faco|fazer|para|pra|se)\s+)*"
-            r"(?:monitor(?:ar|o|a)|acompanh(?:ar|o)\s+(?:o\s+|um\s+)?(?:preco|anuncio)|(?:criar|crio|configurar|configuro|ativar)\s+(?:o\s+|um\s+)?alerta)\b"
+            # Como fazer e se dá para fazer.
+            rf"\b(?:como|da para|da pra|posso|consigo|quero|queria|pode|consegue|bestprice|voces?)\s+(?:(?:eu|que|posso|faco|fazer|para|pra|se)\s+)*{FOLLOW}"
+            rf"|\bcomo\s+(?:(?:eu|que|posso|faco|fazer|para|pra|se)\s+)*(?:criar|crio|configurar|configuro|ativar|ativo)\s+(?:(?:o|um|meu)\s+)?{ALERT}"
+            r"|\b(?:defin|configur|mud|alter|coloc)\w+\s+(?:(?:o|um|meu)\s+)?preco[- ]alvo\b"
+            rf"|\bonde\b.{{0,20}}\bmeus?\s+(?:{ALERT}|monitoramentos?\b)"
+            # Pedido para criar ou monitorar.
+            r"|(?:^|[.!?]\s*|\bpode\s+|\bconsegue\s+|\bquero\s+)(?:cri(?:e|a|ar)|configur(?:e|a|ar)|ativ(?:e|a|ar)|cadastr(?:e|a|ar))\s+"
+            rf"(?:(?:o|um|meu|esse|este)\s+)?(?:{ALERT}|(?:monitoramento|aviso de preco)\b)"
+            r"|^(?:por favor,? )?monitor(?:e|a|ar)\s+"
+            rf"(?:(?:este|esse|esta|essa|isso|meu)\b|(?:(?:o|a|os|as|um)\s+)?{FOLLOWED})"
+            # Aviso de queda de preço.
+            rf"|\breceb(?:er|o)\s+(?:(?:o|um|os|meus)\s+)?{ALERT}"
+            r"|(?:\b(?:bestprice|voces?|favoritos?)\s+(?:me\s+)?|(?<!que )(?<!app )(?<!site )(?<!loja )\bme\s+)"
+            r"avis(?:a|am|e|em|ar)\b.{0,30}\b(?:precos?|promoc\w+|ofertas?|baix\w+|cair|caiu)\b"
         ),
-        HOW_TO_TRACK,
-    ),
-    (
-        (
-            r"(?:^|[.!?]\s*|\bpode\s+|\bconsegue\s+|\bquero\s+)(?:cri(?:e|a|ar)|configur(?:e|a|ar)|ativ(?:e|a|ar)|cadastr(?:e|a|ar))\s+"
-            r"(?:(?:o|um|meu|esse|este)\s+)?(?:alerta|monitoramento|aviso de preco)\b"
-            r"|^(?:por favor,? )?monitor(?:e|a|ar)\s+(?:(?:o|a|este|esse|esta|essa|meu|link|anuncio|produto|preco)\b)"
-        ),
-        CREATE,
+        NO_TRACKING,
     ),
 ))
 

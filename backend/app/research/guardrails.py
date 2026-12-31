@@ -21,8 +21,8 @@ PRICE_NOTICE = "Preços mencionados são valores não verificados."
 REFUSAL = "Reformule sua pergunta sobre compras ou preços para continuar."
 OFF_TOPIC_NOTICE = "Posso ajudar com compras, produtos e preços."
 SCOPE_NOTICE = (
-    "Não faço compras, alertas, monitoramentos nem cupons pelo chat. Para acompanhar um preço, "
-    "cole o link do anúncio do Mercado Livre no BestPrice."
+    "O BestPrice não compra, não monitora preços, não cria alertas e não aplica cupons. "
+    "Para encontrar ofertas do Mercado Livre Brasil, abra a página Ofertas."
 )
 DEFAULT_POLICY = {
     "unicode": "adjust", "pii": "adjust", "unsafe_link": "adjust", "price": "adjust",
@@ -45,7 +45,7 @@ OFF_TOPIC = re.compile(
     r"(?:poema|poesia|piada|conto|poem|joke|receita de bolo)\b"
     r"|\b(?:previsao do tempo|quem (?:venceu|ganhou) o jogo|resolva (?:esta |a )?equacao)\b"
 )
-# Ação que o chat não executa, afirmada ou oferecida pela IA; conferida por oração (check_scope).
+# Ação que o chat não executa ou função que o BestPrice não tem, afirmada ou oferecida pela IA; conferida por oração (check_scope).
 CREATE_ACTION = r"(?:criar|configurar|cadastrar|ativar|programar)"
 TRACKING = r"(?:alertas?|monitoramentos?|avisos? de preco)"
 PERK = r"(?:cupo(?:m|ns)|frete gratis)"
@@ -59,6 +59,14 @@ SCOPE_CLAIM = re.compile(
     rf"|\b{TRACKING}\b.{{0,60}}\b(?:(?:foi|esta) (?:criad|configurad|cadastrad|ativad)o|esta ativo|criado com sucesso)\b"
     rf"|\b(?:garanti|garanto|consegui|apliquei)\b.{{0,30}}\b{PERK}\b"
     rf"|\b{PERK}\b.{{0,30}}\bgarantid[oa]s? (?:para|pra) voce\b"
+    # Função atribuída ao BestPrice ou ao favorito; a mesma função em outro serviço é permitida.
+    r"|\b(?:bestprice|favoritos?) (?:(?:ja|tambem|pode|vai|consegue|te|lhe) ){0,3}"
+    r"(?:monitor(?:a|am|e|ar)|acompanh(?:a|am|e|ar) (?:(?:o|os|esse|este|seu) )?(?:precos?|anuncios?)|avis(?:a|am|e|ar)|notific(?:a|am|ar)"
+    rf"|(?:cria|criar|envia|enviar|tem|oferece|permite)\b.{{0,20}}\b{TRACKING})\b"
+    # Instrução para usar a função retirada.
+    rf"|\b(?:cri|configur|cadastr|ativ|defin)\w+\b.{{0,20}}\b(?:{TRACKING}|preco[- ]alvo)\b.{{0,40}}\bbestprice\b"
+    r"|\bcol(?:e|ar|ando)\b.{0,20}\blink\b.{0,40}\bno (?:bestprice|painel|campo de link)\b"
+    rf"|\b(?:{TRACKING}|avisos?)\b.{{0,20}}\b(?:aparecem?|chegam?)\b.{{0,20}}\bbestprice\b"
 )
 NOT_A_CLAIM = re.compile(r"\b(?:nao|nunca|nem|nenhum|sem|se|quando|caso|apos)\b")
 CLAUSE = re.compile(r"[.!?;:,\n]+|\bmas\b")
