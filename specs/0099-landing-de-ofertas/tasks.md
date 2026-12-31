@@ -8,4 +8,4 @@
 - [x] AC07 — Metadados e imagem social.
 - [x] AC09 e AC10 — Acessibilidade e referências visuais em desktop e celular.
 - [x] Portões, revisão independente, conferência dos critérios, `verification.md` e documentação.
-- [ ] Integrar o PR.
+- [x] Integrar o PR.

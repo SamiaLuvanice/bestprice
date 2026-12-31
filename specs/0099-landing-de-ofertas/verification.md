@@ -71,3 +71,8 @@ a captura do login em 1280 px, tela que não mudou. Ela passou em 6 de 6 repeti�
 
 Backend, banco e Stage reais; Firefox, Safari, aparelho físico e leitor de tela. Os portões de backend não rodaram
 localmente, pois nada em `backend/` mudou.
+
+## Integração
+
+O [PR #541](https://github.com/SamiaLuvanice/bestprice/pull/541) entrou em `develop` em 31/12/2026 (`8966c43`), e o
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/52971647457) passou.
