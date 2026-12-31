@@ -3,6 +3,8 @@
 Arquivo [BestPrice IA](https://www.figma.com/design/LZVtUEAycEzfbwL0H5YL3r/BestPrice-IA).
 Versão **0099 — Landing de ofertas (proposta)**, ID `2439102385085749775`, salva em 31/12/2026.
 **Aprovada pela responsável pelo produto em 31/12/2026.**
+Versão seguinte, **0099 — Datas do exemplo coerentes**, ID `2439118744071172031`: troca 19 e 24 nov por 25 e 26 nov nas
+observações do início (`412:801` e `412:805`), também aprovada em 31/12/2026.
 
 | Quadro | Desktop | Mobile |
 |---|---|---|

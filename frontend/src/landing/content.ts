@@ -35,8 +35,8 @@ export const anchors = [
 
 /** Observações recentes do cartão do hero. */
 export const recentObservations = [
-  { when: '19 nov', price: 'R$ 1.949,00', change: 'sem mudança', down: false },
-  { when: '24 nov', price: 'R$ 1.949,00', change: 'sem mudança', down: false },
+  { when: '25 nov', price: 'R$ 1.949,00', change: 'sem mudança', down: false },
+  { when: '26 nov', price: 'R$ 1.949,00', change: 'sem mudança', down: false },
   { when: '28 nov', price: 'R$ 1.849,00', change: '↓ R$ 100,00', down: true },
 ] as const
 

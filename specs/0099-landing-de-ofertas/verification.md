@@ -50,10 +50,17 @@ pelos testes, sem nova rodada dos revisores.
 Ícones que o quadro herdou de funções retiradas: coração no passo 3, em "Oferta salva" e em "Ofertas salvas";
 lupa em "Buscar: smartphone"; calendário em "Data da observação".
 
+A responsável aprovou os ícones em 31/12/2026.
+
+## Datas do exemplo
+
+O início mostrava R$ 1.949 "sem mudança" em 19 e 24 nov, dias em que a Demonstração mostra mudanças de preço. Com
+aprovação da responsável em 31/12/2026, passaram a 25 e 26 nov no Figma, no snapshot e na página. O teste de
+textos falhou antes da troca. Nas suítes das páginas públicas, 139 testes passaram, 148 foram pulados e um falhou:
+a captura do login em 1280 px, tela que não mudou. Ela passou em 6 de 6 repetições; a causa não foi confirmada.
+
 ## Pendências
 
-- **Datas do exemplo:** o hero mostra R$ 1.949 "sem mudança" em 19 e 24 nov; a Demonstração mostra mudanças de
-  preço nessas datas. Os textos são os aprovados; a troca espera a responsável.
 - **Cortes visuais.** Já existiam: em 320 px, o botão do menu passa 3 px da tela e dois balões e o aviso são
   cortados; em 768 e 1280 px, "Observações recentes" fica parcialmente coberto ou cortado. Não comparados com a
   versão anterior: a sobreposição em 1024 px e o corte de "10,8%" entre 1024 e 1100 px.
