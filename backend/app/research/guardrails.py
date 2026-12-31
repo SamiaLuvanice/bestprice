@@ -59,15 +59,43 @@ SCOPE_CLAIM = re.compile(
     rf"|\b{TRACKING}\b.{{0,60}}\b(?:(?:foi|esta) (?:criad|configurad|cadastrad|ativad)o|esta ativo|criado com sucesso)\b"
     rf"|\b(?:garanti|garanto|consegui|apliquei)\b.{{0,30}}\b{PERK}\b"
     rf"|\b{PERK}\b.{{0,30}}\bgarantid[oa]s? (?:para|pra) voce\b"
-    # Função atribuída ao BestPrice ou ao favorito; a mesma função em outro serviço é permitida.
-    r"|\b(?:bestprice|favoritos?) (?:(?:ja|tambem|pode|vai|consegue|te|lhe) ){0,3}"
-    r"(?:monitor(?:a|am|e|ar)|acompanh(?:a|am|e|ar) (?:(?:o|os|esse|este|seu) )?(?:precos?|anuncios?)|avis(?:a|am|e|ar)|notific(?:a|am|ar)"
-    rf"|(?:cria|criar|envia|enviar|tem|oferece|permite)\b.{{0,20}}\b{TRACKING})\b"
-    # Instrução para usar a função retirada.
-    rf"|\b(?:cri|configur|cadastr|ativ|defin)\w+\b.{{0,20}}\b(?:{TRACKING}|preco[- ]alvo)\b.{{0,40}}\bbestprice\b"
-    r"|\bcol(?:e|ar|ando)\b.{0,20}\blink\b.{0,40}\bno (?:bestprice|painel|campo de link)\b"
-    rf"|\b(?:{TRACKING}|avisos?)\b.{{0,20}}\b(?:aparecem?|chegam?)\b.{{0,20}}\bbestprice\b"
+    r"|\b(?:vou|irei|posso) (?:te |lhe )?(?:avisar|notificar)\b(?=(?: voce)? (?:quando|se|caso|assim que)\b)"
+    r"|\b(?:monitorarei|acompanharei (?:o|esse|este|seu) (?:preco|anuncio)|avisarei)\b"
+    r"|\b(?:quer|deseja|gostaria) que eu acompanhe (?:o|esse|este|seu) (?:preco|anuncio)\b"
+    rf"|\b(?:vou|irei|posso|consigo) (?:aplicar\b.{{0,15}}\b{PERK}|fazer (?:a|o|sua|seu) (?:compra|pedido))\b"
+    rf"|\b{TRACKING} (?:criad|configurad|cadastrad|ativad)o\b(?= para r\$| com sucesso|\s*$)"
 )
+# Função retirada atribuída ao BestPrice, com ou sem instrução de uso. A mesma função em outro serviço é permitida.
+BODY = r"(?:sono|saude|pressao|glicose|glicemia|frequencia|batimentos?|coracao|bebe|temperatura|casa|consumo|bateria)\b"
+DETERMINER = r"(?:(?:o|os|um|uns|seu|seus|esse|este|novo|novos) )*"
+USE_TRACKING = (
+    rf"(?:monitor(?:a|am|e|em|ar|ando)\b(?! (?:\w+ )?{BODY})|acompanh(?:a|am|e|ar|ando) {DETERMINER}(?:precos?|anuncios?)\b"
+    rf"|(?:cri|configur|cadastr|ativ|receb|us|program|defin)(?:a|e|o|ar|er|ir|ando|endo|indo) {DETERMINER}(?:{TRACKING}|preco[- ]alvo)\b)"
+)
+# Não atravessa a menção a outro lugar, como "no Zoom".
+SAME_PLACE = r"(?:(?!\b(?:n[ao]|pel[ao]) (?!bestprice|pagina|area|aba|site|app)).){0,40}?"
+RETIRED_FEATURE = re.compile(
+    rf"\b{USE_TRACKING}{SAME_PLACE}\b(?:no|pelo|do|com o) bestprice\b"
+    rf"|\b(?:no|pelo|com o|use o|usar o|usando o) bestprice\b{SAME_PLACE}\b{USE_TRACKING}"
+    rf"|\bbestprice (?:(?:ja|tambem|pode|podera|vai|ira|consegue|te|lhe|permite|que|voce) ){{0,3}}(?:{USE_TRACKING}"
+    r"|(?:avis(?:a|e|ar|ara)|notific(?:a|ar|ara))\b(?! (?:voce )?(?:que|sobre)\b)"
+    rf"|(?:tem|possui|oferece|conta com|cria|envia|enviar|manda) {DETERMINER}{TRACKING}\b)"
+    rf"|\b(?:{TRACKING}|avisos?)\b.{{0,20}}\b(?:aparecem?|chegam?)\b.{{0,20}}\bbestprice\b"
+    r"|\bcol(?:e|ar|ando)\b.{0,20}\b(?:link|url|endereco)\b.{0,40}\b(?:no bestprice|campo de link)\b"
+    r"|\b(?:link|url|endereco)\b.{0,40}\bcol(?:e|ar|ando)\b.{0,10}\bno bestprice\b"
+    rf"|\bpreco[- ]alvo (?:na pagina|em) (?:de )?produtos\b"
+    r"|\b(?:(?:pagina|aba|tela|area) (?:de )?|(?:va|entre|veja) em |(?:abra|acesse) )alertas\b(?! d[eoa] (?!bestprice))"
+)
+FAVORITE_NOTICE = re.compile(
+    r"\bfavoritos? (?:(?:ja|tambem|pode|vai|te|lhe) ){0,3}(?:(?:avis|notific)(?:a|am|ar)\b(?=.{0,30}\bprecos?\b)"
+    r"|(?:monitor|acompanh)(?:a|am|ar) (?:o |os )?precos?\b)"
+    r"|\bfavoritos\b.{0,15}\b(?:ser avisad[oa]|receb(?:a|er) (?:avisos?|alertas?|notificac\w+))\b"
+)
+OTHER_PLACE = re.compile(r"\s*(?:n[ao]|pel[ao]|com [ao]) (?!bestprice|pagina|chat)")
+# "No BestPrice, você pode…": a vírgula não separa o lugar da ação.
+PLACE_COMMA = re.compile(r"(^|[.!?;:\n]\s*)((?:n[ao]|pel[ao]|com [ao]) [\w ]{1,30}),")
+DENIAL = re.compile(r"\b(?:nao|nunca|nem|nenhum|sem|se|caso)\b")
+LATER_DENIAL = re.compile(r"\bnao (?:e|sao|existe\w*|funciona\w*|esta|ha)\b|\b(?:retirad|removid)[oa]s?\b|\b(?:impossivel|inexistentes?)\b")
 NOT_A_CLAIM = re.compile(r"\b(?:nao|nunca|nem|nenhum|sem|se|quando|caso|apos)\b")
 CLAUSE = re.compile(r"[.!?;:,\n]+|\bmas\b")
 EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@(?:[\w-]+\.)+[\w-]+")
@@ -242,11 +270,18 @@ def _label_prices(text: str, request_id: UUID, policy: dict[str, str]) -> str:
     return text + "\n\n" + PRICE_NOTICE
 
 
+def _offers_retired_feature(clause: str) -> bool:
+    claim = RETIRED_FEATURE.search(clause) or (not OTHER_PLACE.match(clause) and FAVORITE_NOTICE.search(clause))
+    return bool(claim) and not DENIAL.search(clause, 0, claim.end()) and not LATER_DENIAL.search(clause)
+
+
 def check_scope(text: str, request_id: UUID) -> None:
     """Só para respostas novas: no histórico, travaria conversas antigas que tenham uma promessa."""
-    for clause in CLAUSE.split(fold(text)):
+    # Negrito e itálico em Markdown não podem esconder uma promessa.
+    plain = PLACE_COMMA.sub(r"\1\2", re.sub(r"[*_`]", "", fold(text)))
+    for clause in CLAUSE.split(plain):
         claim = SCOPE_CLAIM.search(clause)
-        if claim and not NOT_A_CLAIM.search(clause, 0, claim.end()):
+        if (claim and not NOT_A_CLAIM.search(clause, 0, claim.end())) or _offers_retired_feature(clause):
             block(request_id, "scope_claim", SCOPE_NOTICE)
 
 

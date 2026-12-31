@@ -51,5 +51,5 @@ alerta ao BestPrice, ou que ensine a usá-los, não é exibida, e a pessoa receb
 ## Perguntas em aberto
 
 - As regras reconhecem expressões conhecidas. Paráfrases ainda podem chegar à IA, que agora recebe os limites do produto.
-- Os textos novos aguardam a aprovação da responsável pelo produto no PR.
+- Textos novos aprovados pela responsável pelo produto em 31/12/2026.
 - Deve chegar a Stage junto com a #531 ou depois dela; ambas esperam a #469 (0097, D3).

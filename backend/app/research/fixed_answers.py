@@ -2,7 +2,7 @@
 
 import re
 
-from app.research.guardrails import URL, fold
+from app.research.guardrails import BODY, URL, fold
 
 # Mensagem maior ou com mais de uma pergunta vai para a IA, para nada ficar sem resposta.
 MAX_QUESTION_CHARS = 120
@@ -47,12 +47,32 @@ PRIVACY = (
 )
 
 STORES = r"\b(?:amazon|shopee|magalu|magazine luiza|casas bahia|aliexpress|americanas|shein|temu|kabum)\b"
-TRACK = r"\b(?:monitor(?:ar|o|e|a|amento)|acompanh(?:ar|o|e)|alertas?)\b"
-# "Alerta de queda" ou "de movimento" é recurso de um aparelho, não do BestPrice.
-ALERT = r"\balertas?\b(?! d[eoa]s? (?!precos?\b|ofertas?\b|promoc|r\$|\d))"
-FOLLOWED = r"(?:precos?|anuncios?|links?|produtos?|ofertas?|promoc\w+)\b"
-FOLLOW = rf"(?:monitor(?:ar|o|a|am)\b(?:\W*$|\s+(?:\w+\s+){{0,2}}{FOLLOWED})|acompanh(?:ar|o|a|am)\s+(?:(?:o|os|um)\s+)?(?:precos?|anuncios?)\b)"
+# "Alerta de queda" ou "sonoro" é recurso de um aparelho, não do BestPrice.
+ANY_ALERT = r"\balertas?\b(?! (?:sonor|vibrat|luminos|visua))(?! d[eoa]s? (?!precos?\b|ofertas?\b|promoc|r\$|\d))"
+ALERT = rf"{ANY_ALERT}(?! n[oa]s? (?!bestprice|chat))"
+NOTICE = r"\bavisos?\b(?! d[eoa]s? (?!precos?\b|ofertas?\b|promoc))"
+TRACK = rf"(?:\bmonitor(?:ar|o|e|a|am|amento)\b|\bacompanh(?:ar|o|e|a|am) (?:(?:o|os|um) )?(?:precos?|anuncios?)\b|{ANY_ALERT})"
+FOLLOWED = r"(?:precos?|anuncios?|links?|produtos?(?! quimic)|ofertas?|promoc\w+)\b"
+FOLLOW = (
+    rf"(?:monitor(?:ar|o|a|am)\b(?:\W*$|\s+(?:\w+\s+){{0,2}}{FOLLOWED})"
+    r"|acompanh(?:ar|o|a|am)\s+(?:(?:o|os|um)\s+)?(?:precos?|anuncios?)\b)"
+)
+ASK = r"\b(?:como|da para|da pra|tem como|e possivel|posso|consigo|quero|queria|pode|consegue)\s+(?:(?:eu|que|posso|faco|fazer|para|pra|se)\s+)*"
+CREATE = r"(?:cri(?:e|a|ar|o)|configur(?:e|a|ar|o)|ativ(?:e|a|ar|o)|cadastr(?:e|a|ar|o))\s+(?:(?:o|um|meu|esse|este)\s+)?"
+PRICE_ALERT = r"alertas? de (?:precos?|promoc\w+|ofertas?)\b"
+PRICE_EVENT = (
+    r"(?:(?:quando|se|caso|assim que)\s+(?:(?:o|os|esse|este)\s+)?(?:"
+    r"precos?\b.{0,20}\b(?:cai|cair|caem|baixa|baixar|mudar|diminuir|reduzir)\b"
+    r"|(?:cai|cair|baixa|baixar)(?:\W*$| (?:o|de) preco\b)"
+    r"|(?:tem|tiver|houver|aparecer|surgir)\b.{0,15}\b(?:ofertas?|promoc\w+)|(?:ficar|estiver) mais barato)"
+    r"|(?:de|sobre) (?:promoc\w+|ofertas?|(?:queda|mudanca)s? de precos?)\b)"
+)
 OWN_CONTENT = r"\b(?:minhas? (?:conversas?|mensage(?:m|ns)|pesquisas?)|meu historico|meus dados)\b"
+# Pergunta sobre outro serviço: a resposta sobre o BestPrice não serve.
+OTHER_SERVICE = re.compile(
+    r"\b(?:zoom|buscape|google|pelando|promobit)\b"
+    r"|\b(?:qual|quais|que|algum|alguma|existe|outro|outra|um|uma)\s+(?:apps?|aplicativos?|sites?|lojas?|servicos?|extensao)\b"
+)
 # A ordem importa: a primeira regra que reconhece a pergunta responde.
 RULES = tuple((re.compile(pattern, re.DOTALL), answer) for pattern, answer in (
     (
@@ -65,7 +85,12 @@ RULES = tuple((re.compile(pattern, re.DOTALL), answer) for pattern, answer in (
         PRIVACY,
     ),
     (
-        r"\b(?:link|url)\b(?! usb).{0,40}\b(?:(?:deu|da|com) erro|erro \d{3}|nao (?:foi aceito|funcion\w+|abr\w+)|invalid[oa]|recusad[oa])\b",
+        (
+            r"(?<!tp-)(?<!tp )(?<!d-)\b(?:links?|urls?)\b(?! usb).{0,40}"
+            r"\b(?:(?:deu|da|com) erro|erro \d{3}|nao (?:foi aceito|foram aceitos|funcion\w+|abr\w+)|invalid[oa]s?|recusad[oa]s?)\b"
+            r"|\b(?:nao aceit\w+|recus\w+)\s+(?:(?:o|os|meu|meus|esse|este)\s+)?(?:links?|urls?)\b"
+            r"|\bonde\b.{0,15}\b(?:colo|colar|coloco|colocar)\b.{0,10}\b(?:link|url)\b"
+        ),
         LINK_REFUSED,
     ),
     (
@@ -74,14 +99,18 @@ RULES = tuple((re.compile(pattern, re.DOTALL), answer) for pattern, answer in (
     ),
     (
         (
-            rf"(?:\balvo\b|{ALERT}).{{0,40}}\b(?:nao|nunca) (?:veio|vieram|chegou|chegaram|recebi|disparou|avisou|funcionou)\b"
-            rf"|\b(?:nao|nunca) (?:veio|chegou|recebi)\s+(?:(?:o|a|um|nenhum|meu)\s+)?(?:{ALERT}|aviso\b)"
+            rf"(?:\balvo\b(?! de (?!r\$|\d|precos?\b))|{ALERT}|{NOTICE}).{{0,40}}"
+            r"\b(?:nao|nunca) (?:veio|vieram|chegou|chegaram|recebi|disparou|avisou|funcionou)\b"
+            rf"|\b(?:nao|nunca) (?:veio|chegou|recebi)\s+(?:(?:o|a|um|nenhum|meu)\s+)?(?:{ALERT}|{NOTICE})"
             rf"|\bcade\s+(?:(?:o|os|meu|meus)\s+)*{ALERT}"
         ),
         ALERT_MISSING,
     ),
     (
-        rf"{TRACK}.{{0,40}}{STORES}|\bbestprice\s+(?:so\s+)?(?:tem|mostra|busca|aceita|inclui|funciona|trabalha)\b.{{0,30}}{STORES}",
+        (
+            rf"{TRACK}.{{0,40}}{STORES}|\bbestprice\s+(?:so\s+)?(?:tem|mostra|busca|aceita|inclui|funciona|trabalha)\s+"
+            rf"(?:(?:ofertas?|produtos?|anuncios?|links?|itens)\s+)?(?:(?:com|para)\s+)?(?:(?:a|o|d[ao]|n[ao])\s+)?{STORES}"
+        ),
         OTHER_STORES,
     ),
     (
@@ -94,20 +123,19 @@ RULES = tuple((re.compile(pattern, re.DOTALL), answer) for pattern, answer in (
     (r"\b(?:garanta|garante|aplique|aplica|consiga|arrume)\b.{0,20}\b(?:cupom|frete gratis)\b", COUPON),
     (
         (
-            # Como fazer e se dá para fazer.
-            rf"\b(?:como|da para|da pra|posso|consigo|quero|queria|pode|consegue|bestprice|voces?)\s+(?:(?:eu|que|posso|faco|fazer|para|pra|se)\s+)*{FOLLOW}"
-            rf"|\bcomo\s+(?:(?:eu|que|posso|faco|fazer|para|pra|se)\s+)*(?:criar|crio|configurar|configuro|ativar|ativo)\s+(?:(?:o|um|meu)\s+)?{ALERT}"
-            r"|\b(?:defin|configur|mud|alter|coloc)\w+\s+(?:(?:o|um|meu)\s+)?preco[- ]alvo\b"
+            # Como fazer, se dá para fazer e se o produto faz.
+            rf"{ASK}(?:{FOLLOW}|{CREATE}{ALERT})|\b(?:bestprice|voces?|favoritos?)\s+{FOLLOW}"
+            r"|\b(?:bestprice|voces?)\s+(?:tem|possui|oferecem?|criam?|enviam?|mandam?|fazem?)\s+"
+            rf"(?:(?:um|algum)\s+)?(?:{ALERT}|monitoramento\b)"
+            rf"|\b(?:quero|queria|preciso de|como funcionam?)\s+(?:(?:o|os|um)\s+)?{PRICE_ALERT}"
+            r"|\b(?:como|onde|posso)\b.{0,15}\b(?:defin|configur|mud|alter|coloc)\w+\s+(?:(?:o|um|meu)\s+)?preco[- ]alvo\b"
             rf"|\bonde\b.{{0,20}}\bmeus?\s+(?:{ALERT}|monitoramentos?\b)"
-            # Pedido para criar ou monitorar.
-            r"|(?:^|[.!?]\s*|\bpode\s+|\bconsegue\s+|\bquero\s+)(?:cri(?:e|a|ar)|configur(?:e|a|ar)|ativ(?:e|a|ar)|cadastr(?:e|a|ar))\s+"
-            rf"(?:(?:o|um|meu|esse|este)\s+)?(?:{ALERT}|(?:monitoramento|aviso de preco)\b)"
-            r"|^(?:por favor,? )?monitor(?:e|a|ar)\s+"
-            rf"(?:(?:este|esse|esta|essa|isso|meu)\b|(?:(?:o|a|os|as|um)\s+)?{FOLLOWED})"
-            # Aviso de queda de preço.
+            # Pedido para criar, monitorar ou avisar.
+            rf"|(?:^|[.!?]\s*|\bpode\s+){CREATE}(?:{ALERT}|(?:monitoramento|aviso de preco)\b)"
+            r"|^(?:por favor,? )?(?:acompanh(?:e|a|ar)\s+(?:(?:o|os)\s+)?precos?\b"
+            rf"|monitor(?:e|a|ar)\s+(?!(?:\w+\s+)?{BODY})(?:(?:o|a|os|as|este|esse|esta|essa|isso|meu)\b|{FOLLOWED}))"
             rf"|\breceb(?:er|o)\s+(?:(?:o|um|os|meus)\s+)?{ALERT}"
-            r"|(?:\b(?:bestprice|voces?|favoritos?)\s+(?:me\s+)?|(?<!que )(?<!app )(?<!site )(?<!loja )\bme\s+)"
-            r"avis(?:a|am|e|em|ar)\b.{0,30}\b(?:precos?|promoc\w+|ofertas?|baix\w+|cair|caiu)\b"
+            rf"|\b(?:avis(?:a|am|e|em|ar)|notifi(?:ca|cam|que|car))\b.{{0,20}}\b{PRICE_EVENT}"
         ),
         NO_TRACKING,
     ),
@@ -118,4 +146,7 @@ def fixed_answer(message: str) -> str | None:
     text = " ".join(fold(URL.sub("link", message)).split())
     if len(text) > MAX_QUESTION_CHARS or text.count("?") > 1:
         return None
-    return next((answer for pattern, answer in RULES if pattern.search(text)), None)
+    answer = next((answer for pattern, answer in RULES if pattern.search(text)), None)
+    if answer in (NO_TRACKING, ALERT_MISSING) and "bestprice" not in text and (OTHER_SERVICE.search(text) or re.search(STORES, text)):
+        return None
+    return answer

@@ -1,13 +1,13 @@
 # Verificação 0100
 
-**31/12/2026.** Implementação da [#533](https://github.com/SamiaLuvanice/bestprice/issues/533); aguarda revisão independente e aprovação dos textos.
+**31/12/2026.** Implementação da [#533](https://github.com/SamiaLuvanice/bestprice/issues/533); textos aprovados pela responsável pelo produto em 31/12/2026.
 
 ## Critérios
 
 | Critério | Evidência em `backend/tests/test_research_scope.py` |
 |---|---|
 | AC01, AC02 | `test_product_questions_have_a_fixed_answer` e `test_product_texts_do_not_point_to_retired_features` |
-| AC03, AC04 | `test_blocks_actions_the_chat_does_not_perform`: promessas da 0095 e nove frases novas sobre o BestPrice e o favorito |
+| AC03, AC04 | `test_blocks_actions_the_chat_does_not_perform`: promessas da 0095 e frases novas sobre o BestPrice, o favorito e as páginas retiradas |
 | AC05 | `test_product_texts_do_not_point_to_retired_features`; o texto de preço ausente já não citava monitoramento e foi mantido |
 | AC06 | `test_shopping_questions_still_reach_the_model` e `test_correct_refusals_and_shopping_text_are_shown` |
 | AC07 | `test_instructions_state_what_the_product_does_not_do` e `test_natural_product_explanations_are_not_mistaken_for_a_prompt_leak` |
@@ -21,10 +21,22 @@
 - **Portões:** `ruff check`, complexidade e automação (testes, harness e imagens) aprovados.
 - **Documentação:** `docs-impact` apontou `backend.md`, atualizado, e `architecture.md`, conferido sem necessidade de mudança.
 
+## Revisão independente e QA
+
+A primeira versão (`7a5b159`) não foi aprovada. A revisão e a QA, feitas por agentes separados, mostraram que AC04 e AC06
+não estavam cumpridos e que AC02 e AC07 tinham lacunas: promessas como “No BestPrice, você pode criar alertas” eram exibidas,
+recusas corretas eram bloqueadas, perguntas sobre outros serviços recebiam texto fixo e “Monitore o iPhone 15” perdeu o seu.
+
+As regras foram reestruturadas, com as frases dos relatórios como testes:
+
+- **Red:** 91 falhas e 136 aprovados. **Green:** 276 aprovados em `test_research_scope.py` e `test_research_guardrails.py`.
+- **Suíte do backend**, em seis partes: 1.219 aprovados, 272 pulados, nenhuma falha. Lint e complexidade aprovados.
+- **Custo:** até 7 ms por resposta de 8 mil caracteres e 0,21 ms por pergunta, em entradas repetitivas.
+
 ## Limites
 
 - Os testes com PostgreSQL foram pulados porque o Docker local estava parado; ficam com o CI.
 - Portões do frontend não executados, pois nada mudou nele.
 - Nenhuma chamada ao Gemini real nem teste na tela. O efeito das novas instruções nas respostas reais não foi medido.
-- As regras cobrem expressões conhecidas. Uma frase como “quando o preço cair o BestPrice avisa”, sem vírgula, ainda passa pela proteção.
-- O diff foi revisado pelo próprio autor; não houve revisão independente.
+- As regras cobrem expressões conhecidas. “Quero ser avisado quando o preço cair” ainda vai para a IA, e “A plataforma monitora os preços”, sem citar o BestPrice, não é bloqueada.
+- Pode haver engano em frases raras: “link simbólico que não funciona” recebe o texto de link recusado, e “No Amazon, crie alertas e compare no BestPrice” é bloqueada.

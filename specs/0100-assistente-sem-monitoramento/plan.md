@@ -16,6 +16,8 @@
 - **Fatos telegráficos nas instruções.** `prompt_leak` bloqueia respostas que repetem oito palavras seguidas
   das instruções. Frases completas seriam repetidas pela IA e bloqueadas. Afrouxar essa proteção foi descartado.
 - **Bloquear só o que cita o BestPrice.** “Crie um alerta no Google Shopping” é uma orientação válida.
+- **Aviso exige um evento de preço.** “Me avisa se a pressão cair” é pergunta sobre um aparelho, não sobre o BestPrice.
+- **Função retirada tem verificação própria.** Ela aceita negação antes ou depois e não atravessa a menção a outro serviço.
 - **Interface sem mudança.** Os avisos tratam de processamento, retenção e dados não verificados.
 
 ## Riscos e reversão
