@@ -3,7 +3,7 @@ numero: 0100
 titulo: Assistente sem orientações de monitoramento
 tipo: melhoria
 prioridade: P2
-status: pronta
+status: implementada
 toca: [backend]
 depende_de: [0078, 0095, 0097, 0098]
 issue: https://github.com/SamiaLuvanice/bestprice/issues/533

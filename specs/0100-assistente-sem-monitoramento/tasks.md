@@ -6,4 +6,4 @@
 - [x] AC07 — instruções à IA, com teste Red e Green.
 - [x] AC09 — revisão dos avisos da interface.
 - [x] Portões, revisão do diff, `verification.md` e documentação.
-- [ ] Aprovação dos textos e integração do PR.
+- [x] Aprovação dos textos e integração do PR.
