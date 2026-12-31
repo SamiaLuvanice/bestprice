@@ -171,7 +171,7 @@ Mudanças de comportamento seguem `/spec` → `/plan` → `/implement` com TDD �
 
 ## Próximas decisões a detalhar em specs
 
-1. Condição para ligar o cadastro de contas.
+1. Condição para ligar o cadastro de contas. Em 31/12/2026, a decisão foi mantê-lo desligado por enquanto (0099).
 2. Fonte autorizada de ofertas: direitos de uso, cobertura, custo e revisão da exigência de API oficial da 0013 (#469).
 3. Etapas da retirada do monitoramento (#531 a #536).
 4. Busca do Assistente nas ofertas em vigor e descontinuação do comparador.

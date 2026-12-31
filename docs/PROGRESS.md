@@ -1,5 +1,12 @@
 # Progresso das specs
 
+## 0099 — Landing de ofertas
+
+**31/12/2026 — pronta.** A [spec da #532](../specs/0099-landing-de-ofertas/spec.md) leva landing, login, cadastro,
+rodapés, endereço inexistente, metadados e imagem social à descoberta de ofertas. A landing perde o campo de
+link e "Ver ofertas" passa por entrar ou criar conta. O cadastro continua desligado. Implementação entregue; aguarda revisão.
+Ver [verificação e pendências](../specs/0099-landing-de-ofertas/verification.md).
+
 ## 0098 — Ofertas como página principal
 
 **30/12/2026 — implementada.** A [spec da #531](../specs/0098-ofertas-como-pagina-principal/spec.md) leva login,
