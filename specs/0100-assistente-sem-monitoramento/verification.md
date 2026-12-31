@@ -39,11 +39,13 @@ monitoramento” perdeu o texto fixo. As duas foram corrigidas, com outros sete 
 - **Red:** 32 falhas e 227 aprovados. **Green:** 308 aprovados nos dois arquivos.
 - **Suíte do backend:** 1.251 aprovados, 272 pulados, nenhuma falha. Lint e complexidade aprovados.
 
+A terceira revisão (`08fef03`) aprovou a entrega, sem achado que bloqueie o merge.
+
 ## Limites
 
 - Os testes com PostgreSQL foram pulados porque o Docker local estava parado; ficam com o CI.
 - Portões do frontend não executados, pois nada mudou nele.
 - Nenhuma chamada ao Gemini real nem teste na tela. O efeito das novas instruções nas respostas reais não foi medido.
-- As regras cobrem expressões conhecidas. “Quero ser avisado quando o preço cair” ainda vai para a IA, e “A plataforma monitora os preços”, sem citar o BestPrice, não é bloqueada. O mesmo vale para “Defina seu preço-alvo e procure ofertas no BestPrice”.
-- Ainda escapam “Você receberá um alerta do BestPrice”, “Você será avisado pelo BestPrice” e “Se o preço cair o BestPrice avisa”.
-- Pode haver engano em frases raras: “link simbólico que não funciona” recebe o texto de link recusado, e “No Amazon, crie alertas e compare no BestPrice” é bloqueada.
+- As regras cobrem expressões conhecidas. “Quero ser avisado quando o preço cair” ainda vai para a IA, e “A plataforma monitora os preços”, sem citar o BestPrice, não é bloqueada.
+- Ainda escapam “Você receberá um alerta do BestPrice”, “Você será avisado pelo BestPrice” “Se o preço cair o BestPrice avisa” e “Vou te avisar quando chegar a R$ 500”.
+- Pode haver engano em frases raras: “link simbólico que não funciona” recebe o texto de link recusado, e “Como ativar o monitoramento do sono no relógio?” recebe o de monitoramento. São bloqueadas sem necessidade “No Amazon, crie alertas e compare no BestPrice”, “Defina seu preço-alvo e procure ofertas no BestPrice” e “Configurar alertas deixou de existir no BestPrice”.
