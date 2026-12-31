@@ -3,7 +3,7 @@ numero: 0099
 titulo: Landing, entrada e SEO apresentam a descoberta de ofertas
 tipo: melhoria
 prioridade: P2
-status: pronta
+status: implementada
 toca: [frontend]
 depende_de: [0050, 0051, 0097, 0098]
 ---
