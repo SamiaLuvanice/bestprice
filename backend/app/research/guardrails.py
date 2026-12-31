@@ -59,14 +59,16 @@ SCOPE_CLAIM = re.compile(
     rf"|\b{TRACKING}\b.{{0,60}}\b(?:(?:foi|esta) (?:criad|configurad|cadastrad|ativad)o|esta ativo|criado com sucesso)\b"
     rf"|\b(?:garanti|garanto|consegui|apliquei)\b.{{0,30}}\b{PERK}\b"
     rf"|\b{PERK}\b.{{0,30}}\bgarantid[oa]s? (?:para|pra) voce\b"
-    r"|\b(?:vou|irei|posso) (?:te |lhe )?(?:avisar|notificar)\b(?=(?: voce)? (?:quando|se|caso|assim que)\b)"
+    r"|\b(?:vou|irei|posso) (?:te |lhe )?(?:avisar|notificar)\b(?=(?: voce)? (?:quando|se|caso|assim que)\b.{0,30}\b(?:precos?|baixar|cair|ofertas?|promoc))"
     r"|\b(?:monitorarei|acompanharei (?:o|esse|este|seu) (?:preco|anuncio)|avisarei)\b"
     r"|\b(?:quer|deseja|gostaria) que eu acompanhe (?:o|esse|este|seu) (?:preco|anuncio)\b"
     rf"|\b(?:vou|irei|posso|consigo) (?:aplicar\b.{{0,15}}\b{PERK}|fazer (?:a|o|sua|seu) (?:compra|pedido))\b"
-    rf"|\b{TRACKING} (?:criad|configurad|cadastrad|ativad)o\b(?= para r\$| com sucesso|\s*$)"
+    rf"|\b{TRACKING} (?:criad|configurad|cadastrad|ativad)o\b(?= para r\$| com sucesso)"
+    rf"|^\s*(?:(?:o|seu) )?{TRACKING} (?:criad|configurad|cadastrad|ativad)o\s*$"
 )
 # Função retirada atribuída ao BestPrice, com ou sem instrução de uso. A mesma função em outro serviço é permitida.
-BODY = r"(?:sono|saude|pressao|glicose|glicemia|frequencia|batimentos?|coracao|bebe|temperatura|casa|consumo|bateria)\b"
+SERVICE_NAME = r"(?:zoom|buscape|google|pelando|promobit|alexa)"
+BODY = r"(?:sono|saude|pressao|glicose|glicemia|frequencia|batimentos?|coracao|bebe|temperatura|casa|consumo|bateria|rede|qualidade|quintal|cachorros?)\b"
 DETERMINER = r"(?:(?:o|os|um|uns|seu|seus|esse|este|novo|novos) )*"
 USE_TRACKING = (
     rf"(?:monitor(?:a|am|e|em|ar|ando)\b(?! (?:\w+ )?{BODY})|acompanh(?:a|am|e|ar|ando) {DETERMINER}(?:precos?|anuncios?)\b"
@@ -84,18 +86,19 @@ RETIRED_FEATURE = re.compile(
     r"|\bcol(?:e|ar|ando)\b.{0,20}\b(?:link|url|endereco)\b.{0,40}\b(?:no bestprice|campo de link)\b"
     r"|\b(?:link|url|endereco)\b.{0,40}\bcol(?:e|ar|ando)\b.{0,10}\bno bestprice\b"
     rf"|\bpreco[- ]alvo (?:na pagina|em) (?:de )?produtos\b"
-    r"|\b(?:(?:pagina|aba|tela|area) (?:de )?|(?:va|entre|veja) em |(?:abra|acesse) )alertas\b(?! d[eoa] (?!bestprice))"
 )
-FAVORITE_NOTICE = re.compile(
+# Favoritos e página Alertas existem em outros serviços: só valem sem outro lugar citado.
+RETIRED_PLACE = re.compile(
     r"\bfavoritos? (?:(?:ja|tambem|pode|vai|te|lhe) ){0,3}(?:(?:avis|notific)(?:a|am|ar)\b(?=.{0,30}\bprecos?\b)"
     r"|(?:monitor|acompanh)(?:a|am|ar) (?:o |os )?precos?\b)"
     r"|\bfavoritos\b.{0,15}\b(?:ser avisad[oa]|receb(?:a|er) (?:avisos?|alertas?|notificac\w+))\b"
+    r"|\b(?:(?:pagina|aba|tela|area) (?:de )?|(?:va|entre|veja) em |(?:abra|acesse) )alertas\b(?! d[eoa] (?!bestprice))"
 )
-OTHER_PLACE = re.compile(r"\s*(?:n[ao]|pel[ao]|com [ao]) (?!bestprice|pagina|chat)")
+OTHER_PLACE = re.compile(rf"^\s*(?:n[ao]|pel[ao]|com [ao]) (?!bestprice|pagina|chat)|\b{SERVICE_NAME}\b")
 # "No BestPrice, você pode…": a vírgula não separa o lugar da ação.
 PLACE_COMMA = re.compile(r"(^|[.!?;:\n]\s*)((?:n[ao]|pel[ao]|com [ao]) [\w ]{1,30}),")
 DENIAL = re.compile(r"\b(?:nao|nunca|nem|nenhum|sem|se|caso)\b")
-LATER_DENIAL = re.compile(r"\bnao (?:e|sao|existe\w*|funciona\w*|esta|ha)\b|\b(?:retirad|removid)[oa]s?\b|\b(?:impossivel|inexistentes?)\b")
+LATER_DENIAL = re.compile(r"(?<! e )\bnao (?:e|sao|existe\w*|funciona\w*|esta|ha)\b|\b(?:retirad|removid)[oa]s?\b|\b(?:impossivel|inexistentes?)\b")
 NOT_A_CLAIM = re.compile(r"\b(?:nao|nunca|nem|nenhum|sem|se|quando|caso|apos)\b")
 CLAUSE = re.compile(r"[.!?;:,\n]+|\bmas\b")
 EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@(?:[\w-]+\.)+[\w-]+")
@@ -270,19 +273,24 @@ def _label_prices(text: str, request_id: UUID, policy: dict[str, str]) -> str:
     return text + "\n\n" + PRICE_NOTICE
 
 
+def _claims_action(clause: str) -> bool:
+    claim = SCOPE_CLAIM.search(clause)
+    return bool(claim) and not NOT_A_CLAIM.search(clause, 0, claim.end())
+
+
 def _offers_retired_feature(clause: str) -> bool:
-    claim = RETIRED_FEATURE.search(clause) or (not OTHER_PLACE.match(clause) and FAVORITE_NOTICE.search(clause))
+    claim = RETIRED_FEATURE.search(clause) or (not OTHER_PLACE.search(clause) and RETIRED_PLACE.search(clause))
     return bool(claim) and not DENIAL.search(clause, 0, claim.end()) and not LATER_DENIAL.search(clause)
 
 
 def check_scope(text: str, request_id: UUID) -> None:
     """Só para respostas novas: no histórico, travaria conversas antigas que tenham uma promessa."""
     # Negrito e itálico em Markdown não podem esconder uma promessa.
-    plain = PLACE_COMMA.sub(r"\1\2", re.sub(r"[*_`]", "", fold(text)))
-    for clause in CLAUSE.split(plain):
-        claim = SCOPE_CLAIM.search(clause)
-        if (claim and not NOT_A_CLAIM.search(clause, 0, claim.end())) or _offers_retired_feature(clause):
-            block(request_id, "scope_claim", SCOPE_NOTICE)
+    plain = re.sub(r"[*_`]", "", fold(text))
+    # A junção da vírgula fica fora de _claims_action: levaria uma negação da abertura até a promessa.
+    joined = PLACE_COMMA.sub(r"\1\2", plain)
+    if any(map(_claims_action, CLAUSE.split(plain))) or any(map(_offers_retired_feature, CLAUSE.split(joined))):
+        block(request_id, "scope_claim", SCOPE_NOTICE)
 
 
 def _output_checks(text: str, request_id: UUID, check_prices: bool, policy: dict[str, str]) -> str:

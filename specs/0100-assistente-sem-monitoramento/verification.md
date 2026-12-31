@@ -33,10 +33,17 @@ As regras foram reestruturadas, com as frases dos relatórios como testes:
 - **Suíte do backend**, em seis partes: 1.219 aprovados, 272 pulados, nenhuma falha. Lint e complexidade aprovados.
 - **Custo:** até 7 ms por resposta de 8 mil caracteres e 0,21 ms por pergunta, em entradas repetitivas.
 
+A segunda revisão (`43d0301`) achou duas regressões: “No seu caso, posso monitorar…” voltou a ser exibida, e “Quero criar um
+monitoramento” perdeu o texto fixo. As duas foram corrigidas, com outros sete grupos menores de frases.
+
+- **Red:** 32 falhas e 227 aprovados. **Green:** 308 aprovados nos dois arquivos.
+- **Suíte do backend:** 1.251 aprovados, 272 pulados, nenhuma falha. Lint e complexidade aprovados.
+
 ## Limites
 
 - Os testes com PostgreSQL foram pulados porque o Docker local estava parado; ficam com o CI.
 - Portões do frontend não executados, pois nada mudou nele.
 - Nenhuma chamada ao Gemini real nem teste na tela. O efeito das novas instruções nas respostas reais não foi medido.
-- As regras cobrem expressões conhecidas. “Quero ser avisado quando o preço cair” ainda vai para a IA, e “A plataforma monitora os preços”, sem citar o BestPrice, não é bloqueada.
+- As regras cobrem expressões conhecidas. “Quero ser avisado quando o preço cair” ainda vai para a IA, e “A plataforma monitora os preços”, sem citar o BestPrice, não é bloqueada. O mesmo vale para “Defina seu preço-alvo e procure ofertas no BestPrice”.
+- Ainda escapam “Você receberá um alerta do BestPrice”, “Você será avisado pelo BestPrice” e “Se o preço cair o BestPrice avisa”.
 - Pode haver engano em frases raras: “link simbólico que não funciona” recebe o texto de link recusado, e “No Amazon, crie alertas e compare no BestPrice” é bloqueada.

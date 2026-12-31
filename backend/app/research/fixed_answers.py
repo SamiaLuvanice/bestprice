@@ -2,7 +2,7 @@
 
 import re
 
-from app.research.guardrails import BODY, URL, fold
+from app.research.guardrails import BODY, SERVICE_NAME, URL, fold
 
 # Mensagem maior ou com mais de uma pergunta vai para a IA, para nada ficar sem resposta.
 MAX_QUESTION_CHARS = 120
@@ -63,14 +63,14 @@ PRICE_ALERT = r"alertas? de (?:precos?|promoc\w+|ofertas?)\b"
 PRICE_EVENT = (
     r"(?:(?:quando|se|caso|assim que)\s+(?:(?:o|os|esse|este)\s+)?(?:"
     r"precos?\b.{0,20}\b(?:cai|cair|caem|baixa|baixar|mudar|diminuir|reduzir)\b"
-    r"|(?:cai|cair|baixa|baixar)(?:\W*$| (?:o|de) preco\b)"
+    r"|(?:baixa|baixar)\W*$|(?:cai|cair|baixa|baixar) (?:o|de) preco\b"
     r"|(?:tem|tiver|houver|aparecer|surgir)\b.{0,15}\b(?:ofertas?|promoc\w+)|(?:ficar|estiver) mais barato)"
     r"|(?:de|sobre) (?:promoc\w+|ofertas?|(?:queda|mudanca)s? de precos?)\b)"
 )
 OWN_CONTENT = r"\b(?:minhas? (?:conversas?|mensage(?:m|ns)|pesquisas?)|meu historico|meus dados)\b"
 # Pergunta sobre outro serviço: a resposta sobre o BestPrice não serve.
 OTHER_SERVICE = re.compile(
-    r"\b(?:zoom|buscape|google|pelando|promobit)\b"
+    rf"\b{SERVICE_NAME}\b|\b(?:mercado livre|a loja) (?:me )?avisa\b"
     r"|\b(?:qual|quais|que|algum|alguma|existe|outro|outra|um|uma)\s+(?:apps?|aplicativos?|sites?|lojas?|servicos?|extensao)\b"
 )
 # A ordem importa: a primeira regra que reconhece a pergunta responde.
@@ -124,7 +124,7 @@ RULES = tuple((re.compile(pattern, re.DOTALL), answer) for pattern, answer in (
     (
         (
             # Como fazer, se dá para fazer e se o produto faz.
-            rf"{ASK}(?:{FOLLOW}|{CREATE}{ALERT})|\b(?:bestprice|voces?|favoritos?)\s+{FOLLOW}"
+            rf"{ASK}(?:{FOLLOW}|{CREATE}(?:{ALERT}|(?:monitoramento|aviso de preco)\b))|\b(?:bestprice|voces?|favoritos?)\s+{FOLLOW}"
             r"|\b(?:bestprice|voces?)\s+(?:tem|possui|oferecem?|criam?|enviam?|mandam?|fazem?)\s+"
             rf"(?:(?:um|algum)\s+)?(?:{ALERT}|monitoramento\b)"
             rf"|\b(?:quero|queria|preciso de|como funcionam?)\s+(?:(?:o|os|um)\s+)?{PRICE_ALERT}"
