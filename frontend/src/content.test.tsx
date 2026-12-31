@@ -45,12 +45,12 @@ function findingsFor(file: string, text: string): string[] {
 }
 
 // 0050: valores ilustrativos da landing, iguais aos dos quadros do Figma (snapshot
-// designsystem/landing/figma-landing-texts-2026-11.json). Lista fechada: cada valor é retirado do
+// designsystem/landing/figma-landing-texts-2026-12.json). Lista fechada: cada valor é retirado do
 // texto de landing/content.ts antes da regra; qualquer outro "R$ …" (mesmo nesse arquivo) falha.
 const approvedLandingPrices = [
-  'R$ 1.849,00', 'R$ 1.949,00', 'R$ 2.199,00', 'R$ 1.900,00', 'R$ 2.049,00', 'R$ 100,00',
-  'R$ 1.849', 'R$ 1.900', 'R$ 2.049', 'R$ 1.949', 'R$ 1.999', 'R$ 2.189', 'R$ 2.099',
-  'R$ 4.000', 'R$ 3.599', 'R$ 3.999', 'R$ 300',
+  'R$ 1.849,00', 'R$ 1.949,00', 'R$ 2.199,00', 'R$ 2.049,00', 'R$ 100,00',
+  'R$ 1.849', 'R$ 1.949', 'R$ 1.999', 'R$ 2.189', 'R$ 2.099',
+  'R$ 4.000', 'R$ 300',
 ]
 
 function withoutApprovedLandingPrices(text: string): string {

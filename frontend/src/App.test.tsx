@@ -32,7 +32,7 @@ it.each(['/login', '/login?returnTo=%2Fprodutos', '/login/', '/LOGIN'])('mostra 
   expect(screen.queryByRole('banner')).not.toBeInTheDocument()
   expect(screen.queryByPlaceholderText('https://www.mercadolivre.com.br/...')).not.toBeInTheDocument()
   expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
-  expect(screen.getByText('O monitoramento começa com um link do Mercado Livre.')).toBeInTheDocument()
+  expect(screen.getByText('Só você vê suas ofertas salvas.')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Voltar para o início' })).toHaveAttribute('href', '/')
 })
 
@@ -89,7 +89,7 @@ it('mostra o 404 público durante a consulta de sessão e após falha da API', a
 })
 
 it.each([
-  { path: '/', title: 'Pare de dar F5 no preço.' },
+  { path: '/', title: 'Veja a oferta. Entenda o preço.' },
   { path: '/endereco-inexistente', title: 'Este endereço saiu do radar.' },
 ])('preserva o rodapé público em $path', async ({ path, title }) => {
   guestApi()
@@ -109,7 +109,7 @@ it('mantém a marca sem formulário de link enquanto verifica a sessão e quando
   visit('/produtos')
   expect(screen.getByRole('banner')).toBeInTheDocument()
   expect(screen.getByRole('status')).toHaveTextContent('Carregando sua conta…')
-  expect(screen.getByRole('contentinfo')).toHaveTextContent('BestPrice · Acompanhe com clareza')
+  expect(screen.getByRole('contentinfo')).toHaveTextContent('BestPrice · Compre com clareza')
   expect(screen.getByRole('banner')).toHaveTextContent('BestPrice')
   expect(screen.getAllByRole('img', { name: 'BestPrice' })).toHaveLength(1)
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
@@ -123,7 +123,7 @@ it('mantém a marca sem formulário de link enquanto verifica a sessão e quando
   expect(screen.getByRole('banner')).toHaveTextContent('BestPrice')
   expect(screen.getAllByRole('img', { name: 'BestPrice' })).toHaveLength(1)
   expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeInTheDocument()
-  expect(screen.getByRole('contentinfo')).toHaveTextContent('BestPrice · Acompanhe com clareza')
+  expect(screen.getByRole('contentinfo')).toHaveTextContent('BestPrice · Compre com clareza')
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   expect(window.location.pathname).toBe('/produtos')
   } finally { vi.useRealTimers() }
@@ -165,7 +165,7 @@ it('abre detalhe direto por URL com valores e histórico da API', async () => {
   })
   visit('/produtos/tracking-1')
   expect(await screen.findByRole('heading', { name: 'Fone sem fio', level: 1 })).toBeInTheDocument()
-  expect(screen.getByRole('contentinfo')).toHaveTextContent('BestPrice · Acompanhe com clareza')
+  expect(screen.getByRole('contentinfo')).toHaveTextContent('BestPrice · Compre com clareza')
   expect(screen.getByRole('link', { name: /Ver anúncio no Mercado Livre/ })).toHaveAttribute('href', item.product.canonical_url)
   expect(screen.getByText(/Menor: R\$\s*80,00/)).toBeInTheDocument()
   expect(screen.getByText('Histórico de preços')).toBeInTheDocument()
@@ -456,8 +456,8 @@ it.each([
   expect(screen.queryByRole('heading', { name: 'Entrar na sua conta' })).not.toBeInTheDocument()
 })
 
-// 0050/AC05: o link do hero atravessa o login sem ir à URL nem ao servidor antes da confirmação.
-it('leva o link guardado na landing pelo login até o monitoramento, preenchido e com foco, sem enviá-lo', async () => {
+// 0050/AC05 (até a #535): o link pendente atravessa o login sem ir à URL nem ao servidor antes da confirmação.
+it('leva o link pendente pelo login até o monitoramento, preenchido e com foco, sem enviá-lo', async () => {
   const link = 'https://produto.mercadolivre.com.br/MLB-4444444444-batedeira-_JM'
   savePendingTrackLink(link)
   const mockFetch = guestApi(() => reply(200, sessionUser))
@@ -480,4 +480,18 @@ it('leva o link guardado na landing pelo login até o monitoramento, preenchido 
     || String(init?.body ?? '').includes('MLB-4444444444'))).toHaveLength(0)
   expect(callsTo(mockFetch, '/api/tracked-products', 'POST')).toHaveLength(0)
   window.sessionStorage.clear()
+})
+
+// 0099/AC06: as páginas públicas fora da landing não citam o produto anterior.
+it.each([
+  ['/login', 'Entrar na sua conta', 'Entre para ver as ofertas do Mercado Livre.'],
+  ['/cadastro', 'Criar sua conta', 'Crie sua conta para ver ofertas do Mercado Livre.'],
+  ['/pagina-que-nao-existe', 'Este endereço saiu do radar.', 'Confira o link ou volte para o início.'],
+])('%s apresenta as ofertas e não cita monitoramento, acompanhamento nem alertas', async (path, title, text) => {
+  fakeApi((url) => url === '/api/auth/me' ? reply(401, apiError('unauthenticated', 'Entre para continuar.'))
+    : url === '/api/auth/signup' ? reply(200, { enabled: true }) : undefined)
+  visit(path)
+  expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
+  expect(document.body).toHaveTextContent(text)
+  expect(document.body).not.toHaveTextContent(/monitor|acompanh|alerta/i)
 })

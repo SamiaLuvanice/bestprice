@@ -10,8 +10,8 @@ import { describe, expect, it } from 'vitest'
 // do Node e o fileURLToPath o recusa ("The URL must be of scheme file").
 const root = join(import.meta.dirname, '..', '..')
 const origin = 'https://bestprice-stage.pages.dev'
-const landingTitle = 'Monitor de preços do Mercado Livre · BestPrice'
-const landingDescription = 'Monitore preços de produtos do Mercado Livre com a BestPrice. Acompanhe históricos, receba alertas de queda de preço e encontre o melhor momento para comprar.'
+const landingTitle = 'Ofertas do Mercado Livre com preço em contexto · BestPrice'
+const landingDescription = 'Encontre ofertas do Mercado Livre Brasil no BestPrice, veja condições, origem e data de cada preço e decida com mais clareza antes de comprar.'
 
 /** Lê um arquivo do frontend; lança se ele não existir, em vez de testar texto vazio. */
 function read(path: string): string {
@@ -36,6 +36,7 @@ describe('index.html (AC07)', () => {
     expect(meta('property', 'og:locale')).toBe('pt_BR')
     expect(meta('property', 'og:site_name')).toBe('BestPrice')
     expect(meta('property', 'og:image')).toBe(`${origin}/og-image.png`)
+    expect(meta('property', 'og:image:alt')).toBe('BestPrice, ofertas do Mercado Livre com preço em contexto')
     expect(meta('name', 'twitter:card')).toBe('summary_large_image')
   })
 

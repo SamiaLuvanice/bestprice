@@ -2,25 +2,21 @@ import { createContext, useContext } from 'react'
 import { homePath } from '../navigation/returnTo'
 
 /**
- * Destinos das ações da landing (spec 0050, tabela "Para onde cada ação leva").
+ * Destinos das ações da landing (spec 0099, tabela "Ações"). Ofertas já é o destino padrão depois
+ * de entrar (0098), por isso as ações não levam `returnTo`.
  * Sessão ou cadastro ainda em verificação, ou com falha, chegam aqui como false: as ações seguem
  * como "sem sessão" e "cadastro desligado", o caminho que nunca bloqueia o visitante.
  */
 export type LandingDestinations = {
-  /** "Começar a monitorar", "Começar", "Monitorar um anúncio" e o envio do campo com link. */
-  monitor: string
+  /** "Ver ofertas". */
+  offers: string
   /** "Entrar" e "Já tenho conta". */
   login: string
 }
 
-const monitoringReturn = `?returnTo=${encodeURIComponent('/app/monitoring')}`
-
 export function landingDestinations(authenticated: boolean, signupAvailable: boolean): LandingDestinations {
-  if (authenticated) return { monitor: '/app/monitoring', login: homePath }
-  return {
-    monitor: signupAvailable ? `/cadastro${monitoringReturn}` : `/login${monitoringReturn}`,
-    login: '/login',
-  }
+  if (authenticated) return { offers: homePath, login: homePath }
+  return { offers: signupAvailable ? '/cadastro' : '/login', login: '/login' }
 }
 
 export const DestinationsContext = createContext<LandingDestinations>(landingDestinations(false, false))

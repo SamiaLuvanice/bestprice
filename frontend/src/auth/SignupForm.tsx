@@ -178,7 +178,7 @@ export function SignupForm({ loginHref, onSignedUp }: Props) {
       <div className="login-form-side">
         <Brand className="login-brand" />
         <h1 id="signup-title" tabIndex={-1}>Criar sua conta</h1>
-        <p className="login-subtitle">Comece a acompanhar preços do Mercado Livre em poucos segundos.</p>
+        <p className="login-subtitle">Crie sua conta para ver ofertas do Mercado Livre.</p>
         <form onSubmit={submit} className="login-fields" noValidate>
           <p role="status" aria-live="polite" className="sr-only">{announcement}</p>
           <div className="login-field">

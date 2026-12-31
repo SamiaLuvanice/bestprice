@@ -12,7 +12,7 @@
 // - tokens de cor e pilha de fontes de src/styles.css (lidos do arquivo, não copiados).
 //
 // Saídas: public/favicon.png (48 × 48), public/apple-touch-icon.png (180 × 180) e
-// public/og-image.png (1200 × 630). O texto da imagem é só "Monitor de preços do Mercado Livre".
+// public/og-image.png (1200 × 630). O texto da imagem é só "Ofertas do Mercado Livre com preço em contexto".
 import { readFileSync, statSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
@@ -68,7 +68,7 @@ function ogHtml() {
   </style></head><body>
     <div>
       <img class="logo" alt="" src="${dataUri(iconSource, 'image/png')}">
-      <h1>Monitor de preços do Mercado Livre</h1>
+      <h1>Ofertas do Mercado Livre com preço em contexto</h1>
     </div>
     <img class="robot" alt="" src="${dataUri(robotSource, 'image/webp')}">
   </body></html>`

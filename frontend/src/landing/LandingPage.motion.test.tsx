@@ -87,8 +87,8 @@ describe('companheiro de rolagem', () => {
   }
 
   it.each([
-    ['problema', 'Tô de olho'], ['como-funciona', 'Tô de olho'], ['demonstracao', 'Achei uma queda'],
-    ['por-que', 'Achei uma queda'], ['assistente', 'Pode deixar'], ['perguntas', 'Pode deixar'],
+    ['problema', 'Vamos comparar?'], ['como-funciona', 'Vamos comparar?'], ['demonstracao', 'Olha esta aqui'],
+    ['por-que', 'Olha esta aqui'], ['assistente', 'Pode perguntar'], ['perguntas', 'Pode perguntar'],
   ])('na seção %s mostra "%s"', (section, phrase) => {
     stubLandingEnvironment()
     const { container } = renderLanding()
@@ -118,11 +118,11 @@ it('cada pergunta abre e fecha por clique e por teclado, com aria-expanded', asy
   expect(first).toHaveAttribute('aria-expanded', 'true')
   await user.click(first)
   expect(first).toHaveAttribute('aria-expanded', 'false')
-  const second = screen.getByRole('button', { name: 'Preciso preencher os dados do produto?' })
+  const second = screen.getByRole('button', { name: 'Mostram todas as ofertas?' })
   second.focus()
   await user.keyboard('{Enter}')
   expect(second).toHaveAttribute('aria-expanded', 'true')
-  expect(screen.getByText(/Você cola o link do anúncio e o BestPrice busca/)).toBeVisible()
+  expect(screen.getByText(/Mostramos as ofertas que o BestPrice reuniu/)).toBeVisible()
   await user.keyboard(' ')
   expect(second).toHaveAttribute('aria-expanded', 'false')
   expect(screen.getAllByRole('button', { name: /\?$/ })).toHaveLength(5)
@@ -143,7 +143,7 @@ describe('menu mobile', () => {
     const { user, menu } = await openMenu()
     const nav = within(menu).getByRole('navigation', { name: 'Menu' })
     expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual(['Como funciona', 'Demonstração', 'Assistente', 'Perguntas'])
-    expect(within(menu).getByRole('link', { name: /Começar a monitorar/ })).toBeInTheDocument()
+    expect(within(menu).getByRole('link', { name: /Ver ofertas/ })).toBeInTheDocument()
     expect(within(menu).getByRole('link', { name: 'Entrar' })).toBeInTheDocument()
     for (let step = 0; step < 12; step += 1) {
       await user.tab()

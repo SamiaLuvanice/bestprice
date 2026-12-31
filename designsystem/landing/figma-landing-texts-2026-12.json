@@ -1,0 +1,456 @@
+{
+  "source": {
+    "file": "LZVtUEAycEzfbwL0H5YL3r",
+    "fileName": "BestPrice IA",
+    "version": "2439102385085749775",
+    "readAt": "2026-12-31",
+    "method": "Textos visíveis por seção, na ordem da árvore de camadas, conferidos por hash contra os quadros no Figma (Plugin API via Chrome). As respostas fechadas da FAQ vêm de faqAnswers (camadas ocultas no quadro)."
+  },
+  "approvedChanges": [],
+  "faqAnswers": {
+    "De onde vêm os preços?": "Cada oferta mostra sua origem e quando o preço foi observado. O valor pode mudar depois, então confirme na loja antes de comprar.",
+    "Mostram todas as ofertas?": "Não. Mostramos as ofertas que o BestPrice reuniu e que ainda estão em vigor.",
+    "Preciso ter uma conta?": "Sim. Entre na sua conta para ver, filtrar e salvar ofertas.",
+    "O BestPrice compra por mim?": "Não. Você segue para o Mercado Livre e conclui a compra lá.",
+    "Funciona com outras lojas?": "Nesta fase, apenas ofertas do Mercado Livre Brasil."
+  },
+  "desktop": {
+    "nodeId": "412:754",
+    "sections": [
+      {
+        "section": "01 · Hero",
+        "nodeId": "412:755",
+        "texts": [
+          "BestPrice",
+          "Como funciona",
+          "Demonstração",
+          "Assistente",
+          "Perguntas",
+          "Entrar",
+          "Ver ofertas",
+          "Ofertas do Mercado Livre",
+          "Veja a oferta. Entenda o preço.",
+          "Ofertas do Mercado Livre com o que já observamos sobre cada preço.",
+          "Ver ofertas",
+          "Como funciona",
+          "Origem identificada",
+          "Data da observação",
+          "A compra é na loja",
+          "Smartphone Exemplo",
+          "Exemplo ilustrativo",
+          "5,1%",
+          "R$ 1.849,00",
+          "R$ 1.949,00",
+          "Observado em 28 nov, 10:42",
+          "Olha o que eu achei.",
+          "Menor preço observado",
+          "Smartphone Exemplo · R$ 1.849,00",
+          "Observações recentes",
+          "25 nov",
+          "R$ 1.949,00",
+          "sem mudança",
+          "26 nov",
+          "R$ 1.949,00",
+          "sem mudança",
+          "28 nov",
+          "R$ 1.849,00",
+          "↓ R$ 100,00"
+        ]
+      },
+      {
+        "section": "02 · Problema → virada",
+        "nodeId": "412:812",
+        "texts": [
+          "Antes de comprar · Exemplos ilustrativos",
+          "Um desconto sozinho não conta a história toda.",
+          "Smartphone Exemplo 128…",
+          "×",
+          "Smartphone Exemplo 128…",
+          "×",
+          "Fone Bluetooth X…",
+          "×",
+          "Smartphone Exemplo 128…",
+          "×",
+          "12 abas abertas",
+          "Muitas abas abertas",
+          "Você compara anúncios e continua sem saber se o preço é bom.",
+          "Ontem estava mais barato?",
+          "Esse desconto é de verdade?",
+          "Desconto sobre qual preço?",
+          "O percentual anunciado nem sempre diz quanto o produto custava antes.",
+          "Com cupom",
+          "R$ 1.849,00",
+          "Sem cupom",
+          "R$ 2.049,00",
+          "10,8%",
+          "Condições escondidas",
+          "Cupom e forma de pagamento mudam o valor final.",
+          "Eu organizo.",
+          "O preço, as condições e o que já observei ficam no mesmo lugar."
+        ]
+      },
+      {
+        "section": "03 · Como funciona",
+        "nodeId": "412:881",
+        "texts": [
+          "Como funciona",
+          "Da busca à loja em três passos.",
+          "Você escolhe o que procurar. O BestPrice mostra o contexto. Exemplos ilustrativos.",
+          "Buscar: smartphone",
+          "busca ✓\nfiltros ✓\nordem ✓",
+          "01",
+          "você",
+          "Encontre",
+          "Busque, filtre e ordene as ofertas disponíveis.",
+          "↓ variação observada",
+          "02",
+          "BestPrice",
+          "Entenda",
+          "Veja preço, condições, origem e quando ele foi observado. Havendo base comparável, veja também a variação.",
+          "Oferta salva",
+          "Smartphone Exemplo · R$ 1.849,00",
+          "03",
+          "você",
+          "Decida",
+          "Salve para rever depois ou siga para o Mercado Livre. A compra acontece lá."
+        ]
+      },
+      {
+        "section": "04 · Demonstração",
+        "nodeId": "412:944",
+        "texts": [
+          "Demonstração",
+          "Uma oferta, com o preço em contexto.",
+          "Exemplo ilustrativo de como o BestPrice apresenta uma oferta com observações anteriores.",
+          "Smartphone Exemplo 128 GB",
+          "Exemplo ilustrativo",
+          "Disponível",
+          "Preço observado",
+          "R$ 1.849,00",
+          "5,1% vs. anterior",
+          "menor observado",
+          "Anterior",
+          "R$ 1.949,00",
+          "Menor observado",
+          "R$ 1.849,00",
+          "Maior observado",
+          "R$ 2.199,00",
+          "Condição",
+          "Sem cupom",
+          "Observado em",
+          "28 nov, 10:42",
+          "Mudança anterior",
+          "24 nov, 08:15",
+          "Ver oferta no Mercado Livre",
+          "Preços observados",
+          "Desde a 1ª observação",
+          "menor preço",
+          "Menor preço observado",
+          "28 nov, 10:42 · R$ 1.849,00",
+          "ago",
+          "set",
+          "out",
+          "nov",
+          "28 nov, 10:42",
+          "R$ 1.949 → R$ 1.849",
+          "24 nov, 08:15",
+          "R$ 1.999 → R$ 1.949",
+          "19 nov, 21:03",
+          "R$ 2.189 → R$ 2.099",
+          "Dados ilustrativos. O histórico mostra só o que o BestPrice observou, não todo o passado do anúncio."
+        ]
+      },
+      {
+        "section": "05 · Por que BestPrice",
+        "nodeId": "412:1034",
+        "texts": [
+          "Por que BestPrice",
+          "Menos dúvida. Mais clareza na compra.",
+          "Não compro nada por você.\nSó mostro o contexto.",
+          "Preço com contexto",
+          "Compare com observações anteriores, quando existirem.",
+          "Condições à vista",
+          "Cupom e forma de pagamento aparecem separados do preço.",
+          "Origem e data",
+          "Cada oferta diz de onde veio e quando foi observada.",
+          "Ofertas salvas",
+          "Guarde para rever depois. Só você vê a lista."
+        ]
+      },
+      {
+        "section": "06 · BestPrice IA — Assistente de compras",
+        "nodeId": "412:1077",
+        "texts": [
+          "BestPrice IA · Conversa ilustrativa",
+          "Não sabe o que comprar? Comece por uma conversa.",
+          "Conte como vai usar, o que é importante e quanto quer gastar. O Assistente ajuda a organizar suas prioridades.",
+          "Nova conversa",
+          "Buscar pelo título",
+          "Conversas recentes",
+          "Notebook para estudar e trabalhar",
+          "Atualizada agora",
+          "Fone para academia até R$ 300",
+          "Atualizada há 2 dias",
+          "Air fryer para 2 pessoas",
+          "Atualizada há 5 dias",
+          "Presente de aniversário — gamer",
+          "Atualizada há 2 semanas",
+          "Guardadas por até 90 dias da criação.",
+          "Notebook para estudar e trabalhar",
+          "Assistente BestPrice IA",
+          "Quero um notebook para estudar e trabalhar, até R$ 4.000. O que devo priorizar?",
+          "Para estudar e trabalhar, priorize nesta ordem: 16 GB de RAM, SSD de 512 GB e boa autonomia de bateria. Tela Full HD e um teclado confortável fazem diferença no dia a dia.",
+          "Não verificado",
+          "Ex.: um notebook para estudar e trabalhar…",
+          "Processado pelo Google. Não inclua dados pessoais ou confidenciais. Até 2.000 caracteres.",
+          "Pergunte do seu jeito",
+          "Uso, prioridades e orçamento. Você não precisa chegar sabendo o modelo ideal.",
+          "Critérios mais claros",
+          "A conversa ajuda a separar o que é essencial do que é extra.",
+          "Retome de onde parou",
+          "Conversas salvas por até 90 dias, com busca pelo título no histórico.",
+          "ofertas",
+          "Já sabe o que procura?",
+          "Veja as ofertas disponíveis.",
+          "Ver ofertas",
+          "Respostas da IA não são verificadas e dependem de disponibilidade e limites de uso. A decisão é sempre sua."
+        ]
+      },
+      {
+        "section": "07 · Perguntas",
+        "nodeId": "412:1171",
+        "texts": [
+          "Perguntas frequentes",
+          "O que você precisa saber antes de começar.",
+          "De onde vêm os preços?",
+          "Cada oferta mostra sua origem e quando o preço foi observado. O valor pode mudar depois, então confirme na loja antes de comprar.",
+          "Mostram todas as ofertas?",
+          "Preciso ter uma conta?",
+          "O BestPrice compra por mim?",
+          "Funciona com outras lojas?"
+        ]
+      },
+      {
+        "section": "08 · CTA final",
+        "nodeId": "412:1181",
+        "texts": [
+          "Sua próxima compra,\ncom mais clareza.",
+          "Entre e veja as ofertas disponíveis.",
+          "Ver ofertas",
+          "Já tenho conta"
+        ]
+      },
+      {
+        "section": "09 · Rodapé",
+        "nodeId": "412:1195",
+        "texts": [
+          "BestPrice",
+          "Ofertas do Mercado Livre Brasil, com o preço em contexto.",
+          "Como funciona",
+          "Assistente",
+          "Perguntas",
+          "Entrar"
+        ]
+      }
+    ]
+  },
+  "mobile": {
+    "nodeId": "412:1705",
+    "sections": [
+      {
+        "section": "01 · Hero",
+        "nodeId": "412:1706",
+        "texts": [
+          "BestPrice",
+          "Entrar",
+          "Ofertas do Mercado Livre",
+          "Veja a oferta. Entenda o preço.",
+          "Ofertas do Mercado Livre com o que já observamos sobre cada preço.",
+          "Ver ofertas",
+          "Como funciona",
+          "Origem identificada",
+          "Data da observação",
+          "A compra é na loja",
+          "Smartphone Exemplo",
+          "Exemplo ilustrativo",
+          "5,1%",
+          "R$ 1.849,00",
+          "R$ 1.949,00",
+          "Observado em 28 nov, 10:42",
+          "Olha o que eu achei.",
+          "Menor preço observado",
+          "R$ 1.849,00"
+        ]
+      },
+      {
+        "section": "02 · Problema → virada",
+        "nodeId": "412:1753",
+        "texts": [
+          "Exemplos ilustrativos",
+          "Um desconto sozinho não conta a história toda.",
+          "12 abas abertas",
+          "Muitas abas abertas",
+          "Você compara anúncios e continua sem saber se o preço é bom.",
+          "Ontem estava mais barato?",
+          "Desconto sobre qual preço?",
+          "O percentual anunciado nem sempre diz quanto o produto custava antes.",
+          "Com cupom · R$ 1.849",
+          "Condições escondidas",
+          "Cupom e forma de pagamento mudam o valor final.",
+          "Eu organizo.",
+          "Preço, condições e observações no mesmo lugar."
+        ]
+      },
+      {
+        "section": "03 · Como funciona",
+        "nodeId": "412:1793",
+        "texts": [
+          "Como funciona",
+          "Da busca à loja em três passos.",
+          "Você escolhe. O BestPrice mostra o contexto. Exemplos ilustrativos.",
+          "Buscar: smartphone",
+          "busca ✓\nfiltros ✓\nordem ✓",
+          "01",
+          "você",
+          "Encontre",
+          "Busque, filtre e ordene as ofertas disponíveis.",
+          "↓ variação observada",
+          "02",
+          "BestPrice",
+          "Entenda",
+          "Veja preço, condições, origem e quando ele foi observado. Havendo base comparável, veja também a variação.",
+          "Oferta salva",
+          "Smartphone Exemplo · R$ 1.849,00",
+          "03",
+          "você",
+          "Decida",
+          "Salve para rever depois ou siga para o Mercado Livre. A compra acontece lá."
+        ]
+      },
+      {
+        "section": "04 · Demonstração",
+        "nodeId": "412:1854",
+        "texts": [
+          "Demonstração",
+          "Uma oferta, com o preço em contexto.",
+          "Smartphone Exemplo 128 GB",
+          "Exemplo ilustrativo",
+          "R$ 1.849,00",
+          "5,1%",
+          "menor observado",
+          "menor preço",
+          "Menor preço observado",
+          "28 nov, 10:42",
+          "Anterior",
+          "R$ 1.949,00",
+          "Menor observado",
+          "R$ 1.849,00",
+          "Maior observado",
+          "R$ 2.199,00",
+          "Condição",
+          "Sem cupom",
+          "Dados ilustrativos. O histórico mostra só o que o BestPrice observou."
+        ]
+      },
+      {
+        "section": "05 · Por que BestPrice",
+        "nodeId": "412:1901",
+        "texts": [
+          "Por que BestPrice",
+          "Menos dúvida. Mais clareza na compra.",
+          "Preço com contexto",
+          "Compare com observações anteriores, quando existirem.",
+          "Condições à vista",
+          "Cupom e forma de pagamento aparecem separados do preço.",
+          "Origem e data",
+          "Cada oferta diz de onde veio e quando foi observada.",
+          "Ofertas salvas",
+          "Guarde para rever depois. Só você vê a lista.",
+          "Não compro nada por você.\nSó mostro o contexto."
+        ]
+      },
+      {
+        "section": "06 · BestPrice IA — Assistente de compras",
+        "nodeId": "412:1943",
+        "texts": [
+          "Conversa ilustrativa",
+          "Não sabe o que comprar? Comece por uma conversa.",
+          "Conte como vai usar, o que é importante e quanto quer gastar. O Assistente ajuda a organizar suas prioridades.",
+          "Notebook para estudar",
+          "3 conversas recentes · ver histórico",
+          "Notebook para estudar e trabalhar, até R$ 4.000. O que priorizar?",
+          "Priorize 16 GB de RAM, SSD de 512 GB e boa bateria.",
+          "Não verificado",
+          "Pergunte o que precisa…",
+          "Processado pelo Google. Não inclua dados pessoais ou confidenciais.",
+          "Pergunte do seu jeito",
+          "Uso, prioridades e orçamento.",
+          "Critérios mais claros",
+          "Separe o essencial do que é extra.",
+          "Retome de onde parou",
+          "Conversas salvas por até 90 dias.",
+          "ofertas",
+          "Já sabe o que procura?\nVeja as ofertas.",
+          "Ver ofertas",
+          "Respostas da IA não são verificadas e dependem de disponibilidade e limites de uso."
+        ]
+      },
+      {
+        "section": "07 · Perguntas",
+        "nodeId": "412:2023",
+        "texts": [
+          "Perguntas frequentes",
+          "Antes de começar.",
+          "De onde vêm os preços?",
+          "Cada oferta mostra sua origem e quando o preço foi observado. O valor pode mudar depois, então confirme na loja antes de comprar.",
+          "Mostram todas as ofertas?",
+          "Preciso ter uma conta?",
+          "O BestPrice compra por mim?",
+          "Funciona com outras lojas?"
+        ]
+      },
+      {
+        "section": "08 · CTA final",
+        "nodeId": "412:2032",
+        "texts": [
+          "Sua próxima compra, com mais clareza.",
+          "Entre e veja as ofertas disponíveis.",
+          "Ver ofertas",
+          "Já tenho conta"
+        ]
+      },
+      {
+        "section": "09 · Rodapé",
+        "nodeId": "412:2040",
+        "texts": [
+          "BestPrice",
+          "Ofertas do Mercado Livre Brasil, com o preço em contexto.",
+          "Como funciona",
+          "Assistente",
+          "Entrar"
+        ]
+      },
+      {
+        "section": "Barra fixa — CTA mobile",
+        "nodeId": "412:2047",
+        "texts": [
+          "Quer ver as ofertas?",
+          "Ver ofertas"
+        ]
+      }
+    ]
+  },
+  "mobileMenu": {
+    "nodeId": "412:2208",
+    "texts": [
+      "BestPrice",
+      "Como funciona",
+      "Demonstração",
+      "Assistente",
+      "Perguntas",
+      "Ver ofertas",
+      "Entrar",
+      "As ofertas estão logo ali."
+    ]
+  }
+}

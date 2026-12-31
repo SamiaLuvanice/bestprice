@@ -2,22 +2,23 @@
   "source": {
     "file": "LZVtUEAycEzfbwL0H5YL3r",
     "fileName": "BestPrice IA",
-    "readAt": "2026-11-08",
+    "readAt": "2026-12-31",
     "frames": {
-      "desktop": "238:294",
-      "mobile": "239:180"
+      "desktop": "412:754",
+      "mobile": "412:1705"
     },
-    "method": "Figma Plugin API via Chrome: todo nó TEXT visível de cada seção (ordem da árvore) e os contêineres até a profundidade 3. Conferido por hash contra a leitura no Figma (textos: desktop 1721805512, mobile 2665300311; contêineres 3446908845).",
+    "method": "Derivado do snapshot de 2026-11 (quadros copiados na spec 0099) e conferido por hash de texto, tamanho e entrelinha contra os quadros no Figma (Plugin API via Chrome). Pesos e estilos são os dos nós copiados.",
     "notes": [
       "fontWeight do Figma é o peso da SF Pro variável (Regular 400, Medium 510, Semibold 590, Bold 760); cssFontWeight é o peso do design system 2026 para o mesmo estilo (400, 500, 600, 700).",
       "characters com 60 caracteres foram truncados na leitura (truncated: true): o teste compara o início do texto.",
       "Textos sem textStyle e com tamanhos fracionários pertencem a instâncias escaladas no quadro (cartão do hero mobile 0,82×; passos de Como funciona mobile 0,952×)."
-    ]
+    ],
+    "version": "2439102385085749775"
   },
   "texts": {
     "desktop": [
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "BestPrice",
         "truncated": false,
         "fontSize": 22,
@@ -30,7 +31,7 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "Como funciona",
         "truncated": false,
         "fontSize": 14,
@@ -43,7 +44,7 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "Demonstração",
         "truncated": false,
         "fontSize": 14,
@@ -56,7 +57,7 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "Assistente",
         "truncated": false,
         "fontSize": 14,
@@ -69,7 +70,7 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "Perguntas",
         "truncated": false,
         "fontSize": 14,
@@ -82,7 +83,7 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "Entrar",
         "truncated": false,
         "fontSize": 16,
@@ -95,8 +96,8 @@
         "textStyle": "Button/M"
       },
       {
-        "section": "238:295",
-        "characters": "Começar a monitorar",
+        "section": "412:755",
+        "characters": "Ver ofertas",
         "truncated": false,
         "fontSize": 16,
         "lineHeight": 20,
@@ -108,8 +109,8 @@
         "textStyle": "Button/M"
       },
       {
-        "section": "238:295",
-        "characters": "Monitorando anúncios do Mercado Livre",
+        "section": "412:755",
+        "characters": "Ofertas do Mercado Livre",
         "truncated": false,
         "fontSize": 12,
         "lineHeight": 16,
@@ -121,8 +122,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "238:295",
-        "characters": "Pare de dar F5 no preço.",
+        "section": "412:755",
+        "characters": "Veja a oferta. Entenda o preço.",
         "truncated": false,
         "fontSize": 76,
         "lineHeight": 80,
@@ -134,9 +135,9 @@
         "textStyle": "Display/XL"
       },
       {
-        "section": "238:295",
-        "characters": "O BestPrice acompanha por você — e avisa na hora certa.",
-        "truncated": false,
+        "section": "412:755",
+        "characters": "Ofertas do Mercado Livre com o que já observamos sobre cada ",
+        "truncated": true,
         "fontSize": 30,
         "lineHeight": 36,
         "figmaFontWeight": 650,
@@ -147,34 +148,8 @@
         "textStyle": "Display/S"
       },
       {
-        "section": "238:295",
-        "characters": "Cole o link de um anúncio do Mercado Livre uma única vez. O ",
-        "truncated": true,
-        "fontSize": 20,
-        "lineHeight": 30,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": -0.04,
-        "fontFamily": "SF Pro",
-        "fontStyle": "Regular",
-        "textStyle": "Body/L"
-      },
-      {
-        "section": "238:295",
-        "characters": "Cole o link do anúncio do Mercado Livre",
-        "truncated": false,
-        "fontSize": 17,
-        "lineHeight": 25,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": -0.03,
-        "fontFamily": "SF Pro",
-        "fontStyle": "Regular",
-        "textStyle": "Body/M"
-      },
-      {
-        "section": "238:295",
-        "characters": "Monitorar preço",
+        "section": "412:755",
+        "characters": "Ver ofertas",
         "truncated": false,
         "fontSize": 16,
         "lineHeight": 20,
@@ -186,34 +161,21 @@
         "textStyle": "Button/M"
       },
       {
-        "section": "238:295",
-        "characters": "Um link por produto. Você não precisa preencher mais nada.",
+        "section": "412:755",
+        "characters": "Como funciona",
         "truncated": false,
-        "fontSize": 14,
+        "fontSize": 16,
         "lineHeight": 20,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": 0,
+        "figmaFontWeight": 590,
+        "cssFontWeight": 600,
+        "letterSpacingPx": -0.02,
         "fontFamily": "SF Pro",
-        "fontStyle": "Regular",
-        "textStyle": "Body/S"
+        "fontStyle": "Semibold",
+        "textStyle": "Button/M"
       },
       {
-        "section": "238:295",
-        "characters": "API oficial do Mercado Livre",
-        "truncated": false,
-        "fontSize": 14,
-        "lineHeight": 20,
-        "figmaFontWeight": 510,
-        "cssFontWeight": 500,
-        "letterSpacingPx": 0,
-        "fontFamily": "SF Pro",
-        "fontStyle": "Medium",
-        "textStyle": "Body/S M"
-      },
-      {
-        "section": "238:295",
-        "characters": "Só o link, nenhum cadastro",
+        "section": "412:755",
+        "characters": "Origem identificada",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -225,8 +187,8 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:295",
-        "characters": "Histórico desde o 1º registro",
+        "section": "412:755",
+        "characters": "Data da observação",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -238,7 +200,20 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
+        "characters": "A compra é na loja",
+        "truncated": false,
+        "fontSize": 14,
+        "lineHeight": 20,
+        "figmaFontWeight": 510,
+        "cssFontWeight": 500,
+        "letterSpacingPx": 0,
+        "fontFamily": "SF Pro",
+        "fontStyle": "Medium",
+        "textStyle": "Body/S M"
+      },
+      {
+        "section": "412:755",
         "characters": "Smartphone Exemplo",
         "truncated": false,
         "fontSize": 17,
@@ -251,8 +226,8 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "238:295",
-        "characters": "MLB4012345678",
+        "section": "412:755",
+        "characters": "Exemplo ilustrativo",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -264,7 +239,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "5,1%",
         "truncated": false,
         "fontSize": 14,
@@ -277,7 +252,7 @@
         "textStyle": "Button/S"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "R$ 1.849,00",
         "truncated": false,
         "fontSize": 40,
@@ -290,7 +265,7 @@
         "textStyle": "Data/Price XL"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "R$ 1.949,00",
         "truncated": false,
         "fontSize": 13,
@@ -303,8 +278,8 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:295",
-        "characters": "Última consulta · há 12 min",
+        "section": "412:755",
+        "characters": "Observado em 28 nov, 10:42",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -316,21 +291,8 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:295",
-        "characters": "Alvo R$ 1.900",
-        "truncated": false,
-        "fontSize": 13,
-        "lineHeight": 18,
-        "figmaFontWeight": 600,
-        "cssFontWeight": 600,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "SemiBold",
-        "textStyle": "Mono/Data Strong"
-      },
-      {
-        "section": "238:295",
-        "characters": "Tô de olho nesse aqui.",
+        "section": "412:755",
+        "characters": "Olha o que eu achei.",
         "truncated": false,
         "fontSize": 17,
         "lineHeight": 22,
@@ -342,8 +304,8 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "238:295",
-        "characters": "Chegou no seu preço-alvo",
+        "section": "412:755",
+        "characters": "Menor preço observado",
         "truncated": false,
         "fontSize": 17,
         "lineHeight": 22,
@@ -355,7 +317,7 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "Smartphone Exemplo · R$ 1.849,00",
         "truncated": false,
         "fontSize": 13,
@@ -368,8 +330,8 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:295",
-        "characters": "Consultas recentes",
+        "section": "412:755",
+        "characters": "Observações recentes",
         "truncated": false,
         "fontSize": 12,
         "lineHeight": 16,
@@ -381,8 +343,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "238:295",
-        "characters": "há 3 h",
+        "section": "412:755",
+        "characters": "25 nov",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -394,7 +356,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "R$ 1.949,00",
         "truncated": false,
         "fontSize": 13,
@@ -407,7 +369,7 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "sem mudança",
         "truncated": false,
         "fontSize": 13,
@@ -420,8 +382,8 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:295",
-        "characters": "há 1 h",
+        "section": "412:755",
+        "characters": "26 nov",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -433,7 +395,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "R$ 1.949,00",
         "truncated": false,
         "fontSize": 13,
@@ -446,7 +408,7 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "sem mudança",
         "truncated": false,
         "fontSize": 13,
@@ -459,8 +421,8 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:295",
-        "characters": "há 12 min",
+        "section": "412:755",
+        "characters": "28 nov",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -472,7 +434,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "R$ 1.849,00",
         "truncated": false,
         "fontSize": 13,
@@ -485,7 +447,7 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:295",
+        "section": "412:755",
         "characters": "↓ R$ 100,00",
         "truncated": false,
         "fontSize": 13,
@@ -498,8 +460,8 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:353",
-        "characters": "O jeito antigo",
+        "section": "412:812",
+        "characters": "Antes de comprar · Exemplos ilustrativos",
         "truncated": false,
         "fontSize": 12,
         "lineHeight": 16,
@@ -511,8 +473,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "238:353",
-        "characters": "Acompanhar preço na mão é um trabalho que nunca termina.",
+        "section": "412:812",
+        "characters": "Um desconto sozinho não conta a história toda.",
         "truncated": false,
         "fontSize": 42,
         "lineHeight": 48,
@@ -524,7 +486,7 @@
         "textStyle": "Display/M"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "Smartphone Exemplo 128…",
         "truncated": false,
         "fontSize": 14,
@@ -537,7 +499,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "×",
         "truncated": false,
         "fontSize": 14,
@@ -550,7 +512,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "Smartphone Exemplo 128…",
         "truncated": false,
         "fontSize": 14,
@@ -563,7 +525,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "×",
         "truncated": false,
         "fontSize": 14,
@@ -576,7 +538,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "Fone Bluetooth X…",
         "truncated": false,
         "fontSize": 14,
@@ -589,7 +551,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "×",
         "truncated": false,
         "fontSize": 14,
@@ -602,7 +564,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "Smartphone Exemplo 128…",
         "truncated": false,
         "fontSize": 14,
@@ -615,7 +577,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "×",
         "truncated": false,
         "fontSize": 14,
@@ -628,7 +590,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "12 abas abertas",
         "truncated": false,
         "fontSize": 13,
@@ -641,8 +603,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:353",
-        "characters": "As abas se acumulam",
+        "section": "412:812",
+        "characters": "Muitas abas abertas",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -654,9 +616,9 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:353",
-        "characters": "Você abre o mesmo anúncio todo dia só para ver se algo mudou",
-        "truncated": true,
+        "section": "412:812",
+        "characters": "Você compara anúncios e continua sem saber se o preço é bom.",
+        "truncated": false,
         "fontSize": 17,
         "lineHeight": 25,
         "figmaFontWeight": 400,
@@ -667,7 +629,7 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "Ontem estava mais barato?",
         "truncated": false,
         "fontSize": 17,
@@ -680,7 +642,7 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "Esse desconto é de verdade?",
         "truncated": false,
         "fontSize": 17,
@@ -693,8 +655,8 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "238:353",
-        "characters": "A memória não ajuda",
+        "section": "412:812",
+        "characters": "Desconto sobre qual preço?",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -706,8 +668,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:353",
-        "characters": "Sem histórico, fica difícil saber se o preço caiu ou só volt",
+        "section": "412:812",
+        "characters": "O percentual anunciado nem sempre diz quanto o produto custa",
         "truncated": true,
         "fontSize": 17,
         "lineHeight": 25,
@@ -719,8 +681,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:353",
-        "characters": "Terça, 10:42",
+        "section": "412:812",
+        "characters": "Com cupom",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -732,7 +694,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "R$ 1.849,00",
         "truncated": false,
         "fontSize": 22,
@@ -745,8 +707,8 @@
         "textStyle": "Data/Price M"
       },
       {
-        "section": "238:353",
-        "characters": "Quinta, quando você viu",
+        "section": "412:812",
+        "characters": "Sem cupom",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -758,7 +720,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "R$ 2.049,00",
         "truncated": false,
         "fontSize": 22,
@@ -771,7 +733,7 @@
         "textStyle": "Data/Price M"
       },
       {
-        "section": "238:353",
+        "section": "412:812",
         "characters": "10,8%",
         "truncated": false,
         "fontSize": 14,
@@ -784,8 +746,8 @@
         "textStyle": "Button/S"
       },
       {
-        "section": "238:353",
-        "characters": "O momento passa",
+        "section": "412:812",
+        "characters": "Condições escondidas",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -797,9 +759,9 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:353",
-        "characters": "Quando você finalmente confere, a queda já pode ter acabado.",
-        "truncated": true,
+        "section": "412:812",
+        "characters": "Cupom e forma de pagamento mudam o valor final.",
+        "truncated": false,
         "fontSize": 17,
         "lineHeight": 25,
         "figmaFontWeight": 400,
@@ -810,8 +772,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:353",
-        "characters": "Deixa comigo.",
+        "section": "412:812",
+        "characters": "Eu organizo.",
         "truncated": false,
         "fontSize": 42,
         "lineHeight": 48,
@@ -823,8 +785,8 @@
         "textStyle": "Display/M"
       },
       {
-        "section": "238:353",
-        "characters": "Eu confiro o preço por você. Você só aparece na hora de deci",
+        "section": "412:812",
+        "characters": "O preço, as condições e o que já observei ficam no mesmo lug",
         "truncated": true,
         "fontSize": 20,
         "lineHeight": 30,
@@ -836,7 +798,7 @@
         "textStyle": "Body/L"
       },
       {
-        "section": "238:422",
+        "section": "412:881",
         "characters": "Como funciona",
         "truncated": false,
         "fontSize": 12,
@@ -849,8 +811,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "238:422",
-        "characters": "Você cola o link. O robô cuida do resto.",
+        "section": "412:881",
+        "characters": "Da busca à loja em três passos.",
         "truncated": false,
         "fontSize": 42,
         "lineHeight": 48,
@@ -862,8 +824,8 @@
         "textStyle": "Display/M"
       },
       {
-        "section": "238:422",
-        "characters": "Um passo é seu. Os outros acontecem em segundo plano, todos ",
+        "section": "412:881",
+        "characters": "Você escolhe o que procurar. O BestPrice mostra o contexto. ",
         "truncated": true,
         "fontSize": 20,
         "lineHeight": 30,
@@ -875,8 +837,8 @@
         "textStyle": "Body/L"
       },
       {
-        "section": "238:422",
-        "characters": "mercadolivre.com.br/…/MLB4012345678",
+        "section": "412:881",
+        "characters": "Buscar: smartphone",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -888,8 +850,8 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:422",
-        "characters": "título ✓\nimagem ✓\npreço ✓",
+        "section": "412:881",
+        "characters": "busca ✓\nfiltros ✓\nordem ✓",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -901,7 +863,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:422",
+        "section": "412:881",
         "characters": "01",
         "truncated": false,
         "fontSize": 13,
@@ -914,7 +876,7 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:422",
+        "section": "412:881",
         "characters": "você",
         "truncated": false,
         "fontSize": 12,
@@ -927,8 +889,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "238:422",
-        "characters": "Cole o link do anúncio",
+        "section": "412:881",
+        "characters": "Encontre",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -940,9 +902,9 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:422",
-        "characters": "Copie o endereço no Mercado Livre e cole no BestPrice. Títul",
-        "truncated": true,
+        "section": "412:881",
+        "characters": "Busque, filtre e ordene as ofertas disponíveis.",
+        "truncated": false,
         "fontSize": 17,
         "lineHeight": 25,
         "figmaFontWeight": 400,
@@ -953,8 +915,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:422",
-        "characters": "↓ mudança registrada",
+        "section": "412:881",
+        "characters": "↓ variação observada",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 18,
@@ -966,7 +928,7 @@
         "textStyle": "Button/S"
       },
       {
-        "section": "238:422",
+        "section": "412:881",
         "characters": "02",
         "truncated": false,
         "fontSize": 13,
@@ -979,8 +941,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:422",
-        "characters": "automático",
+        "section": "412:881",
+        "characters": "BestPrice",
         "truncated": false,
         "fontSize": 12,
         "lineHeight": 16,
@@ -992,8 +954,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "238:422",
-        "characters": "O BestPrice acompanha",
+        "section": "412:881",
+        "characters": "Entenda",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -1005,8 +967,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:422",
-        "characters": "Consultas automáticas e periódicas registram cada mudança de",
+        "section": "412:881",
+        "characters": "Veja preço, condições, origem e quando ele foi observado. Ha",
         "truncated": true,
         "fontSize": 17,
         "lineHeight": 25,
@@ -1018,8 +980,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:422",
-        "characters": "Preço-alvo atingido",
+        "section": "412:881",
+        "characters": "Oferta salva",
         "truncated": false,
         "fontSize": 17,
         "lineHeight": 22,
@@ -1031,8 +993,8 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "238:422",
-        "characters": "R$ 1.849,00 ≤ alvo R$ 1.900,00",
+        "section": "412:881",
+        "characters": "Smartphone Exemplo · R$ 1.849,00",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -1044,7 +1006,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:422",
+        "section": "412:881",
         "characters": "03",
         "truncated": false,
         "fontSize": 13,
@@ -1057,8 +1019,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:422",
-        "characters": "automático",
+        "section": "412:881",
+        "characters": "você",
         "truncated": false,
         "fontSize": 12,
         "lineHeight": 16,
@@ -1070,8 +1032,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "238:422",
-        "characters": "Você decide na hora certa",
+        "section": "412:881",
+        "characters": "Decida",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -1083,8 +1045,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:422",
-        "characters": "Defina um preço-alvo. Quando o anúncio chegar lá, o aviso ap",
+        "section": "412:881",
+        "characters": "Salve para rever depois ou siga para o Mercado Livre. A comp",
         "truncated": true,
         "fontSize": 17,
         "lineHeight": 25,
@@ -1096,7 +1058,7 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "Demonstração",
         "truncated": false,
         "fontSize": 12,
@@ -1109,8 +1071,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "238:485",
-        "characters": "Um anúncio. Todo o histórico. Nenhuma planilha.",
+        "section": "412:944",
+        "characters": "Uma oferta, com o preço em contexto.",
         "truncated": false,
         "fontSize": 42,
         "lineHeight": 48,
@@ -1122,8 +1084,8 @@
         "textStyle": "Display/M"
       },
       {
-        "section": "238:485",
-        "characters": "É assim que um produto aparece depois que o BestPrice começa",
+        "section": "412:944",
+        "characters": "Exemplo ilustrativo de como o BestPrice apresenta uma oferta",
         "truncated": true,
         "fontSize": 20,
         "lineHeight": 30,
@@ -1135,7 +1097,7 @@
         "textStyle": "Body/L"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "Smartphone Exemplo 128 GB",
         "truncated": false,
         "fontSize": 17,
@@ -1148,8 +1110,8 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "238:485",
-        "characters": "MLB4012345678",
+        "section": "412:944",
+        "characters": "Exemplo ilustrativo",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -1161,7 +1123,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "Disponível",
         "truncated": false,
         "fontSize": 14,
@@ -1174,8 +1136,8 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:485",
-        "characters": "Preço atual",
+        "section": "412:944",
+        "characters": "Preço observado",
         "truncated": false,
         "fontSize": 12,
         "lineHeight": 16,
@@ -1187,7 +1149,7 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "R$ 1.849,00",
         "truncated": false,
         "fontSize": 40,
@@ -1200,7 +1162,7 @@
         "textStyle": "Data/Price XL"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "5,1% vs. anterior",
         "truncated": false,
         "fontSize": 14,
@@ -1213,8 +1175,8 @@
         "textStyle": "Button/S"
       },
       {
-        "section": "238:485",
-        "characters": "no seu alvo",
+        "section": "412:944",
+        "characters": "menor observado",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 18,
@@ -1226,7 +1188,7 @@
         "textStyle": "Button/S"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "Anterior",
         "truncated": false,
         "fontSize": 14,
@@ -1239,7 +1201,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "R$ 1.949,00",
         "truncated": false,
         "fontSize": 13,
@@ -1252,8 +1214,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:485",
-        "characters": "Menor registrado",
+        "section": "412:944",
+        "characters": "Menor observado",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -1265,7 +1227,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "R$ 1.849,00",
         "truncated": false,
         "fontSize": 13,
@@ -1278,8 +1240,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:485",
-        "characters": "Maior registrado",
+        "section": "412:944",
+        "characters": "Maior observado",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -1291,7 +1253,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "R$ 2.199,00",
         "truncated": false,
         "fontSize": 13,
@@ -1304,8 +1266,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:485",
-        "characters": "Seu preço-alvo",
+        "section": "412:944",
+        "characters": "Condição",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -1317,8 +1279,8 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:485",
-        "characters": "R$ 1.900,00",
+        "section": "412:944",
+        "characters": "Sem cupom",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -1330,8 +1292,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:485",
-        "characters": "Última consulta",
+        "section": "412:944",
+        "characters": "Observado em",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -1343,8 +1305,8 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:485",
-        "characters": "há 12 min",
+        "section": "412:944",
+        "characters": "28 nov, 10:42",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -1356,8 +1318,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:485",
-        "characters": "Última mudança",
+        "section": "412:944",
+        "characters": "Mudança anterior",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -1369,8 +1331,8 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:485",
-        "characters": "hoje, 10:42",
+        "section": "412:944",
+        "characters": "24 nov, 08:15",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -1382,8 +1344,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:485",
-        "characters": "Ver anúncio no Mercado Livre",
+        "section": "412:944",
+        "characters": "Ver oferta no Mercado Livre",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -1395,8 +1357,8 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:485",
-        "characters": "Histórico de preço",
+        "section": "412:944",
+        "characters": "Preços observados",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -1408,8 +1370,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:485",
-        "characters": "Desde o 1º registro",
+        "section": "412:944",
+        "characters": "Desde a 1ª observação",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 18,
@@ -1421,20 +1383,7 @@
         "textStyle": "Button/S"
       },
       {
-        "section": "238:485",
-        "characters": "alvo R$ 1.900",
-        "truncated": false,
-        "fontSize": 13,
-        "lineHeight": 18,
-        "figmaFontWeight": 600,
-        "cssFontWeight": 600,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "SemiBold",
-        "textStyle": "Mono/Data Strong"
-      },
-      {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "menor preço",
         "truncated": false,
         "fontSize": 8.4,
@@ -1449,8 +1398,8 @@
         "reason": "Selo do componente Robô BestPrice (237:35) escalado com a instância; no código o selo usa o tamanho legível do componente."
       },
       {
-        "section": "238:485",
-        "characters": "Menor preço desde o 1º registro",
+        "section": "412:944",
+        "characters": "Menor preço observado",
         "truncated": false,
         "fontSize": 17,
         "lineHeight": 22,
@@ -1462,8 +1411,8 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "238:485",
-        "characters": "hoje, 10:42 · R$ 1.849,00",
+        "section": "412:944",
+        "characters": "28 nov, 10:42 · R$ 1.849,00",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -1475,7 +1424,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "ago",
         "truncated": false,
         "fontSize": 13,
@@ -1488,7 +1437,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "set",
         "truncated": false,
         "fontSize": 13,
@@ -1501,7 +1450,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "out",
         "truncated": false,
         "fontSize": 13,
@@ -1514,7 +1463,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "nov",
         "truncated": false,
         "fontSize": 13,
@@ -1527,8 +1476,8 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:485",
-        "characters": "hoje, 10:42",
+        "section": "412:944",
+        "characters": "28 nov, 10:42",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -1540,7 +1489,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "R$ 1.949 → R$ 1.849",
         "truncated": false,
         "fontSize": 13,
@@ -1553,8 +1502,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:485",
-        "characters": "seg, 08:15",
+        "section": "412:944",
+        "characters": "24 nov, 08:15",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -1566,7 +1515,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "R$ 1.999 → R$ 1.949",
         "truncated": false,
         "fontSize": 13,
@@ -1579,8 +1528,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:485",
-        "characters": "qui, 21:03",
+        "section": "412:944",
+        "characters": "19 nov, 21:03",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -1592,7 +1541,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:485",
+        "section": "412:944",
         "characters": "R$ 2.189 → R$ 2.099",
         "truncated": false,
         "fontSize": 13,
@@ -1605,8 +1554,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "238:485",
-        "characters": "Dados ilustrativos. O BestPrice considera o preço de uma uni",
+        "section": "412:944",
+        "characters": "Dados ilustrativos. O histórico mostra só o que o BestPrice ",
         "truncated": true,
         "fontSize": 14,
         "lineHeight": 20,
@@ -1618,7 +1567,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:575",
+        "section": "412:1034",
         "characters": "Por que BestPrice",
         "truncated": false,
         "fontSize": 12,
@@ -1631,8 +1580,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "238:575",
-        "characters": "Menos tempo vigiando. Mais certeza na compra.",
+        "section": "412:1034",
+        "characters": "Menos dúvida. Mais clareza na compra.",
         "truncated": false,
         "fontSize": 42,
         "lineHeight": 48,
@@ -1644,8 +1593,8 @@
         "textStyle": "Display/M"
       },
       {
-        "section": "238:575",
-        "characters": "Não compro nada por você.\nSó aviso na hora certa.",
+        "section": "412:1034",
+        "characters": "Não compro nada por você.\nSó mostro o contexto.",
         "truncated": false,
         "fontSize": 17,
         "lineHeight": 22,
@@ -1657,8 +1606,8 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "238:575",
-        "characters": "Seu tempo de volta",
+        "section": "412:1034",
+        "characters": "Preço com contexto",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -1670,9 +1619,9 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:575",
-        "characters": "Nada de abrir o mesmo anúncio todos os dias. As consultas ac",
-        "truncated": true,
+        "section": "412:1034",
+        "characters": "Compare com observações anteriores, quando existirem.",
+        "truncated": false,
         "fontSize": 17,
         "lineHeight": 25,
         "figmaFontWeight": 400,
@@ -1683,8 +1632,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:575",
-        "characters": "Desconto com contexto",
+        "section": "412:1034",
+        "characters": "Condições à vista",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -1696,9 +1645,9 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:575",
-        "characters": "Compare o preço de hoje com o menor e o maior já registrados",
-        "truncated": true,
+        "section": "412:1034",
+        "characters": "Cupom e forma de pagamento aparecem separados do preço.",
+        "truncated": false,
         "fontSize": 17,
         "lineHeight": 25,
         "figmaFontWeight": 400,
@@ -1709,8 +1658,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:575",
-        "characters": "Dados da fonte oficial",
+        "section": "412:1034",
+        "characters": "Origem e data",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -1722,9 +1671,9 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:575",
-        "characters": "Os preços vêm da API oficial do Mercado Livre. Sem scraping ",
-        "truncated": true,
+        "section": "412:1034",
+        "characters": "Cada oferta diz de onde veio e quando foi observada.",
+        "truncated": false,
         "fontSize": 17,
         "lineHeight": 25,
         "figmaFontWeight": 400,
@@ -1735,8 +1684,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:575",
-        "characters": "Aviso só quando importa",
+        "section": "412:1034",
+        "characters": "Ofertas salvas",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -1748,9 +1697,9 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:575",
-        "characters": "Você define o preço-alvo. O BestPrice só chama sua atenção q",
-        "truncated": true,
+        "section": "412:1034",
+        "characters": "Guarde para rever depois. Só você vê a lista.",
+        "truncated": false,
         "fontSize": 17,
         "lineHeight": 25,
         "figmaFontWeight": 400,
@@ -1761,8 +1710,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:618",
-        "characters": "BestPrice IA · Assistente de compras",
+        "section": "412:1077",
+        "characters": "BestPrice IA · Conversa ilustrativa",
         "truncated": false,
         "fontSize": 12,
         "lineHeight": 16,
@@ -1774,7 +1723,7 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Não sabe o que comprar? Comece por uma conversa.",
         "truncated": false,
         "fontSize": 42,
@@ -1787,7 +1736,7 @@
         "textStyle": "Display/M"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Conte como vai usar, o que é importante e quanto quer gastar",
         "truncated": true,
         "fontSize": 20,
@@ -1800,7 +1749,7 @@
         "textStyle": "Body/L"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Nova conversa",
         "truncated": false,
         "fontSize": 16,
@@ -1813,7 +1762,7 @@
         "textStyle": "Button/M"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Buscar pelo título",
         "truncated": false,
         "fontSize": 14,
@@ -1826,7 +1775,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Conversas recentes",
         "truncated": false,
         "fontSize": 12,
@@ -1839,7 +1788,7 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Notebook para estudar e trabalhar",
         "truncated": false,
         "fontSize": 14,
@@ -1852,7 +1801,7 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Atualizada agora",
         "truncated": false,
         "fontSize": 13,
@@ -1865,7 +1814,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Fone para academia até R$ 300",
         "truncated": false,
         "fontSize": 14,
@@ -1878,7 +1827,7 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Atualizada há 2 dias",
         "truncated": false,
         "fontSize": 13,
@@ -1891,7 +1840,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Air fryer para 2 pessoas",
         "truncated": false,
         "fontSize": 14,
@@ -1904,7 +1853,7 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Atualizada há 5 dias",
         "truncated": false,
         "fontSize": 13,
@@ -1917,7 +1866,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Presente de aniversário — gamer",
         "truncated": false,
         "fontSize": 14,
@@ -1930,7 +1879,7 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Atualizada há 2 semanas",
         "truncated": false,
         "fontSize": 13,
@@ -1943,7 +1892,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Guardadas por até 90 dias da criação.",
         "truncated": false,
         "fontSize": 14,
@@ -1956,7 +1905,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Notebook para estudar e trabalhar",
         "truncated": false,
         "fontSize": 17,
@@ -1969,7 +1918,7 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Assistente BestPrice IA",
         "truncated": false,
         "fontSize": 14,
@@ -1982,7 +1931,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Quero um notebook para estudar e trabalhar, até R$ 4.000. O ",
         "truncated": true,
         "fontSize": 17,
@@ -1995,7 +1944,7 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Para estudar e trabalhar, priorize nesta ordem: 16 GB de RAM",
         "truncated": true,
         "fontSize": 17,
@@ -2008,137 +1957,7 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:618",
-        "characters": "Na web, encontrei modelos nessa faixa entre R$ 3.599 e R$ 3.",
-        "truncated": true,
-        "fontSize": 17,
-        "lineHeight": 25,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": -0.03,
-        "fontFamily": "SF Pro",
-        "fontStyle": "Regular",
-        "textStyle": "Body/M"
-      },
-      {
-        "section": "238:618",
-        "characters": "Fontes da pesquisa na web",
-        "truncated": false,
-        "fontSize": 12,
-        "lineHeight": 16,
-        "figmaFontWeight": 500,
-        "cssFontWeight": 500,
-        "letterSpacingPx": 0.72,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "Medium",
-        "textStyle": "Mono/Label"
-      },
-      {
-        "section": "238:618",
-        "characters": "1",
-        "truncated": false,
-        "fontSize": 13,
-        "lineHeight": 18,
-        "figmaFontWeight": 600,
-        "cssFontWeight": 600,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "SemiBold",
-        "textStyle": "Mono/Data Strong"
-      },
-      {
-        "section": "238:618",
-        "characters": "loja-a.com.br",
-        "truncated": false,
-        "fontSize": 13,
-        "lineHeight": 18,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "Regular",
-        "textStyle": "Mono/Data"
-      },
-      {
-        "section": "238:618",
-        "characters": "2",
-        "truncated": false,
-        "fontSize": 13,
-        "lineHeight": 18,
-        "figmaFontWeight": 600,
-        "cssFontWeight": 600,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "SemiBold",
-        "textStyle": "Mono/Data Strong"
-      },
-      {
-        "section": "238:618",
-        "characters": "loja-b.com.br",
-        "truncated": false,
-        "fontSize": 13,
-        "lineHeight": 18,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "Regular",
-        "textStyle": "Mono/Data"
-      },
-      {
-        "section": "238:618",
-        "characters": "3",
-        "truncated": false,
-        "fontSize": 13,
-        "lineHeight": 18,
-        "figmaFontWeight": 600,
-        "cssFontWeight": 600,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "SemiBold",
-        "textStyle": "Mono/Data Strong"
-      },
-      {
-        "section": "238:618",
-        "characters": "revista-tech.com",
-        "truncated": false,
-        "fontSize": 13,
-        "lineHeight": 18,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "Regular",
-        "textStyle": "Mono/Data"
-      },
-      {
-        "section": "238:618",
-        "characters": "Sugestões de pesquisa do Google:",
-        "truncated": false,
-        "fontSize": 14,
-        "lineHeight": 20,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": 0,
-        "fontFamily": "SF Pro",
-        "fontStyle": "Regular",
-        "textStyle": "Body/S"
-      },
-      {
-        "section": "238:618",
-        "characters": "notebook 16gb ssd 512gb",
-        "truncated": false,
-        "fontSize": 14,
-        "lineHeight": 20,
-        "figmaFontWeight": 510,
-        "cssFontWeight": 500,
-        "letterSpacingPx": 0,
-        "fontFamily": "SF Pro",
-        "fontStyle": "Medium",
-        "textStyle": "Body/S M"
-      },
-      {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Não verificado",
         "truncated": false,
         "fontSize": 14,
@@ -2151,20 +1970,7 @@
         "textStyle": "Button/S"
       },
       {
-        "section": "238:618",
-        "characters": "Pesquisado em hoje, 14:32",
-        "truncated": false,
-        "fontSize": 13,
-        "lineHeight": 18,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "Regular",
-        "textStyle": "Mono/Data"
-      },
-      {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Ex.: um notebook para estudar e trabalhar…",
         "truncated": false,
         "fontSize": 17,
@@ -2177,7 +1983,7 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Processado pelo Google. Não inclua dados pessoais ou confide",
         "truncated": true,
         "fontSize": 14,
@@ -2190,7 +1996,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Pergunte do seu jeito",
         "truncated": false,
         "fontSize": 22,
@@ -2203,7 +2009,7 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Uso, prioridades e orçamento. Você não precisa chegar sabend",
         "truncated": true,
         "fontSize": 17,
@@ -2216,8 +2022,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:618",
-        "characters": "Preços da web, com fontes",
+        "section": "412:1077",
+        "characters": "Critérios mais claros",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -2229,9 +2035,9 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:618",
-        "characters": "Quando a pesquisa está disponível, cada referência mostra de",
-        "truncated": true,
+        "section": "412:1077",
+        "characters": "A conversa ajuda a separar o que é essencial do que é extra.",
+        "truncated": false,
         "fontSize": 17,
         "lineHeight": 25,
         "figmaFontWeight": 400,
@@ -2242,7 +2048,7 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Retome de onde parou",
         "truncated": false,
         "fontSize": 22,
@@ -2255,7 +2061,7 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Conversas salvas por até 90 dias, com busca pelo título no h",
         "truncated": true,
         "fontSize": 17,
@@ -2268,8 +2074,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:618",
-        "characters": "menor preço",
+        "section": "412:1077",
+        "characters": "ofertas",
         "truncated": false,
         "fontSize": 5.88,
         "lineHeight": 7.56,
@@ -2283,8 +2089,8 @@
         "reason": "Selo do componente Robô BestPrice (237:35) escalado com a instância; no código o selo usa o tamanho legível do componente."
       },
       {
-        "section": "238:618",
-        "characters": "Decidiu qual anúncio? Agora é comigo.",
+        "section": "412:1077",
+        "characters": "Já sabe o que procura?",
         "truncated": false,
         "fontSize": 30,
         "lineHeight": 36,
@@ -2296,9 +2102,9 @@
         "textStyle": "Display/S"
       },
       {
-        "section": "238:618",
-        "characters": "Cole o link do Mercado Livre e eu acompanho o preço até cheg",
-        "truncated": true,
+        "section": "412:1077",
+        "characters": "Veja as ofertas disponíveis.",
+        "truncated": false,
         "fontSize": 17,
         "lineHeight": 25,
         "figmaFontWeight": 400,
@@ -2309,8 +2115,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:618",
-        "characters": "Monitorar um anúncio",
+        "section": "412:1077",
+        "characters": "Ver ofertas",
         "truncated": false,
         "fontSize": 16,
         "lineHeight": 20,
@@ -2322,7 +2128,7 @@
         "textStyle": "Button/M"
       },
       {
-        "section": "238:618",
+        "section": "412:1077",
         "characters": "Respostas da IA não são verificadas e dependem de disponibil",
         "truncated": true,
         "fontSize": 14,
@@ -2335,7 +2141,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:712",
+        "section": "412:1171",
         "characters": "Perguntas frequentes",
         "truncated": false,
         "fontSize": 12,
@@ -2348,8 +2154,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "238:712",
-        "characters": "O que você precisa saber antes de colar o primeiro link.",
+        "section": "412:1171",
+        "characters": "O que você precisa saber antes de começar.",
         "truncated": false,
         "fontSize": 42,
         "lineHeight": 48,
@@ -2361,7 +2167,7 @@
         "textStyle": "Display/M"
       },
       {
-        "section": "238:712",
+        "section": "412:1171",
         "characters": "De onde vêm os preços?",
         "truncated": false,
         "fontSize": 22,
@@ -2374,8 +2180,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:712",
-        "characters": "Da API oficial do Mercado Livre, consultada pelo BestPrice. ",
+        "section": "412:1171",
+        "characters": "Cada oferta mostra sua origem e quando o preço foi observado",
         "truncated": true,
         "fontSize": 17,
         "lineHeight": 25,
@@ -2387,8 +2193,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "238:712",
-        "characters": "Preciso preencher os dados do produto?",
+        "section": "412:1171",
+        "characters": "Mostram todas as ofertas?",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -2400,8 +2206,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:712",
-        "characters": "Como fico sabendo que o preço caiu?",
+        "section": "412:1171",
+        "characters": "Preciso ter uma conta?",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -2413,7 +2219,7 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:712",
+        "section": "412:1171",
         "characters": "O BestPrice compra por mim?",
         "truncated": false,
         "fontSize": 22,
@@ -2426,7 +2232,7 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:712",
+        "section": "412:1171",
         "characters": "Funciona com outras lojas?",
         "truncated": false,
         "fontSize": 22,
@@ -2439,8 +2245,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:722",
-        "characters": "Cole o primeiro link.\nO resto é com o robô.",
+        "section": "412:1181",
+        "characters": "Sua próxima compra,\ncom mais clareza.",
         "truncated": false,
         "fontSize": 56,
         "lineHeight": 62,
@@ -2452,8 +2258,8 @@
         "textStyle": "Display/L"
       },
       {
-        "section": "238:722",
-        "characters": "Comece com um único link. Depois disso, quem confere é ele.",
+        "section": "412:1181",
+        "characters": "Entre e veja as ofertas disponíveis.",
         "truncated": false,
         "fontSize": 20,
         "lineHeight": 30,
@@ -2465,8 +2271,8 @@
         "textStyle": "Body/L"
       },
       {
-        "section": "238:722",
-        "characters": "Começar a monitorar",
+        "section": "412:1181",
+        "characters": "Ver ofertas",
         "truncated": false,
         "fontSize": 16,
         "lineHeight": 20,
@@ -2478,7 +2284,7 @@
         "textStyle": "Button/M"
       },
       {
-        "section": "238:722",
+        "section": "412:1181",
         "characters": "Já tenho conta",
         "truncated": false,
         "fontSize": 16,
@@ -2491,7 +2297,7 @@
         "textStyle": "Button/M"
       },
       {
-        "section": "238:736",
+        "section": "412:1195",
         "characters": "BestPrice",
         "truncated": false,
         "fontSize": 22,
@@ -2504,8 +2310,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "238:736",
-        "characters": "Monitoramento automático de preços do Mercado Livre Brasil.",
+        "section": "412:1195",
+        "characters": "Ofertas do Mercado Livre Brasil, com o preço em contexto.",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -2517,7 +2323,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "238:736",
+        "section": "412:1195",
         "characters": "Como funciona",
         "truncated": false,
         "fontSize": 14,
@@ -2530,7 +2336,7 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:736",
+        "section": "412:1195",
         "characters": "Assistente",
         "truncated": false,
         "fontSize": 14,
@@ -2543,7 +2349,7 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:736",
+        "section": "412:1195",
         "characters": "Perguntas",
         "truncated": false,
         "fontSize": 14,
@@ -2556,7 +2362,7 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "238:736",
+        "section": "412:1195",
         "characters": "Entrar",
         "truncated": false,
         "fontSize": 14,
@@ -2571,7 +2377,7 @@
     ],
     "mobile": [
       {
-        "section": "239:181",
+        "section": "412:1706",
         "characters": "BestPrice",
         "truncated": false,
         "fontSize": 22,
@@ -2584,7 +2390,7 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "239:181",
+        "section": "412:1706",
         "characters": "Entrar",
         "truncated": false,
         "fontSize": 16,
@@ -2597,8 +2403,8 @@
         "textStyle": "Button/M"
       },
       {
-        "section": "239:181",
-        "characters": "Monitorando o Mercado Livre",
+        "section": "412:1706",
+        "characters": "Ofertas do Mercado Livre",
         "truncated": false,
         "fontSize": 12,
         "lineHeight": 16,
@@ -2610,8 +2416,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "239:181",
-        "characters": "Pare de dar F5 no preço.",
+        "section": "412:1706",
+        "characters": "Veja a oferta. Entenda o preço.",
         "truncated": false,
         "fontSize": 42,
         "lineHeight": 46,
@@ -2623,9 +2429,9 @@
         "textStyle": "Mobile/Display XL"
       },
       {
-        "section": "239:181",
-        "characters": "O BestPrice acompanha por você — e avisa na hora certa.",
-        "truncated": false,
+        "section": "412:1706",
+        "characters": "Ofertas do Mercado Livre com o que já observamos sobre cada ",
+        "truncated": true,
         "fontSize": 21,
         "lineHeight": 27,
         "figmaFontWeight": 650,
@@ -2636,34 +2442,8 @@
         "textStyle": "Mobile/Display S"
       },
       {
-        "section": "239:181",
-        "characters": "Cole o link de um anúncio do Mercado Livre uma única vez. O ",
-        "truncated": true,
-        "fontSize": 17,
-        "lineHeight": 25,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": -0.03,
-        "fontFamily": "SF Pro",
-        "fontStyle": "Regular",
-        "textStyle": "Body/M"
-      },
-      {
-        "section": "239:181",
-        "characters": "Cole o link do anúncio",
-        "truncated": false,
-        "fontSize": 17,
-        "lineHeight": 25,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": -0.03,
-        "fontFamily": "SF Pro",
-        "fontStyle": "Regular",
-        "textStyle": "Body/M"
-      },
-      {
-        "section": "239:181",
-        "characters": "Monitorar preço",
+        "section": "412:1706",
+        "characters": "Ver ofertas",
         "truncated": false,
         "fontSize": 16,
         "lineHeight": 20,
@@ -2675,34 +2455,21 @@
         "textStyle": "Button/M"
       },
       {
-        "section": "239:181",
-        "characters": "Um link por produto. Você não precisa preencher mais nada.",
+        "section": "412:1706",
+        "characters": "Como funciona",
         "truncated": false,
-        "fontSize": 14,
+        "fontSize": 16,
         "lineHeight": 20,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": 0,
+        "figmaFontWeight": 590,
+        "cssFontWeight": 600,
+        "letterSpacingPx": -0.02,
         "fontFamily": "SF Pro",
-        "fontStyle": "Regular",
-        "textStyle": "Body/S"
+        "fontStyle": "Semibold",
+        "textStyle": "Button/M"
       },
       {
-        "section": "239:181",
-        "characters": "API oficial do Mercado Livre",
-        "truncated": false,
-        "fontSize": 14,
-        "lineHeight": 20,
-        "figmaFontWeight": 510,
-        "cssFontWeight": 500,
-        "letterSpacingPx": 0,
-        "fontFamily": "SF Pro",
-        "fontStyle": "Medium",
-        "textStyle": "Body/S M"
-      },
-      {
-        "section": "239:181",
-        "characters": "Só o link, nenhum cadastro",
+        "section": "412:1706",
+        "characters": "Origem identificada",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -2714,8 +2481,8 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "239:181",
-        "characters": "Histórico desde o 1º registro",
+        "section": "412:1706",
+        "characters": "Data da observação",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -2727,7 +2494,20 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "239:181",
+        "section": "412:1706",
+        "characters": "A compra é na loja",
+        "truncated": false,
+        "fontSize": 14,
+        "lineHeight": 20,
+        "figmaFontWeight": 510,
+        "cssFontWeight": 500,
+        "letterSpacingPx": 0,
+        "fontFamily": "SF Pro",
+        "fontStyle": "Medium",
+        "textStyle": "Body/S M"
+      },
+      {
+        "section": "412:1706",
         "characters": "Smartphone Exemplo",
         "truncated": false,
         "fontSize": 13.94,
@@ -2740,8 +2520,8 @@
         "textStyle": null
       },
       {
-        "section": "239:181",
-        "characters": "MLB4012345678",
+        "section": "412:1706",
+        "characters": "Exemplo ilustrativo",
         "truncated": false,
         "fontSize": 10.66,
         "lineHeight": 14.76,
@@ -2753,7 +2533,7 @@
         "textStyle": null
       },
       {
-        "section": "239:181",
+        "section": "412:1706",
         "characters": "5,1%",
         "truncated": false,
         "fontSize": 11.48,
@@ -2766,7 +2546,7 @@
         "textStyle": null
       },
       {
-        "section": "239:181",
+        "section": "412:1706",
         "characters": "R$ 1.849,00",
         "truncated": false,
         "fontSize": 32.8,
@@ -2779,7 +2559,7 @@
         "textStyle": null
       },
       {
-        "section": "239:181",
+        "section": "412:1706",
         "characters": "R$ 1.949,00",
         "truncated": false,
         "fontSize": 10.66,
@@ -2792,8 +2572,8 @@
         "textStyle": null
       },
       {
-        "section": "239:181",
-        "characters": "Última consulta · há 12 min",
+        "section": "412:1706",
+        "characters": "Observado em 28 nov, 10:42",
         "truncated": false,
         "fontSize": 10.66,
         "lineHeight": 14.76,
@@ -2805,21 +2585,8 @@
         "textStyle": null
       },
       {
-        "section": "239:181",
-        "characters": "Alvo R$ 1.900",
-        "truncated": false,
-        "fontSize": 10.66,
-        "lineHeight": 14.76,
-        "figmaFontWeight": 600,
-        "cssFontWeight": 600,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "SemiBold",
-        "textStyle": null
-      },
-      {
-        "section": "239:181",
-        "characters": "Tô de olho nesse aqui.",
+        "section": "412:1706",
+        "characters": "Olha o que eu achei.",
         "truncated": false,
         "fontSize": 17,
         "lineHeight": 22,
@@ -2831,8 +2598,8 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "239:181",
-        "characters": "Chegou no seu preço-alvo",
+        "section": "412:1706",
+        "characters": "Menor preço observado",
         "truncated": false,
         "fontSize": 17,
         "lineHeight": 22,
@@ -2844,7 +2611,7 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "239:181",
+        "section": "412:1706",
         "characters": "R$ 1.849,00",
         "truncated": false,
         "fontSize": 13,
@@ -2857,8 +2624,8 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "239:229",
-        "characters": "O jeito antigo",
+        "section": "412:1753",
+        "characters": "Exemplos ilustrativos",
         "truncated": false,
         "fontSize": 12,
         "lineHeight": 16,
@@ -2870,8 +2637,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "239:229",
-        "characters": "Acompanhar preço na mão é um trabalho que nunca termina.",
+        "section": "412:1753",
+        "characters": "Um desconto sozinho não conta a história toda.",
         "truncated": false,
         "fontSize": 30,
         "lineHeight": 34,
@@ -2883,7 +2650,7 @@
         "textStyle": "Mobile/Display M"
       },
       {
-        "section": "239:229",
+        "section": "412:1753",
         "characters": "12 abas abertas",
         "truncated": false,
         "fontSize": 13,
@@ -2896,8 +2663,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "239:229",
-        "characters": "As abas se acumulam",
+        "section": "412:1753",
+        "characters": "Muitas abas abertas",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -2909,9 +2676,9 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "239:229",
-        "characters": "Você abre o mesmo anúncio todo dia só para ver se algo mudou",
-        "truncated": true,
+        "section": "412:1753",
+        "characters": "Você compara anúncios e continua sem saber se o preço é bom.",
+        "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
         "figmaFontWeight": 400,
@@ -2922,7 +2689,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:229",
+        "section": "412:1753",
         "characters": "Ontem estava mais barato?",
         "truncated": false,
         "fontSize": 13,
@@ -2935,8 +2702,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "239:229",
-        "characters": "A memória não ajuda",
+        "section": "412:1753",
+        "characters": "Desconto sobre qual preço?",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -2948,8 +2715,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "239:229",
-        "characters": "Sem histórico, fica difícil saber se o preço caiu ou só volt",
+        "section": "412:1753",
+        "characters": "O percentual anunciado nem sempre diz quanto o produto custa",
         "truncated": true,
         "fontSize": 14,
         "lineHeight": 20,
@@ -2961,8 +2728,8 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:229",
-        "characters": "R$ 1.849 → R$ 2.049",
+        "section": "412:1753",
+        "characters": "Com cupom · R$ 1.849",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -2974,8 +2741,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "239:229",
-        "characters": "O momento passa",
+        "section": "412:1753",
+        "characters": "Condições escondidas",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -2987,9 +2754,9 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "239:229",
-        "characters": "Quando você finalmente confere, a queda já pode ter acabado.",
-        "truncated": true,
+        "section": "412:1753",
+        "characters": "Cupom e forma de pagamento mudam o valor final.",
+        "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
         "figmaFontWeight": 400,
@@ -3000,8 +2767,8 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:229",
-        "characters": "Deixa comigo.",
+        "section": "412:1753",
+        "characters": "Eu organizo.",
         "truncated": false,
         "fontSize": 21,
         "lineHeight": 27,
@@ -3013,8 +2780,8 @@
         "textStyle": "Mobile/Display S"
       },
       {
-        "section": "239:229",
-        "characters": "Eu confiro o preço. Você só decide.",
+        "section": "412:1753",
+        "characters": "Preço, condições e observações no mesmo lugar.",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -3026,7 +2793,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:269",
+        "section": "412:1793",
         "characters": "Como funciona",
         "truncated": false,
         "fontSize": 12,
@@ -3039,8 +2806,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "239:269",
-        "characters": "Você cola o link. O robô cuida do resto.",
+        "section": "412:1793",
+        "characters": "Da busca à loja em três passos.",
         "truncated": false,
         "fontSize": 30,
         "lineHeight": 34,
@@ -3052,9 +2819,9 @@
         "textStyle": "Mobile/Display M"
       },
       {
-        "section": "239:269",
-        "characters": "Um passo é seu. Os outros acontecem em segundo plano.",
-        "truncated": false,
+        "section": "412:1793",
+        "characters": "Você escolhe. O BestPrice mostra o contexto. Exemplos ilustr",
+        "truncated": true,
         "fontSize": 17,
         "lineHeight": 25,
         "figmaFontWeight": 400,
@@ -3065,8 +2832,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "239:269",
-        "characters": "mercadolivre.com.br/…/MLB4012345678",
+        "section": "412:1793",
+        "characters": "Buscar: smartphone",
         "truncated": false,
         "fontSize": 12.38,
         "lineHeight": 17.14,
@@ -3078,8 +2845,8 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
-        "characters": "título ✓\nimagem ✓\npreço ✓",
+        "section": "412:1793",
+        "characters": "busca ✓\nfiltros ✓\nordem ✓",
         "truncated": false,
         "fontSize": 12.38,
         "lineHeight": 17.14,
@@ -3091,7 +2858,7 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
+        "section": "412:1793",
         "characters": "01",
         "truncated": false,
         "fontSize": 12.38,
@@ -3104,7 +2871,7 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
+        "section": "412:1793",
         "characters": "você",
         "truncated": false,
         "fontSize": 11.43,
@@ -3117,8 +2884,8 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
-        "characters": "Cole o link do anúncio",
+        "section": "412:1793",
+        "characters": "Encontre",
         "truncated": false,
         "fontSize": 20.95,
         "lineHeight": 26.66,
@@ -3130,9 +2897,9 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
-        "characters": "Copie o endereço no Mercado Livre e cole no BestPrice. Títul",
-        "truncated": true,
+        "section": "412:1793",
+        "characters": "Busque, filtre e ordene as ofertas disponíveis.",
+        "truncated": false,
         "fontSize": 16.19,
         "lineHeight": 23.8,
         "figmaFontWeight": 400,
@@ -3143,8 +2910,8 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
-        "characters": "↓ mudança registrada",
+        "section": "412:1793",
+        "characters": "↓ variação observada",
         "truncated": false,
         "fontSize": 13.33,
         "lineHeight": 17.14,
@@ -3156,7 +2923,7 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
+        "section": "412:1793",
         "characters": "02",
         "truncated": false,
         "fontSize": 12.38,
@@ -3169,8 +2936,8 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
-        "characters": "automático",
+        "section": "412:1793",
+        "characters": "BestPrice",
         "truncated": false,
         "fontSize": 11.43,
         "lineHeight": 15.23,
@@ -3182,8 +2949,8 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
-        "characters": "O BestPrice acompanha",
+        "section": "412:1793",
+        "characters": "Entenda",
         "truncated": false,
         "fontSize": 20.95,
         "lineHeight": 26.66,
@@ -3195,8 +2962,8 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
-        "characters": "Consultas automáticas e periódicas registram cada mudança de",
+        "section": "412:1793",
+        "characters": "Veja preço, condições, origem e quando ele foi observado. Ha",
         "truncated": true,
         "fontSize": 16.19,
         "lineHeight": 23.8,
@@ -3208,8 +2975,8 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
-        "characters": "Preço-alvo atingido",
+        "section": "412:1793",
+        "characters": "Oferta salva",
         "truncated": false,
         "fontSize": 16.19,
         "lineHeight": 20.95,
@@ -3221,8 +2988,8 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
-        "characters": "R$ 1.849,00 ≤ alvo R$ 1.900,00",
+        "section": "412:1793",
+        "characters": "Smartphone Exemplo · R$ 1.849,00",
         "truncated": false,
         "fontSize": 12.38,
         "lineHeight": 17.14,
@@ -3234,7 +3001,7 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
+        "section": "412:1793",
         "characters": "03",
         "truncated": false,
         "fontSize": 12.38,
@@ -3247,8 +3014,8 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
-        "characters": "automático",
+        "section": "412:1793",
+        "characters": "você",
         "truncated": false,
         "fontSize": 11.43,
         "lineHeight": 15.23,
@@ -3260,8 +3027,8 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
-        "characters": "Você decide na hora certa",
+        "section": "412:1793",
+        "characters": "Decida",
         "truncated": false,
         "fontSize": 20.95,
         "lineHeight": 26.66,
@@ -3273,8 +3040,8 @@
         "textStyle": null
       },
       {
-        "section": "239:269",
-        "characters": "Defina um preço-alvo. Quando o anúncio chegar lá, o aviso ap",
+        "section": "412:1793",
+        "characters": "Salve para rever depois ou siga para o Mercado Livre. A comp",
         "truncated": true,
         "fontSize": 16.19,
         "lineHeight": 23.8,
@@ -3286,7 +3053,7 @@
         "textStyle": null
       },
       {
-        "section": "239:330",
+        "section": "412:1854",
         "characters": "Demonstração",
         "truncated": false,
         "fontSize": 12,
@@ -3299,8 +3066,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "239:330",
-        "characters": "Um anúncio. Todo o histórico. Nenhuma planilha.",
+        "section": "412:1854",
+        "characters": "Uma oferta, com o preço em contexto.",
         "truncated": false,
         "fontSize": 30,
         "lineHeight": 34,
@@ -3312,7 +3079,7 @@
         "textStyle": "Mobile/Display M"
       },
       {
-        "section": "239:330",
+        "section": "412:1854",
         "characters": "Smartphone Exemplo 128 GB",
         "truncated": false,
         "fontSize": 17,
@@ -3325,8 +3092,8 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "239:330",
-        "characters": "MLB4012345678 · Disponível",
+        "section": "412:1854",
+        "characters": "Exemplo ilustrativo",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -3338,7 +3105,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "239:330",
+        "section": "412:1854",
         "characters": "R$ 1.849,00",
         "truncated": false,
         "fontSize": 40,
@@ -3351,7 +3118,7 @@
         "textStyle": "Data/Price XL"
       },
       {
-        "section": "239:330",
+        "section": "412:1854",
         "characters": "5,1%",
         "truncated": false,
         "fontSize": 14,
@@ -3364,8 +3131,8 @@
         "textStyle": "Button/S"
       },
       {
-        "section": "239:330",
-        "characters": "no seu alvo",
+        "section": "412:1854",
+        "characters": "menor observado",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 18,
@@ -3377,7 +3144,7 @@
         "textStyle": "Button/S"
       },
       {
-        "section": "239:330",
+        "section": "412:1854",
         "characters": "menor preço",
         "truncated": false,
         "fontSize": 5.04,
@@ -3392,8 +3159,8 @@
         "reason": "Selo do componente Robô BestPrice (237:35) escalado com a instância; no código o selo usa o tamanho legível do componente."
       },
       {
-        "section": "239:330",
-        "characters": "Menor preço registrado",
+        "section": "412:1854",
+        "characters": "Menor preço observado",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 18,
@@ -3405,8 +3172,8 @@
         "textStyle": "Button/S"
       },
       {
-        "section": "239:330",
-        "characters": "hoje, 10:42",
+        "section": "412:1854",
+        "characters": "28 nov, 10:42",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -3418,7 +3185,7 @@
         "textStyle": "Mono/Data"
       },
       {
-        "section": "239:330",
+        "section": "412:1854",
         "characters": "Anterior",
         "truncated": false,
         "fontSize": 14,
@@ -3431,7 +3198,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:330",
+        "section": "412:1854",
         "characters": "R$ 1.949,00",
         "truncated": false,
         "fontSize": 13,
@@ -3444,8 +3211,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "239:330",
-        "characters": "Menor registrado",
+        "section": "412:1854",
+        "characters": "Menor observado",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -3457,7 +3224,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:330",
+        "section": "412:1854",
         "characters": "R$ 1.849,00",
         "truncated": false,
         "fontSize": 13,
@@ -3470,8 +3237,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "239:330",
-        "characters": "Maior registrado",
+        "section": "412:1854",
+        "characters": "Maior observado",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -3483,7 +3250,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:330",
+        "section": "412:1854",
         "characters": "R$ 2.199,00",
         "truncated": false,
         "fontSize": 13,
@@ -3496,8 +3263,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "239:330",
-        "characters": "Seu preço-alvo",
+        "section": "412:1854",
+        "characters": "Condição",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -3509,8 +3276,8 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:330",
-        "characters": "R$ 1.900,00",
+        "section": "412:1854",
+        "characters": "Sem cupom",
         "truncated": false,
         "fontSize": 13,
         "lineHeight": 18,
@@ -3522,8 +3289,8 @@
         "textStyle": "Mono/Data Strong"
       },
       {
-        "section": "239:330",
-        "characters": "Dados ilustrativos. Preço de uma unidade, sem frete, cupom o",
+        "section": "412:1854",
+        "characters": "Dados ilustrativos. O histórico mostra só o que o BestPrice ",
         "truncated": true,
         "fontSize": 14,
         "lineHeight": 20,
@@ -3535,7 +3302,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:377",
+        "section": "412:1901",
         "characters": "Por que BestPrice",
         "truncated": false,
         "fontSize": 12,
@@ -3548,8 +3315,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "239:377",
-        "characters": "Menos tempo vigiando. Mais certeza na compra.",
+        "section": "412:1901",
+        "characters": "Menos dúvida. Mais clareza na compra.",
         "truncated": false,
         "fontSize": 30,
         "lineHeight": 34,
@@ -3561,8 +3328,8 @@
         "textStyle": "Mobile/Display M"
       },
       {
-        "section": "239:377",
-        "characters": "Seu tempo de volta",
+        "section": "412:1901",
+        "characters": "Preço com contexto",
         "truncated": false,
         "fontSize": 17,
         "lineHeight": 22,
@@ -3574,8 +3341,8 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "239:377",
-        "characters": "Nada de abrir o mesmo anúncio todos os dias.",
+        "section": "412:1901",
+        "characters": "Compare com observações anteriores, quando existirem.",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -3587,8 +3354,8 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:377",
-        "characters": "Desconto com contexto",
+        "section": "412:1901",
+        "characters": "Condições à vista",
         "truncated": false,
         "fontSize": 17,
         "lineHeight": 22,
@@ -3600,34 +3367,8 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "239:377",
-        "characters": "Compare o preço de hoje com o menor e o maior já registrados",
-        "truncated": true,
-        "fontSize": 14,
-        "lineHeight": 20,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": 0,
-        "fontFamily": "SF Pro",
-        "fontStyle": "Regular",
-        "textStyle": "Body/S"
-      },
-      {
-        "section": "239:377",
-        "characters": "Dados da fonte oficial",
-        "truncated": false,
-        "fontSize": 17,
-        "lineHeight": 22,
-        "figmaFontWeight": 590,
-        "cssFontWeight": 600,
-        "letterSpacingPx": -0.03,
-        "fontFamily": "SF Pro",
-        "fontStyle": "Semibold",
-        "textStyle": "Heading/H4"
-      },
-      {
-        "section": "239:377",
-        "characters": "Preços da API oficial do Mercado Livre. Sem scraping.",
+        "section": "412:1901",
+        "characters": "Cupom e forma de pagamento aparecem separados do preço.",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -3639,8 +3380,8 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:377",
-        "characters": "Aviso só quando importa",
+        "section": "412:1901",
+        "characters": "Origem e data",
         "truncated": false,
         "fontSize": 17,
         "lineHeight": 22,
@@ -3652,8 +3393,8 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "239:377",
-        "characters": "O aviso aparece quando seu preço-alvo é atingido.",
+        "section": "412:1901",
+        "characters": "Cada oferta diz de onde veio e quando foi observada.",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -3665,8 +3406,8 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:377",
-        "characters": "Não compro nada por você.\nSó aviso na hora certa.",
+        "section": "412:1901",
+        "characters": "Ofertas salvas",
         "truncated": false,
         "fontSize": 17,
         "lineHeight": 22,
@@ -3678,8 +3419,34 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "239:419",
-        "characters": "BestPrice IA",
+        "section": "412:1901",
+        "characters": "Guarde para rever depois. Só você vê a lista.",
+        "truncated": false,
+        "fontSize": 14,
+        "lineHeight": 20,
+        "figmaFontWeight": 400,
+        "cssFontWeight": 400,
+        "letterSpacingPx": 0,
+        "fontFamily": "SF Pro",
+        "fontStyle": "Regular",
+        "textStyle": "Body/S"
+      },
+      {
+        "section": "412:1901",
+        "characters": "Não compro nada por você.\nSó mostro o contexto.",
+        "truncated": false,
+        "fontSize": 17,
+        "lineHeight": 22,
+        "figmaFontWeight": 590,
+        "cssFontWeight": 600,
+        "letterSpacingPx": -0.03,
+        "fontFamily": "SF Pro",
+        "fontStyle": "Semibold",
+        "textStyle": "Heading/H4"
+      },
+      {
+        "section": "412:1943",
+        "characters": "Conversa ilustrativa",
         "truncated": false,
         "fontSize": 12,
         "lineHeight": 16,
@@ -3691,7 +3458,7 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "239:419",
+        "section": "412:1943",
         "characters": "Não sabe o que comprar? Comece por uma conversa.",
         "truncated": false,
         "fontSize": 30,
@@ -3704,7 +3471,7 @@
         "textStyle": "Mobile/Display M"
       },
       {
-        "section": "239:419",
+        "section": "412:1943",
         "characters": "Conte como vai usar, o que é importante e quanto quer gastar",
         "truncated": true,
         "fontSize": 17,
@@ -3717,7 +3484,7 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "239:419",
+        "section": "412:1943",
         "characters": "Notebook para estudar",
         "truncated": false,
         "fontSize": 17,
@@ -3730,7 +3497,7 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "239:419",
+        "section": "412:1943",
         "characters": "3 conversas recentes · ver histórico",
         "truncated": false,
         "fontSize": 14,
@@ -3743,7 +3510,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:419",
+        "section": "412:1943",
         "characters": "Notebook para estudar e trabalhar, até R$ 4.000. O que prior",
         "truncated": true,
         "fontSize": 14,
@@ -3756,9 +3523,9 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:419",
-        "characters": "Priorize 16 GB de RAM, SSD de 512 GB e boa bateria. Na web, ",
-        "truncated": true,
+        "section": "412:1943",
+        "characters": "Priorize 16 GB de RAM, SSD de 512 GB e boa bateria.",
+        "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
         "figmaFontWeight": 400,
@@ -3769,46 +3536,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:419",
-        "characters": "loja-a.com.br",
-        "truncated": false,
-        "fontSize": 13,
-        "lineHeight": 18,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "Regular",
-        "textStyle": "Mono/Data"
-      },
-      {
-        "section": "239:419",
-        "characters": "loja-b.com.br",
-        "truncated": false,
-        "fontSize": 13,
-        "lineHeight": 18,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "Regular",
-        "textStyle": "Mono/Data"
-      },
-      {
-        "section": "239:419",
-        "characters": "+1",
-        "truncated": false,
-        "fontSize": 13,
-        "lineHeight": 18,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "Regular",
-        "textStyle": "Mono/Data"
-      },
-      {
-        "section": "239:419",
+        "section": "412:1943",
         "characters": "Não verificado",
         "truncated": false,
         "fontSize": 14,
@@ -3821,20 +3549,7 @@
         "textStyle": "Button/S"
       },
       {
-        "section": "239:419",
-        "characters": "hoje, 14:32",
-        "truncated": false,
-        "fontSize": 13,
-        "lineHeight": 18,
-        "figmaFontWeight": 400,
-        "cssFontWeight": 400,
-        "letterSpacingPx": 0,
-        "fontFamily": "Geist Mono",
-        "fontStyle": "Regular",
-        "textStyle": "Mono/Data"
-      },
-      {
-        "section": "239:419",
+        "section": "412:1943",
         "characters": "Pergunte o que precisa…",
         "truncated": false,
         "fontSize": 14,
@@ -3847,7 +3562,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:419",
+        "section": "412:1943",
         "characters": "Processado pelo Google. Não inclua dados pessoais ou confide",
         "truncated": true,
         "fontSize": 14,
@@ -3860,7 +3575,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:419",
+        "section": "412:1943",
         "characters": "Pergunte do seu jeito",
         "truncated": false,
         "fontSize": 17,
@@ -3873,7 +3588,7 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "239:419",
+        "section": "412:1943",
         "characters": "Uso, prioridades e orçamento.",
         "truncated": false,
         "fontSize": 14,
@@ -3886,8 +3601,8 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:419",
-        "characters": "Preços da web, com fontes",
+        "section": "412:1943",
+        "characters": "Critérios mais claros",
         "truncated": false,
         "fontSize": 17,
         "lineHeight": 22,
@@ -3899,8 +3614,8 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "239:419",
-        "characters": "Cada referência mostra de onde veio e quando.",
+        "section": "412:1943",
+        "characters": "Separe o essencial do que é extra.",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -3912,7 +3627,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:419",
+        "section": "412:1943",
         "characters": "Retome de onde parou",
         "truncated": false,
         "fontSize": 17,
@@ -3925,7 +3640,7 @@
         "textStyle": "Heading/H4"
       },
       {
-        "section": "239:419",
+        "section": "412:1943",
         "characters": "Conversas salvas por até 90 dias.",
         "truncated": false,
         "fontSize": 14,
@@ -3938,8 +3653,8 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:419",
-        "characters": "menor preço",
+        "section": "412:1943",
+        "characters": "ofertas",
         "truncated": false,
         "fontSize": 4.2,
         "lineHeight": 5.4,
@@ -3953,8 +3668,8 @@
         "reason": "Selo do componente Robô BestPrice (237:35) escalado com a instância; no código o selo usa o tamanho legível do componente."
       },
       {
-        "section": "239:419",
-        "characters": "Decidiu qual anúncio?\nAgora é comigo.",
+        "section": "412:1943",
+        "characters": "Já sabe o que procura?\nVeja as ofertas.",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -3966,8 +3681,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "239:419",
-        "characters": "Monitorar um anúncio",
+        "section": "412:1943",
+        "characters": "Ver ofertas",
         "truncated": false,
         "fontSize": 16,
         "lineHeight": 20,
@@ -3979,7 +3694,7 @@
         "textStyle": "Button/M"
       },
       {
-        "section": "239:419",
+        "section": "412:1943",
         "characters": "Respostas da IA não são verificadas e dependem de disponibil",
         "truncated": true,
         "fontSize": 14,
@@ -3992,7 +3707,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:499",
+        "section": "412:2023",
         "characters": "Perguntas frequentes",
         "truncated": false,
         "fontSize": 12,
@@ -4005,8 +3720,8 @@
         "textStyle": "Mono/Label"
       },
       {
-        "section": "239:499",
-        "characters": "Antes de colar o primeiro link.",
+        "section": "412:2023",
+        "characters": "Antes de começar.",
         "truncated": false,
         "fontSize": 30,
         "lineHeight": 34,
@@ -4018,7 +3733,7 @@
         "textStyle": "Mobile/Display M"
       },
       {
-        "section": "239:499",
+        "section": "412:2023",
         "characters": "De onde vêm os preços?",
         "truncated": false,
         "fontSize": 22,
@@ -4031,8 +3746,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "239:499",
-        "characters": "Da API oficial do Mercado Livre, consultada pelo BestPrice. ",
+        "section": "412:2023",
+        "characters": "Cada oferta mostra sua origem e quando o preço foi observado",
         "truncated": true,
         "fontSize": 17,
         "lineHeight": 25,
@@ -4044,8 +3759,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "239:499",
-        "characters": "Preciso preencher os dados do produto?",
+        "section": "412:2023",
+        "characters": "Mostram todas as ofertas?",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -4057,8 +3772,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "239:499",
-        "characters": "Como fico sabendo que o preço caiu?",
+        "section": "412:2023",
+        "characters": "Preciso ter uma conta?",
         "truncated": false,
         "fontSize": 22,
         "lineHeight": 28,
@@ -4070,7 +3785,7 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "239:499",
+        "section": "412:2023",
         "characters": "O BestPrice compra por mim?",
         "truncated": false,
         "fontSize": 22,
@@ -4083,7 +3798,7 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "239:499",
+        "section": "412:2023",
         "characters": "Funciona com outras lojas?",
         "truncated": false,
         "fontSize": 22,
@@ -4096,8 +3811,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "239:508",
-        "characters": "Cole o primeiro link. O resto é com o robô.",
+        "section": "412:2032",
+        "characters": "Sua próxima compra, com mais clareza.",
         "truncated": false,
         "fontSize": 30,
         "lineHeight": 34,
@@ -4109,8 +3824,8 @@
         "textStyle": "Mobile/Display M"
       },
       {
-        "section": "239:508",
-        "characters": "Comece com um único link. Depois disso, quem confere é ele.",
+        "section": "412:2032",
+        "characters": "Entre e veja as ofertas disponíveis.",
         "truncated": false,
         "fontSize": 17,
         "lineHeight": 25,
@@ -4122,8 +3837,8 @@
         "textStyle": "Body/M"
       },
       {
-        "section": "239:508",
-        "characters": "Começar a monitorar",
+        "section": "412:2032",
+        "characters": "Ver ofertas",
         "truncated": false,
         "fontSize": 16,
         "lineHeight": 20,
@@ -4135,7 +3850,7 @@
         "textStyle": "Button/M"
       },
       {
-        "section": "239:508",
+        "section": "412:2032",
         "characters": "Já tenho conta",
         "truncated": false,
         "fontSize": 16,
@@ -4148,7 +3863,7 @@
         "textStyle": "Button/M"
       },
       {
-        "section": "239:516",
+        "section": "412:2040",
         "characters": "BestPrice",
         "truncated": false,
         "fontSize": 22,
@@ -4161,8 +3876,8 @@
         "textStyle": "Heading/H3"
       },
       {
-        "section": "239:516",
-        "characters": "Monitoramento automático de preços do Mercado Livre Brasil.",
+        "section": "412:2040",
+        "characters": "Ofertas do Mercado Livre Brasil, com o preço em contexto.",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -4174,7 +3889,7 @@
         "textStyle": "Body/S"
       },
       {
-        "section": "239:516",
+        "section": "412:2040",
         "characters": "Como funciona",
         "truncated": false,
         "fontSize": 14,
@@ -4187,7 +3902,7 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "239:516",
+        "section": "412:2040",
         "characters": "Assistente",
         "truncated": false,
         "fontSize": 14,
@@ -4200,7 +3915,7 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "239:516",
+        "section": "412:2040",
         "characters": "Entrar",
         "truncated": false,
         "fontSize": 14,
@@ -4213,8 +3928,8 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "239:523",
-        "characters": "Pronto para parar de conferir?",
+        "section": "412:2047",
+        "characters": "Quer ver as ofertas?",
         "truncated": false,
         "fontSize": 14,
         "lineHeight": 20,
@@ -4226,8 +3941,8 @@
         "textStyle": "Body/S M"
       },
       {
-        "section": "239:523",
-        "characters": "Começar",
+        "section": "412:2047",
+        "characters": "Ver ofertas",
         "truncated": false,
         "fontSize": 16,
         "lineHeight": 20,
@@ -4237,2508 +3952,6 @@
         "fontFamily": "SF Pro",
         "fontStyle": "Semibold",
         "textStyle": "Button/M"
-      }
-    ]
-  },
-  "layout": {
-    "desktop": [
-      {
-        "section": "238:295",
-        "depth": 1,
-        "name": "01 · Hero",
-        "width": 1440,
-        "height": 900,
-        "x": 0,
-        "y": 0
-      },
-      {
-        "section": "238:295",
-        "depth": 2,
-        "name": "grade de dados (decorati",
-        "width": 1440,
-        "height": 900,
-        "x": 0,
-        "y": 0
-      },
-      {
-        "section": "238:295",
-        "depth": 2,
-        "name": "Navegação/Desktop",
-        "width": 1200,
-        "height": 68,
-        "x": 120,
-        "y": 24,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 0,
-        "paddingTop": 10,
-        "paddingRight": 10,
-        "paddingBottom": 10,
-        "paddingLeft": 20,
-        "cornerRadius": 999
-      },
-      {
-        "section": "238:295",
-        "depth": 2,
-        "name": "texto do hero",
-        "width": 700,
-        "height": 630,
-        "x": 120,
-        "y": 200,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 24,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:295",
-        "depth": 3,
-        "name": "selo ao vivo",
-        "width": 347,
-        "height": 36,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 10,
-        "paddingTop": 8,
-        "paddingRight": 14,
-        "paddingBottom": 8,
-        "paddingLeft": 10,
-        "cornerRadius": 999
-      },
-      {
-        "section": "238:295",
-        "depth": 3,
-        "name": "Campo de link",
-        "width": 600,
-        "height": 102,
-        "x": 0,
-        "y": 484,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 12,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:295",
-        "depth": 3,
-        "name": "provas",
-        "width": 670,
-        "height": 20,
-        "x": 0,
-        "y": 610,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 20,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:295",
-        "depth": 2,
-        "name": "composição — robô vigian",
-        "width": 600,
-        "height": 640,
-        "x": 780,
-        "y": 150
-      },
-      {
-        "section": "238:295",
-        "depth": 3,
-        "name": "Cartão/Produto monitorad",
-        "width": 420,
-        "height": 338,
-        "x": 150,
-        "y": 220,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 18,
-        "paddingTop": 24,
-        "paddingRight": 24,
-        "paddingBottom": 24,
-        "paddingLeft": 24,
-        "cornerRadius": 28
-      },
-      {
-        "section": "238:295",
-        "depth": 3,
-        "name": "Robô BestPrice",
-        "width": 252,
-        "height": 252,
-        "x": 10,
-        "y": 0
-      },
-      {
-        "section": "238:295",
-        "depth": 3,
-        "name": "Robô/Balão de fala",
-        "width": 219,
-        "height": 48,
-        "x": 262,
-        "y": 64,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 2,
-        "paddingTop": 12,
-        "paddingRight": 16,
-        "paddingBottom": 12,
-        "paddingLeft": 16
-      },
-      {
-        "section": "238:295",
-        "depth": 3,
-        "name": "notificação — preço-alvo",
-        "width": 332,
-        "height": 66,
-        "x": -30,
-        "y": 590,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 12,
-        "paddingTop": 12,
-        "paddingRight": 18,
-        "paddingBottom": 12,
-        "paddingLeft": 12,
-        "cornerRadius": 20
-      },
-      {
-        "section": "238:295",
-        "depth": 3,
-        "name": "registro de consultas",
-        "width": 306,
-        "height": 128,
-        "x": 340,
-        "y": 572,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 8,
-        "paddingTop": 16,
-        "paddingRight": 16,
-        "paddingBottom": 16,
-        "paddingLeft": 16,
-        "cornerRadius": 18
-      },
-      {
-        "section": "238:353",
-        "depth": 1,
-        "name": "02 · Problema → virada",
-        "width": 1440,
-        "height": 907,
-        "x": 0,
-        "y": 900,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 56,
-        "paddingTop": 120,
-        "paddingRight": 120,
-        "paddingBottom": 0,
-        "paddingLeft": 120
-      },
-      {
-        "section": "238:353",
-        "depth": 2,
-        "name": "cabeçalho da seção",
-        "width": 820,
-        "height": 128,
-        "x": 120,
-        "y": 120,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 16,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:353",
-        "depth": 2,
-        "name": "cenas",
-        "width": 1200,
-        "height": 318,
-        "x": 120,
-        "y": 304,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 36,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:353",
-        "depth": 3,
-        "name": "As abas se acumulam",
-        "width": 376,
-        "height": 318,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 20,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:353",
-        "depth": 3,
-        "name": "A memória não ajuda",
-        "width": 376,
-        "height": 318,
-        "x": 412,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 20,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:353",
-        "depth": 3,
-        "name": "O momento passa",
-        "width": 376,
-        "height": 318,
-        "x": 824,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 20,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:353",
-        "depth": 2,
-        "name": "virada — robô assume",
-        "width": 1200,
-        "height": 229,
-        "x": 120,
-        "y": 678,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 24,
-        "paddingTop": 40,
-        "paddingRight": 48,
-        "paddingBottom": 40,
-        "paddingLeft": 48
-      },
-      {
-        "section": "238:353",
-        "depth": 3,
-        "name": "Robô BestPrice",
-        "width": 149,
-        "height": 149,
-        "x": 48,
-        "y": 40
-      },
-      {
-        "section": "238:353",
-        "depth": 3,
-        "name": "fala",
-        "width": 560,
-        "height": 116,
-        "x": 221,
-        "y": 56,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 8,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:353",
-        "depth": 3,
-        "name": "espaço",
-        "width": 267,
-        "height": 10,
-        "x": 805,
-        "y": 109
-      },
-      {
-        "section": "238:353",
-        "depth": 3,
-        "name": "seta",
-        "width": 56,
-        "height": 56,
-        "x": 1096,
-        "y": 86,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 0,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0,
-        "cornerRadius": 28
-      },
-      {
-        "section": "238:422",
-        "depth": 1,
-        "name": "03 · Como funciona",
-        "width": 1440,
-        "height": 946,
-        "x": 0,
-        "y": 1807,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 72,
-        "paddingTop": 120,
-        "paddingRight": 120,
-        "paddingBottom": 120,
-        "paddingLeft": 120
-      },
-      {
-        "section": "238:422",
-        "depth": 2,
-        "name": "grade noturna",
-        "width": 1440,
-        "height": 900,
-        "x": 0,
-        "y": 0
-      },
-      {
-        "section": "238:422",
-        "depth": 2,
-        "name": "cabeçalho da seção",
-        "width": 960,
-        "height": 156,
-        "x": 120,
-        "y": 120,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 16,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:422",
-        "depth": 2,
-        "name": "passos",
-        "width": 1200,
-        "height": 478,
-        "x": 120,
-        "y": 348,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 36,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:422",
-        "depth": 3,
-        "name": "passo 01",
-        "width": 376,
-        "height": 453,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 24,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:422",
-        "depth": 3,
-        "name": "passo 02",
-        "width": 376,
-        "height": 478,
-        "x": 412,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 24,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:422",
-        "depth": 3,
-        "name": "passo 03",
-        "width": 376,
-        "height": 453,
-        "x": 824,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 24,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:485",
-        "depth": 1,
-        "name": "04 · Demonstração",
-        "width": 1440,
-        "height": 1064,
-        "x": 0,
-        "y": 2753,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 56,
-        "paddingTop": 40,
-        "paddingRight": 120,
-        "paddingBottom": 140,
-        "paddingLeft": 120
-      },
-      {
-        "section": "238:485",
-        "depth": 2,
-        "name": "cabeçalho da seção",
-        "width": 900,
-        "height": 204,
-        "x": 120,
-        "y": 40,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 16,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:485",
-        "depth": 2,
-        "name": "painel do produto (dados",
-        "width": 1200,
-        "height": 548,
-        "x": 120,
-        "y": 300,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 0,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0,
-        "cornerRadius": 32
-      },
-      {
-        "section": "238:485",
-        "depth": 3,
-        "name": "resumo",
-        "width": 400,
-        "height": 546,
-        "x": 1,
-        "y": 1,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 28,
-        "paddingTop": 40,
-        "paddingRight": 40,
-        "paddingBottom": 40,
-        "paddingLeft": 40
-      },
-      {
-        "section": "238:485",
-        "depth": 3,
-        "name": "histórico",
-        "width": 800,
-        "height": 546,
-        "x": 401,
-        "y": 1,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 20,
-        "paddingTop": 40,
-        "paddingRight": 40,
-        "paddingBottom": 32,
-        "paddingLeft": 40
-      },
-      {
-        "section": "238:575",
-        "depth": 1,
-        "name": "05 · Por que BestPrice",
-        "width": 1440,
-        "height": 844,
-        "x": 0,
-        "y": 3817,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 80,
-        "paddingTop": 140,
-        "paddingRight": 120,
-        "paddingBottom": 140,
-        "paddingLeft": 120
-      },
-      {
-        "section": "238:575",
-        "depth": 2,
-        "name": "esquerda",
-        "width": 440,
-        "height": 486,
-        "x": 120,
-        "y": 140,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 24,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:575",
-        "depth": 3,
-        "name": "cabeçalho da seção",
-        "width": 440,
-        "height": 224,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 16,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:575",
-        "depth": 3,
-        "name": "robô diz",
-        "width": 263,
-        "height": 238,
-        "x": 0,
-        "y": 248,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 0,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:575",
-        "depth": 2,
-        "name": "lista",
-        "width": 680,
-        "height": 564,
-        "x": 640,
-        "y": 140,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 0,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:575",
-        "depth": 3,
-        "name": "Seu tempo de volta",
-        "width": 680,
-        "height": 141,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 24,
-        "paddingTop": 28,
-        "paddingRight": 0,
-        "paddingBottom": 28,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:575",
-        "depth": 3,
-        "name": "Desconto com contexto",
-        "width": 680,
-        "height": 141,
-        "x": 0,
-        "y": 141,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 24,
-        "paddingTop": 28,
-        "paddingRight": 0,
-        "paddingBottom": 28,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:575",
-        "depth": 3,
-        "name": "Dados da fonte oficial",
-        "width": 680,
-        "height": 141,
-        "x": 0,
-        "y": 282,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 24,
-        "paddingTop": 28,
-        "paddingRight": 0,
-        "paddingBottom": 28,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:575",
-        "depth": 3,
-        "name": "Aviso só quando importa",
-        "width": 680,
-        "height": 141,
-        "x": 0,
-        "y": 423,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 24,
-        "paddingTop": 28,
-        "paddingRight": 0,
-        "paddingBottom": 28,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:618",
-        "depth": 1,
-        "name": "06 · BestPrice IA — Assi",
-        "width": 1440,
-        "height": 1820,
-        "x": 0,
-        "y": 4661,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 64,
-        "paddingTop": 140,
-        "paddingRight": 120,
-        "paddingBottom": 140,
-        "paddingLeft": 120
-      },
-      {
-        "section": "238:618",
-        "depth": 2,
-        "name": "cabeçalho da seção",
-        "width": 880,
-        "height": 256,
-        "x": 280,
-        "y": 140,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 16,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:618",
-        "depth": 3,
-        "name": "selo",
-        "width": 337,
-        "height": 38,
-        "x": 272,
-        "y": 0,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 6,
-        "paddingRight": 12,
-        "paddingBottom": 6,
-        "paddingLeft": 6,
-        "cornerRadius": 999
-      },
-      {
-        "section": "238:618",
-        "depth": 2,
-        "name": "janela do assistente (il",
-        "width": 1200,
-        "height": 680,
-        "x": 120,
-        "y": 460,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 0,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0,
-        "cornerRadius": 32
-      },
-      {
-        "section": "238:618",
-        "depth": 3,
-        "name": "conversas",
-        "width": 300,
-        "height": 678,
-        "x": 1,
-        "y": 1,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 16,
-        "paddingTop": 24,
-        "paddingRight": 24,
-        "paddingBottom": 24,
-        "paddingLeft": 24
-      },
-      {
-        "section": "238:618",
-        "depth": 3,
-        "name": "conversa",
-        "width": 900,
-        "height": 678,
-        "x": 301,
-        "y": 1,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 20,
-        "paddingTop": 28,
-        "paddingRight": 40,
-        "paddingBottom": 24,
-        "paddingLeft": 40
-      },
-      {
-        "section": "238:618",
-        "depth": 2,
-        "name": "recursos do assistente",
-        "width": 1200,
-        "height": 167,
-        "x": 120,
-        "y": 1204,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 48,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:618",
-        "depth": 3,
-        "name": "Pergunte do seu jeito",
-        "width": 368,
-        "height": 142,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 10,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:618",
-        "depth": 3,
-        "name": "Preços da web, com fonte",
-        "width": 368,
-        "height": 167,
-        "x": 416,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 10,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:618",
-        "depth": 3,
-        "name": "Retome de onde parou",
-        "width": 368,
-        "height": 142,
-        "x": 832,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 10,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:618",
-        "depth": 2,
-        "name": "ponte para o monitoramen",
-        "width": 1200,
-        "height": 141,
-        "x": 120,
-        "y": 1435,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 20,
-        "paddingTop": 20,
-        "paddingRight": 24,
-        "paddingBottom": 20,
-        "paddingLeft": 20,
-        "cornerRadius": 28
-      },
-      {
-        "section": "238:618",
-        "depth": 3,
-        "name": "Robô BestPrice",
-        "width": 101,
-        "height": 101,
-        "x": 20,
-        "y": 20
-      },
-      {
-        "section": "238:618",
-        "depth": 3,
-        "name": "t",
-        "width": 633,
-        "height": 65,
-        "x": 141,
-        "y": 38,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 4,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:618",
-        "depth": 3,
-        "name": "espaço",
-        "width": 112,
-        "height": 10,
-        "x": 794,
-        "y": 65
-      },
-      {
-        "section": "238:618",
-        "depth": 3,
-        "name": "Botão",
-        "width": 250,
-        "height": 52,
-        "x": 926,
-        "y": 44,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 16,
-        "paddingRight": 26,
-        "paddingBottom": 16,
-        "paddingLeft": 26,
-        "cornerRadius": 999
-      },
-      {
-        "section": "238:712",
-        "depth": 1,
-        "name": "07 · Perguntas",
-        "width": 1440,
-        "height": 792,
-        "x": 0,
-        "y": 6481,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 80,
-        "paddingTop": 140,
-        "paddingRight": 120,
-        "paddingBottom": 140,
-        "paddingLeft": 120
-      },
-      {
-        "section": "238:712",
-        "depth": 2,
-        "name": "cabeçalho da seção",
-        "width": 360,
-        "height": 224,
-        "x": 120,
-        "y": 140,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 16,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:712",
-        "depth": 2,
-        "name": "lista",
-        "width": 760,
-        "height": 512,
-        "x": 560,
-        "y": 140,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 0,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:712",
-        "depth": 3,
-        "name": "FAQ/Item",
-        "width": 760,
-        "height": 172,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 12,
-        "paddingTop": 24,
-        "paddingRight": 0,
-        "paddingBottom": 24,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:712",
-        "depth": 3,
-        "name": "FAQ/Item",
-        "width": 760,
-        "height": 85,
-        "x": 0,
-        "y": 172,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 0,
-        "paddingTop": 24,
-        "paddingRight": 0,
-        "paddingBottom": 24,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:712",
-        "depth": 3,
-        "name": "FAQ/Item",
-        "width": 760,
-        "height": 85,
-        "x": 0,
-        "y": 257,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 0,
-        "paddingTop": 24,
-        "paddingRight": 0,
-        "paddingBottom": 24,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:712",
-        "depth": 3,
-        "name": "FAQ/Item",
-        "width": 760,
-        "height": 85,
-        "x": 0,
-        "y": 342,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 0,
-        "paddingTop": 24,
-        "paddingRight": 0,
-        "paddingBottom": 24,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:712",
-        "depth": 3,
-        "name": "FAQ/Item",
-        "width": 760,
-        "height": 85,
-        "x": 0,
-        "y": 427,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 0,
-        "paddingTop": 24,
-        "paddingRight": 0,
-        "paddingBottom": 24,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:722",
-        "depth": 1,
-        "name": "08 · CTA final",
-        "width": 1440,
-        "height": 852,
-        "x": 0,
-        "y": 7273,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 28,
-        "paddingTop": 120,
-        "paddingRight": 120,
-        "paddingBottom": 140,
-        "paddingLeft": 120
-      },
-      {
-        "section": "238:722",
-        "depth": 2,
-        "name": "órbitas",
-        "width": 1440,
-        "height": 760,
-        "x": 0,
-        "y": 0
-      },
-      {
-        "section": "238:722",
-        "depth": 2,
-        "name": "Robô BestPrice",
-        "width": 300,
-        "height": 300,
-        "x": 570,
-        "y": 120
-      },
-      {
-        "section": "238:722",
-        "depth": 2,
-        "name": "ações",
-        "width": 426,
-        "height": 54,
-        "x": 507,
-        "y": 658,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 12,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:722",
-        "depth": 3,
-        "name": "Botão",
-        "width": 243,
-        "height": 52,
-        "x": 0,
-        "y": 1,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 16,
-        "paddingRight": 26,
-        "paddingBottom": 16,
-        "paddingLeft": 26,
-        "cornerRadius": 999
-      },
-      {
-        "section": "238:722",
-        "depth": 3,
-        "name": "Botão",
-        "width": 171,
-        "height": 54,
-        "x": 255,
-        "y": 0,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 16,
-        "paddingRight": 26,
-        "paddingBottom": 16,
-        "paddingLeft": 26,
-        "cornerRadius": 999
-      },
-      {
-        "section": "238:736",
-        "depth": 1,
-        "name": "09 · Rodapé",
-        "width": 1440,
-        "height": 143,
-        "x": 0,
-        "y": 8125,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 0,
-        "paddingTop": 40,
-        "paddingRight": 120,
-        "paddingBottom": 40,
-        "paddingLeft": 120
-      },
-      {
-        "section": "238:736",
-        "depth": 2,
-        "name": "marca",
-        "width": 411,
-        "height": 62,
-        "x": 120,
-        "y": 41,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 10,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:736",
-        "depth": 3,
-        "name": "Marca/Logo BestPrice — s",
-        "width": 140,
-        "height": 32,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 10,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "238:736",
-        "depth": 2,
-        "name": "links",
-        "width": 368,
-        "height": 20,
-        "x": 952,
-        "y": 62,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 28,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      }
-    ],
-    "mobile": [
-      {
-        "section": "239:181",
-        "depth": 1,
-        "name": "01 · Hero",
-        "width": 390,
-        "height": 1317,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 22,
-        "paddingTop": 16,
-        "paddingRight": 16,
-        "paddingBottom": 48,
-        "paddingLeft": 16
-      },
-      {
-        "section": "239:181",
-        "depth": 2,
-        "name": "Navegação/Mobile",
-        "width": 358,
-        "height": 64,
-        "x": 16,
-        "y": 16,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 0,
-        "paddingTop": 8,
-        "paddingRight": 8,
-        "paddingBottom": 8,
-        "paddingLeft": 16,
-        "cornerRadius": 999
-      },
-      {
-        "section": "239:181",
-        "depth": 2,
-        "name": "respiro",
-        "width": 10,
-        "height": 12,
-        "x": 16,
-        "y": 102
-      },
-      {
-        "section": "239:181",
-        "depth": 2,
-        "name": "selo ao vivo",
-        "width": 253,
-        "height": 32,
-        "x": 16,
-        "y": 136,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 7,
-        "paddingRight": 12,
-        "paddingBottom": 7,
-        "paddingLeft": 10,
-        "cornerRadius": 999
-      },
-      {
-        "section": "239:181",
-        "depth": 2,
-        "name": "campo de link — mobile",
-        "width": 358,
-        "height": 168,
-        "x": 16,
-        "y": 527,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 10,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:181",
-        "depth": 3,
-        "name": "campo",
-        "width": 358,
-        "height": 56,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 10,
-        "paddingTop": 0,
-        "paddingRight": 18,
-        "paddingBottom": 0,
-        "paddingLeft": 18,
-        "cornerRadius": 999
-      },
-      {
-        "section": "239:181",
-        "depth": 3,
-        "name": "Botão",
-        "width": 358,
-        "height": 52,
-        "x": 0,
-        "y": 66,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 16,
-        "paddingRight": 26,
-        "paddingBottom": 16,
-        "paddingLeft": 26,
-        "cornerRadius": 999
-      },
-      {
-        "section": "239:181",
-        "depth": 2,
-        "name": "provas",
-        "width": 216,
-        "height": 80,
-        "x": 16,
-        "y": 717,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 10,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:181",
-        "depth": 3,
-        "name": "API oficial do Mercado L",
-        "width": 213,
-        "height": 20,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:181",
-        "depth": 3,
-        "name": "Só o link, nenhum cadast",
-        "width": 207,
-        "height": 20,
-        "x": 0,
-        "y": 30,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:181",
-        "depth": 3,
-        "name": "Histórico desde o 1º reg",
-        "width": 216,
-        "height": 20,
-        "x": 0,
-        "y": 60,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:181",
-        "depth": 2,
-        "name": "composição — robô vigian",
-        "width": 358,
-        "height": 450,
-        "x": 16,
-        "y": 819
-      },
-      {
-        "section": "239:181",
-        "depth": 3,
-        "name": "Cartão/Produto monitorad",
-        "width": 344,
-        "height": 278,
-        "x": 10,
-        "y": 120,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 14.76,
-        "paddingTop": 19.68,
-        "paddingRight": 19.68,
-        "paddingBottom": 19.68,
-        "paddingLeft": 19.68,
-        "cornerRadius": 22.96
-      },
-      {
-        "section": "239:181",
-        "depth": 3,
-        "name": "Robô BestPrice",
-        "width": 149,
-        "height": 149,
-        "x": -6,
-        "y": -8
-      },
-      {
-        "section": "239:181",
-        "depth": 3,
-        "name": "Robô/Balão de fala",
-        "width": 219,
-        "height": 48,
-        "x": 150,
-        "y": 44,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 2,
-        "paddingTop": 12,
-        "paddingRight": 16,
-        "paddingBottom": 12,
-        "paddingLeft": 16
-      },
-      {
-        "section": "239:181",
-        "depth": 3,
-        "name": "notificação — preço-alvo",
-        "width": 286,
-        "height": 60,
-        "x": 40,
-        "y": 372,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 10,
-        "paddingTop": 10,
-        "paddingRight": 14,
-        "paddingBottom": 10,
-        "paddingLeft": 10,
-        "cornerRadius": 18
-      },
-      {
-        "section": "239:229",
-        "depth": 1,
-        "name": "02 · Problema → virada",
-        "width": 390,
-        "height": 629,
-        "x": 0,
-        "y": 1317,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 28,
-        "paddingTop": 72,
-        "paddingRight": 16,
-        "paddingBottom": 0,
-        "paddingLeft": 16
-      },
-      {
-        "section": "239:229",
-        "depth": 2,
-        "name": "cabeçalho da seção",
-        "width": 358,
-        "height": 164,
-        "x": 16,
-        "y": 72,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 12,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:229",
-        "depth": 2,
-        "name": "carrossel (rolagem horiz",
-        "width": 374,
-        "height": 164,
-        "x": 16,
-        "y": 264,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 12,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:229",
-        "depth": 3,
-        "name": "As abas se acumulam",
-        "width": 290,
-        "height": 164,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 10,
-        "paddingTop": 20,
-        "paddingRight": 20,
-        "paddingBottom": 20,
-        "paddingLeft": 20,
-        "cornerRadius": 24
-      },
-      {
-        "section": "239:229",
-        "depth": 3,
-        "name": "A memória não ajuda",
-        "width": 290,
-        "height": 164,
-        "x": 302,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 10,
-        "paddingTop": 20,
-        "paddingRight": 20,
-        "paddingBottom": 20,
-        "paddingLeft": 20,
-        "cornerRadius": 24
-      },
-      {
-        "section": "239:229",
-        "depth": 3,
-        "name": "O momento passa",
-        "width": 290,
-        "height": 164,
-        "x": 604,
-        "y": 0,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 10,
-        "paddingTop": 20,
-        "paddingRight": 20,
-        "paddingBottom": 20,
-        "paddingLeft": 20,
-        "cornerRadius": 24
-      },
-      {
-        "section": "239:229",
-        "depth": 2,
-        "name": "indicador",
-        "width": 44,
-        "height": 6,
-        "x": 16,
-        "y": 456,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 6,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:229",
-        "depth": 2,
-        "name": "virada — robô assume",
-        "width": 358,
-        "height": 139,
-        "x": 16,
-        "y": 490,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 12,
-        "paddingTop": 24,
-        "paddingRight": 20,
-        "paddingBottom": 24,
-        "paddingLeft": 20
-      },
-      {
-        "section": "239:229",
-        "depth": 3,
-        "name": "Robô BestPrice",
-        "width": 91,
-        "height": 91,
-        "x": 20,
-        "y": 24
-      },
-      {
-        "section": "239:229",
-        "depth": 3,
-        "name": "fala",
-        "width": 200,
-        "height": 71,
-        "x": 123,
-        "y": 34,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 4,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:269",
-        "depth": 1,
-        "name": "03 · Como funciona",
-        "width": 390,
-        "height": 1721,
-        "x": 0,
-        "y": 1946,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 40,
-        "paddingTop": 56,
-        "paddingRight": 16,
-        "paddingBottom": 64,
-        "paddingLeft": 16
-      },
-      {
-        "section": "239:269",
-        "depth": 2,
-        "name": "cabeçalho da seção",
-        "width": 358,
-        "height": 158,
-        "x": 16,
-        "y": 56,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 12,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:269",
-        "depth": 2,
-        "name": "passo 01",
-        "width": 358,
-        "height": 433,
-        "x": 16,
-        "y": 254,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 22.85,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:269",
-        "depth": 3,
-        "name": "visual",
-        "width": 358,
-        "height": 248,
-        "x": 0,
-        "y": 0,
-        "cornerRadius": 26.66
-      },
-      {
-        "section": "239:269",
-        "depth": 3,
-        "name": "número",
-        "width": 106,
-        "height": 18,
-        "x": 0,
-        "y": 270,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 11.43,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:269",
-        "depth": 2,
-        "name": "passo 02",
-        "width": 358,
-        "height": 457,
-        "x": 16,
-        "y": 727,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 22.85,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:269",
-        "depth": 3,
-        "name": "visual",
-        "width": 358,
-        "height": 248,
-        "x": 0,
-        "y": 0,
-        "cornerRadius": 26.66
-      },
-      {
-        "section": "239:269",
-        "depth": 3,
-        "name": "número",
-        "width": 151,
-        "height": 18,
-        "x": 0,
-        "y": 270,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 11.43,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:269",
-        "depth": 2,
-        "name": "passo 03",
-        "width": 358,
-        "height": 433,
-        "x": 16,
-        "y": 1224,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 22.85,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:269",
-        "depth": 3,
-        "name": "visual",
-        "width": 358,
-        "height": 248,
-        "x": 0,
-        "y": 0,
-        "cornerRadius": 26.66
-      },
-      {
-        "section": "239:269",
-        "depth": 3,
-        "name": "número",
-        "width": 151,
-        "height": 18,
-        "x": 0,
-        "y": 270,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 11.43,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:330",
-        "depth": 1,
-        "name": "04 · Demonstração",
-        "width": 390,
-        "height": 820,
-        "x": 0,
-        "y": 3668,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 28,
-        "paddingTop": 8,
-        "paddingRight": 16,
-        "paddingBottom": 64,
-        "paddingLeft": 16
-      },
-      {
-        "section": "239:330",
-        "depth": 2,
-        "name": "cabeçalho da seção",
-        "width": 358,
-        "height": 130,
-        "x": 16,
-        "y": 8,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 12,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:330",
-        "depth": 2,
-        "name": "painel do produto (dados",
-        "width": 358,
-        "height": 522,
-        "x": 16,
-        "y": 166,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 20,
-        "paddingTop": 20,
-        "paddingRight": 20,
-        "paddingBottom": 20,
-        "paddingLeft": 20,
-        "cornerRadius": 28
-      },
-      {
-        "section": "239:330",
-        "depth": 3,
-        "name": "produto",
-        "width": 310,
-        "height": 56,
-        "x": 21,
-        "y": 21,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 12,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:330",
-        "depth": 3,
-        "name": "preço",
-        "width": 279,
-        "height": 80,
-        "x": 21,
-        "y": 97,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 8,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:330",
-        "depth": 3,
-        "name": "área do gráfico",
-        "width": 318,
-        "height": 190,
-        "x": 21,
-        "y": 197
-      },
-      {
-        "section": "239:330",
-        "depth": 3,
-        "name": "métricas",
-        "width": 318,
-        "height": 94,
-        "x": 21,
-        "y": 407,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 18,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:377",
-        "depth": 1,
-        "name": "05 · Por que BestPrice",
-        "width": 390,
-        "height": 878,
-        "x": 0,
-        "y": 4488,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 8,
-        "paddingTop": 72,
-        "paddingRight": 16,
-        "paddingBottom": 72,
-        "paddingLeft": 16
-      },
-      {
-        "section": "239:377",
-        "depth": 2,
-        "name": "cabeçalho da seção",
-        "width": 358,
-        "height": 130,
-        "x": 16,
-        "y": 72,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 12,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:377",
-        "depth": 2,
-        "name": "espaço",
-        "width": 10,
-        "height": 16,
-        "x": 16,
-        "y": 210
-      },
-      {
-        "section": "239:377",
-        "depth": 2,
-        "name": "Seu tempo de volta",
-        "width": 358,
-        "height": 111,
-        "x": 16,
-        "y": 234,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 16,
-        "paddingTop": 22,
-        "paddingRight": 0,
-        "paddingBottom": 22,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:377",
-        "depth": 3,
-        "name": "ícone",
-        "width": 44,
-        "height": 44,
-        "x": 0,
-        "y": 23,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 0,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0,
-        "cornerRadius": 14
-      },
-      {
-        "section": "239:377",
-        "depth": 3,
-        "name": "t",
-        "width": 290,
-        "height": 66,
-        "x": 60,
-        "y": 23,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 4,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:377",
-        "depth": 2,
-        "name": "Desconto com contexto",
-        "width": 358,
-        "height": 111,
-        "x": 16,
-        "y": 353,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 16,
-        "paddingTop": 22,
-        "paddingRight": 0,
-        "paddingBottom": 22,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:377",
-        "depth": 3,
-        "name": "ícone",
-        "width": 44,
-        "height": 44,
-        "x": 0,
-        "y": 23,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 0,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0,
-        "cornerRadius": 14
-      },
-      {
-        "section": "239:377",
-        "depth": 3,
-        "name": "t",
-        "width": 290,
-        "height": 66,
-        "x": 60,
-        "y": 23,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 4,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:377",
-        "depth": 2,
-        "name": "Dados da fonte oficial",
-        "width": 358,
-        "height": 111,
-        "x": 16,
-        "y": 472,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 16,
-        "paddingTop": 22,
-        "paddingRight": 0,
-        "paddingBottom": 22,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:377",
-        "depth": 3,
-        "name": "ícone",
-        "width": 44,
-        "height": 44,
-        "x": 0,
-        "y": 23,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 0,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0,
-        "cornerRadius": 14
-      },
-      {
-        "section": "239:377",
-        "depth": 3,
-        "name": "t",
-        "width": 290,
-        "height": 66,
-        "x": 60,
-        "y": 23,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 4,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:377",
-        "depth": 2,
-        "name": "Aviso só quando importa",
-        "width": 358,
-        "height": 111,
-        "x": 16,
-        "y": 591,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 16,
-        "paddingTop": 22,
-        "paddingRight": 0,
-        "paddingBottom": 22,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:377",
-        "depth": 3,
-        "name": "ícone",
-        "width": 44,
-        "height": 44,
-        "x": 0,
-        "y": 23,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 0,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0,
-        "cornerRadius": 14
-      },
-      {
-        "section": "239:377",
-        "depth": 3,
-        "name": "t",
-        "width": 290,
-        "height": 66,
-        "x": 60,
-        "y": 23,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 4,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:377",
-        "depth": 2,
-        "name": "robô diz",
-        "width": 365,
-        "height": 96,
-        "x": 16,
-        "y": 710,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 6,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:377",
-        "depth": 3,
-        "name": "Robô BestPrice",
-        "width": 96,
-        "height": 96,
-        "x": 0,
-        "y": 0
-      },
-      {
-        "section": "239:377",
-        "depth": 3,
-        "name": "Robô/Balão de fala",
-        "width": 263,
-        "height": 70,
-        "x": 102,
-        "y": 13,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 2,
-        "paddingTop": 12,
-        "paddingRight": 16,
-        "paddingBottom": 12,
-        "paddingLeft": 16
-      },
-      {
-        "section": "239:419",
-        "depth": 1,
-        "name": "06 · BestPrice IA — Assi",
-        "width": 390,
-        "height": 1416,
-        "x": 0,
-        "y": 5366,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 28,
-        "paddingTop": 64,
-        "paddingRight": 16,
-        "paddingBottom": 64,
-        "paddingLeft": 16
-      },
-      {
-        "section": "239:419",
-        "depth": 2,
-        "name": "cabeçalho",
-        "width": 358,
-        "height": 262,
-        "x": 16,
-        "y": 64,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 12,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:419",
-        "depth": 3,
-        "name": "selo",
-        "width": 145,
-        "height": 36,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 6,
-        "paddingRight": 12,
-        "paddingBottom": 6,
-        "paddingLeft": 6,
-        "cornerRadius": 999
-      },
-      {
-        "section": "239:419",
-        "depth": 2,
-        "name": "chat (ilustrativo)",
-        "width": 358,
-        "height": 508,
-        "x": 16,
-        "y": 354,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 16,
-        "paddingTop": 16,
-        "paddingRight": 16,
-        "paddingBottom": 16,
-        "paddingLeft": 16,
-        "cornerRadius": 28
-      },
-      {
-        "section": "239:419",
-        "depth": 3,
-        "name": "topo",
-        "width": 285,
-        "height": 42,
-        "x": 17,
-        "y": 17,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 10,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:419",
-        "depth": 3,
-        "name": "linha usuário",
-        "width": 326,
-        "height": 84,
-        "x": 17,
-        "y": 75,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 0,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:419",
-        "depth": 3,
-        "name": "linha IA",
-        "width": 326,
-        "height": 192,
-        "x": 17,
-        "y": 175,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:419",
-        "depth": 3,
-        "name": "campo",
-        "width": 326,
-        "height": 52,
-        "x": 17,
-        "y": 383,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 6,
-        "paddingRight": 6,
-        "paddingBottom": 6,
-        "paddingLeft": 16,
-        "cornerRadius": 999
-      },
-      {
-        "section": "239:419",
-        "depth": 2,
-        "name": "recursos",
-        "width": 358,
-        "height": 188,
-        "x": 16,
-        "y": 890,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 18,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:419",
-        "depth": 3,
-        "name": "Pergunte do seu jeito",
-        "width": 358,
-        "height": 44,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 14,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:419",
-        "depth": 3,
-        "name": "Preços da web, com fonte",
-        "width": 358,
-        "height": 64,
-        "x": 0,
-        "y": 62,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 14,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:419",
-        "depth": 3,
-        "name": "Retome de onde parou",
-        "width": 358,
-        "height": 44,
-        "x": 0,
-        "y": 144,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 14,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:419",
-        "depth": 2,
-        "name": "ponte para o monitoramen",
-        "width": 358,
-        "height": 178,
-        "x": 16,
-        "y": 1106,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 14,
-        "paddingTop": 20,
-        "paddingRight": 20,
-        "paddingBottom": 20,
-        "paddingLeft": 20,
-        "cornerRadius": 24
-      },
-      {
-        "section": "239:419",
-        "depth": 3,
-        "name": "l",
-        "width": 304,
-        "height": 72,
-        "x": 20,
-        "y": 20,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 10,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:419",
-        "depth": 3,
-        "name": "Botão",
-        "width": 318,
-        "height": 52,
-        "x": 20,
-        "y": 106,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 16,
-        "paddingRight": 26,
-        "paddingBottom": 16,
-        "paddingLeft": 26,
-        "cornerRadius": 999
-      },
-      {
-        "section": "239:499",
-        "depth": 1,
-        "name": "07 · Perguntas",
-        "width": 390,
-        "height": 816,
-        "x": 0,
-        "y": 6782,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 16,
-        "paddingTop": 64,
-        "paddingRight": 16,
-        "paddingBottom": 64,
-        "paddingLeft": 16
-      },
-      {
-        "section": "239:499",
-        "depth": 2,
-        "name": "cabeçalho da seção",
-        "width": 358,
-        "height": 96,
-        "x": 16,
-        "y": 64,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 12,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:499",
-        "depth": 2,
-        "name": "FAQ/Item",
-        "width": 358,
-        "height": 172,
-        "x": 16,
-        "y": 176,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 12,
-        "paddingTop": 24,
-        "paddingRight": 0,
-        "paddingBottom": 24,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:499",
-        "depth": 2,
-        "name": "FAQ/Item",
-        "width": 358,
-        "height": 85,
-        "x": 16,
-        "y": 364,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 0,
-        "paddingTop": 24,
-        "paddingRight": 0,
-        "paddingBottom": 24,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:499",
-        "depth": 2,
-        "name": "FAQ/Item",
-        "width": 358,
-        "height": 85,
-        "x": 16,
-        "y": 465,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 0,
-        "paddingTop": 24,
-        "paddingRight": 0,
-        "paddingBottom": 24,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:499",
-        "depth": 2,
-        "name": "FAQ/Item",
-        "width": 358,
-        "height": 85,
-        "x": 16,
-        "y": 566,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 0,
-        "paddingTop": 24,
-        "paddingRight": 0,
-        "paddingBottom": 24,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:499",
-        "depth": 2,
-        "name": "FAQ/Item",
-        "width": 358,
-        "height": 85,
-        "x": 16,
-        "y": 667,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 0,
-        "paddingTop": 24,
-        "paddingRight": 0,
-        "paddingBottom": 24,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:508",
-        "depth": 1,
-        "name": "08 · CTA final",
-        "width": 390,
-        "height": 622,
-        "x": 0,
-        "y": 7598,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 20,
-        "paddingTop": 64,
-        "paddingRight": 16,
-        "paddingBottom": 72,
-        "paddingLeft": 16
-      },
-      {
-        "section": "239:508",
-        "depth": 2,
-        "name": "Robô BestPrice",
-        "width": 192,
-        "height": 192,
-        "x": 99,
-        "y": 64
-      },
-      {
-        "section": "239:508",
-        "depth": 2,
-        "name": "ações",
-        "width": 358,
-        "height": 116,
-        "x": 16,
-        "y": 434,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 10,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:508",
-        "depth": 3,
-        "name": "Botão",
-        "width": 358,
-        "height": 52,
-        "x": 0,
-        "y": 0,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 16,
-        "paddingRight": 26,
-        "paddingBottom": 16,
-        "paddingLeft": 26,
-        "cornerRadius": 999
-      },
-      {
-        "section": "239:508",
-        "depth": 3,
-        "name": "Botão",
-        "width": 358,
-        "height": 54,
-        "x": 0,
-        "y": 62,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 16,
-        "paddingRight": 26,
-        "paddingBottom": 16,
-        "paddingLeft": 26,
-        "cornerRadius": 999
-      },
-      {
-        "section": "239:516",
-        "depth": 1,
-        "name": "09 · Rodapé",
-        "width": 390,
-        "height": 277,
-        "x": 0,
-        "y": 8220,
-        "layoutMode": "VERTICAL",
-        "itemSpacing": 16,
-        "paddingTop": 32,
-        "paddingRight": 16,
-        "paddingBottom": 120,
-        "paddingLeft": 16
-      },
-      {
-        "section": "239:516",
-        "depth": 2,
-        "name": "Marca/Logo BestPrice — s",
-        "width": 140,
-        "height": 32,
-        "x": 16,
-        "y": 33,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 10,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:516",
-        "depth": 2,
-        "name": "links",
-        "width": 255,
-        "height": 20,
-        "x": 16,
-        "y": 137,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 20,
-        "paddingTop": 0,
-        "paddingRight": 0,
-        "paddingBottom": 0,
-        "paddingLeft": 0
-      },
-      {
-        "section": "239:523",
-        "depth": 1,
-        "name": "Barra fixa — CTA mobile",
-        "width": 358,
-        "height": 64,
-        "x": 16,
-        "y": 8417,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 10,
-        "paddingTop": 8,
-        "paddingRight": 8,
-        "paddingBottom": 8,
-        "paddingLeft": 8,
-        "cornerRadius": 999
-      },
-      {
-        "section": "239:523",
-        "depth": 2,
-        "name": "Robô BestPrice",
-        "width": 48,
-        "height": 48,
-        "x": 8,
-        "y": 8
-      },
-      {
-        "section": "239:523",
-        "depth": 2,
-        "name": "Botão",
-        "width": 107,
-        "height": 44,
-        "x": 243,
-        "y": 10,
-        "layoutMode": "HORIZONTAL",
-        "itemSpacing": 8,
-        "paddingTop": 12,
-        "paddingRight": 18,
-        "paddingBottom": 12,
-        "paddingLeft": 18,
-        "cornerRadius": 999
       }
     ]
   }

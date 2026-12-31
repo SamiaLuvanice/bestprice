@@ -10,7 +10,7 @@ test('login ocupa o viewport sem reservar espaço para o rodapé', async ({ page
   const login = page.getByRole('region', { name: 'Entrar na sua conta' })
   await expect(login).toBeVisible()
   await expect(page.getByRole('contentinfo')).toHaveCount(0)
-  await expect(page.getByText('O monitoramento começa com um link do Mercado Livre.')).toBeVisible()
+  await expect(page.getByText('Só você vê suas ofertas salvas.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Voltar para o início' })).toHaveAttribute('href', '/')
   const dimensions = await login.evaluate((element) => ({
     top: element.getBoundingClientRect().top,

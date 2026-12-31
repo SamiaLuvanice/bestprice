@@ -1,6 +1,7 @@
 /**
- * Link colado no hero da landing, guardado só nesta aba até ser usado uma vez no
- * monitoramento. Nunca vai na URL nem ao servidor antes da confirmação da pessoa.
+ * Link de anúncio pendente, guardado só nesta aba até ser usado uma vez no monitoramento.
+ * Nunca vai na URL nem ao servidor antes da confirmação da pessoa. Sem quem o grave desde a
+ * 0099; sai com o monitoramento na #535.
  */
 const KEY = 'bestprice.pendingTrackLink'
 

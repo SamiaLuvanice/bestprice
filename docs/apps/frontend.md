@@ -152,7 +152,7 @@ sem atualizar baselines na confirmação. Os testes usam API simulada e não com
 dispositivo físico, leitor de tela manual ou outros motores de navegador.
 
 As prévias históricas de monitoramento contêm dados demonstrativos identificados
-como exemplo; a landing atual (0050) não apresenta catálogo de ofertas. Produtos, preços e métricas da conta continuam vindo apenas da API.
+como exemplo; a landing atual (0099) mostra só exemplos ilustrativos, sem consultar o catálogo. Produtos, preços e métricas da conta continuam vindo apenas da API.
 A composição da 0027 usa conteúdo de até 1248 px, oportunidades em linhas e
 navegação inferior da conta até 700 px. Os quatro indicadores existentes foram
 preservados; desde a 0028 o Início sem produtos mostra só o convite do campo de
@@ -353,52 +353,46 @@ A composição atual e seus estados em 320, 768 e 1280 px estão na
 A consistência da marca em 320, 390, 768 e 1280 px está na
 [verificação da 0029](../../specs/0029-identidade-bestprice-consistente/verification.md).
 
-## Landing pública — spec 0050
+## Landing pública — specs 0050 e 0099
 
 `/` apresenta `LandingPage` em qualquer estado de sessão, inclusive autenticada.
-Desde a [spec 0050](../../specs/0050-landing-publica-nova/spec.md), a landing segue os
-quadros do Figma "01 · Landing · Desktop" (238:294), "Mobile" (239:180) e "Menu aberto"
-(239:856). Ela é centrada no monitoramento, com o robô do BestPrice como narrador:
+Desde a [spec 0099](../../specs/0099-landing-de-ofertas/spec.md), ela apresenta a descoberta de
+ofertas e segue os quadros do Figma desktop (412:754), mobile (412:1705) e menu aberto (412:2208).
+A estrutura, o robô narrador e as regras de movimento vêm da
+[spec 0050](../../specs/0050-landing-publica-nova/spec.md):
 
-- **Seções, nesta ordem:** Hero ("Pare de dar F5 no preço."), Problema → virada, Como
+- **Seções, nesta ordem:** Hero ("Veja a oferta. Entenda o preço."), Problema → virada, Como
   funciona, Demonstração, Por que BestPrice, Assistente, Perguntas, CTA final e rodapé.
-  No mobile, há também a barra fixa "Pronto para parar de conferir?".
+  No mobile, há também a barra fixa "Quer ver as ofertas?".
+- **Afirmações sobre preços:** a landing não nomeia a fonte nem promete cobertura total, frequência
+  de atualização ou menor preço do mercado. Os blocos de exemplo são marcados como ilustrativos.
 - **Dados:** todo dado de anúncio, preço e conversa é ilustrativo e fixo, e os valores
   "R$" ficam só em `landing/content.ts`. `content.test.tsx` libera apenas uma lista fechada
   desses valores. A landing não consulta preços, anúncios nem o assistente.
 - **Destinos:** a tabela fica em `landing/destinations.ts`.
-  - "Começar a monitorar", "Começar", "Monitorar um anúncio" e o envio com link levam a
-    `/cadastro?returnTo=/app/monitoring` se o cadastro estiver ligado, ou a
-    `/login?returnTo=/app/monitoring` se não estiver.
-  - Com sessão confirmada, essas ações levam direto a `/app/monitoring`.
+  - "Ver ofertas" leva a `/cadastro` se o cadastro estiver ligado, ou a `/login` se não estiver.
+    Depois de entrar, o destino padrão é `/app/ofertas` (0098), por isso não há `returnTo`.
+  - Com sessão confirmada, leva direto a `/app/ofertas`.
   - "Entrar" e "Já tenho conta" levam a `/login`, ou a `/app/ofertas` com sessão (0098).
   - Sessão ou cadastro ainda em verificação, ou com falha, valem como "sem sessão" e
     "cadastro desligado". O `App` passa `authenticated` e `signupAvailable`.
-- **Link do hero:** o formulário vem logo após o subtítulo em desktop e mobile.
-  `navigation/pendingTrackLink.ts` guarda o link aparado em
-  `sessionStorage`, só naquela aba e nunca na URL. O `AccountArea` consome o link uma vez
-  na seção de produtos e o `HeroTrackForm` abre preenchido e com foco (`initialValue`),
-  sem enviar nada.
-  - Sair da conta descarta o link.
-  - `/login` e `/cadastro` com sessão já confirmada respeitam o `returnTo` seguro.
-  - Limite: duplicar a aba copia o `sessionStorage`.
+- **Link pendente:** a landing não tem campo de link e não grava nada no navegador.
+  `navigation/pendingTrackLink.ts` e a leitura no `AccountArea` continuam no código, sem quem os
+  alimente, até a retirada do monitoramento (#535).
 - **Robô:** `landing/BestPriceRobot.tsx` reproduz o componente "Robô BestPrice" (237:35)
-  nos estados neutral, scanning, alert e found. A arte é a mesma do assistente, em WebP
+  nos estados neutral, scanning, saved e found. A arte é a mesma do assistente, em WebP
   de 480 px (`assets/research/assistant-robot-480.webp`). Só o robô do hero tem texto
   alternativo.
 - **Movimento:** `landing/motion.ts` concentra os tempos das notas do Figma, com os hooks
   `useInView`, `useScrollProgress` (rAF e `--progress`) e `usePrefersReducedMotion`. Não
   há biblioteca de animação. Com movimento reduzido, tudo aparece no estado final.
   - O mini-robô (`ScrollCompanion`) aparece só a partir de 768 px, com `aria-hidden`.
-  - O título, o campo e as ações do hero nunca esperam animação.
-- **Fidelidade:** `designsystem/landing/figma-landing-texts-2026-11.json` e
-  `figma-landing-metrics-2026-11.json` são snapshots históricos do Figma, conferidos por hash.
-  - O parágrafo “Cole o link de um anúncio do Mercado Livre uma única vez.” foi removido da
-    SPA e dos heróis desktop (238:295) e mobile (239:181) no Figma. Os testes de conteúdo e
-    tipografia consideram essa alteração ao comparar com os snapshots.
-  - `LandingPage.content.test.tsx` compara os textos com o snapshot e verifica a ausência do parágrafo.
+  - O título e as ações do hero nunca esperam animação.
+- **Fidelidade:** `designsystem/landing/figma-landing-texts-2026-12.json` e
+  `figma-landing-metrics-2026-12.json` são snapshots do Figma, conferidos por hash.
+  - `LandingPage.content.test.tsx` compara os textos com o snapshot.
   - `tests/visual/landing-metrics.spec.ts` compara tamanho, entrelinha e peso calculados.
-  - `tests/visual/landing.spec.ts` cobre destinos, link, movimento, acessibilidade e CLS.
+  - `tests/visual/landing.spec.ts` cobre destinos, movimento, acessibilidade e CLS.
   - Divergências aprovadas: logo com 34 px, título sem fade, cabeçalho não fixo e cor de
     texto por token. O selo passou a "Só o link, nada para preencher". O registro está em
     `designsystem/README.md`.
@@ -426,8 +420,8 @@ pública `https://bestprice-stage.pages.dev` em qualquer ambiente.
   (`og:image`), `public/robots.txt` e `public/sitemap.xml`.
 - **`index.html` neutro.** A resposta inicial é a mesma para todas as rotas, então leva só
   metadados válidos para qualquer página: a descrição da landing, `og:type` `website`,
-  `og:locale` `pt_BR`, `og:site_name`, `og:title` ("Monitor de preços do Mercado Livre ·
-  BestPrice"), `og:description`, `og:image` absoluto (1200 × 630, com `alt`),
+  `og:locale` `pt_BR`, `og:site_name`, `og:title` ("Ofertas do Mercado Livre com
+  preço em contexto · BestPrice", desde a 0099), `og:description`, `og:image` absoluto (1200 × 630, com `alt`),
   `twitter:card` `summary_large_image` e o `apple-touch-icon`. **Não tem canonical nem
   `og:url`**, para não declarar o endereço de outra página. O `<title>` estático continua
   "BestPrice". Mensageiros não executam JavaScript, então a prévia de qualquer link do site
@@ -441,8 +435,8 @@ pública `https://bestprice-stage.pages.dev` em qualquer ambiente.
     existente) e com a descrição da landing.
   - O hook depende só do caminho e do estado do cadastro, nunca da sessão: os metadados
     aparecem enquanto a sessão é verificada e quando a verificação falha.
-- **Título da landing.** `pageTitle` em `src/landing/content.ts` passou a ser "Monitor de
-  preços do Mercado Livre · BestPrice"; o H1 continua "Pare de dar F5 no preço.".
+- **Título da landing.** `pageTitle` em `src/landing/content.ts` é "Ofertas do Mercado
+  Livre com preço em contexto · BestPrice" desde a 0099; o H1 é "Veja a oferta. Entenda o preço.".
 - **`public/robots.txt`.** Libera `/` e bloqueia `/app$`, `/app/`, `/produtos` e
   `/alertas`, com `Sitemap:` absoluto. `/app$` e `/app/` substituem `/app` porque a regra
   casa por prefixo e bloquearia `/apple-touch-icon.png`.
@@ -459,7 +453,7 @@ pública `https://bestprice-stage.pages.dev` em qualquer ambiente.
   fora do build; as saídas ficam versionadas. A arte-fonte do ícone (1254 × 1254) fica em
   `scripts/assets/favicon-source.png`, fora de `public/` para não ser publicada. A imagem de
   compartilhamento é renderizada pelo Playwright com o robô do assistente e os tokens e a
-  fonte de `src/styles.css`, com o único texto "Monitor de preços do Mercado Livre". `sharp`
+  fonte de `src/styles.css`, com o único texto "Ofertas do Mercado Livre com preço em contexto". `sharp`
   é devDependency só para reduzir a paleta dos PNGs. O script aceita
   `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`, como a suíte visual.
 - **Testes.** `src/seo/pageMeta.test.tsx` cobre `pageMetaFor`, `usePageMeta` e o `App` com
@@ -480,7 +474,7 @@ Lighthouse estão como pendências na
 em [Sessão com a API acordando](#sessão-com-a-api-acordando--spec-0061). O
 interruptor é decidido pela API, não por variável `VITE_*`, para ligar ou desligar
 sem novo build do Pages. Só `enabled` mostra “Ainda não tem conta? Criar conta”
-abaixo do botão do login e, desde a 0050, faz os CTAs de monitoramento da landing
+abaixo do botão do login e, desde a 0099, faz as ações "Ver ofertas" da landing
 levarem a `/cadastro` (o link “Criar conta” do cabeçalho da landing saiu na 0050). O
 link do login leva o `returnTo` quando ele é
 um destino interno válido. Em `/cadastro`, `loading` mostra “Carregando…” (com o
@@ -985,8 +979,8 @@ Em Alertas, `ConfiguredAlerts` percorre páginas de monitoramentos para alcança
 | `frontend/src/App.tsx` | `BrowserRouter`, rotas, escopo das novas tentativas (0061), estados de sessão por tela, login, retorno seguro e títulos; recebe o relógio injetável (`clock`) |
 | `frontend/src/auth/wakeRetry.ts`, `useSessionCheck.ts`, `ServerWakingNotice.tsx` | Novas tentativas enquanto a API acorda, verificação de sessão com revalidação por `pageshow` e aviso neutro (0061) |
 | `frontend/src/auth/apiWaker.ts` | Pedido cego e direto à origem da API (`VITE_API_ORIGIN`) quando a janela de espera abre (0062); a promessa indica se a API respondeu, o que abre nova janela em `wakeRetry.ts` (0064) |
-| `frontend/src/landing/` | Landing pública da 0050: seções, robô, gráfico em degraus, menu móvel (Sheet), mini-robô, barra fixa, destinos e movimento |
-| `frontend/src/navigation/pendingTrackLink.ts` | Link do hero guardado na aba até o primeiro uso no monitoramento (0050) |
+| `frontend/src/landing/` | Landing pública (0050 e 0099): seções, robô, gráfico em degraus, menu móvel (Sheet), mini-robô, barra fixa, destinos e movimento |
+| `frontend/src/navigation/pendingTrackLink.ts` | Link pendente do monitoramento (0050); sem uso pela landing desde a 0099, sai na #535 |
 | `frontend/src/assets/redesign/` | Arte do login (`login-left.webp`); as artes da landing antiga foram removidas na 0050 |
 | `frontend/src/LoginForm.tsx` | Entrada da 0027: arte e marca, validação própria, “Mostrar senha”, envio único, após falha senha apagada e foco em Senha (0057) e aviso opcional em status estável (0061) |
 | `frontend/src/NotFoundPage.tsx` | 404 público, título e foco da página, ação principal por sessão e ação de voltar |

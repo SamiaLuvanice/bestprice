@@ -4,10 +4,10 @@ import { App } from '../App'
 import { apiError, deferred, fakeApi, reply } from '../test/fakeApi'
 import { pageMetaFor, usePageMeta } from './pageMeta'
 
-// Textos da tabela "Textos" da spec 0051 (valores esperados escritos à mão, não importados).
-const landingDescription = 'Monitore preços de produtos do Mercado Livre com a BestPrice. Acompanhe históricos, receba alertas de queda de preço e encontre o melhor momento para comprar.'
-const loginDescription = 'Entre na sua conta BestPrice para ver seus anúncios do Mercado Livre monitorados, o histórico de preços e os alertas de queda.'
-const signupDescription = 'Crie sua conta no BestPrice e comece a monitorar preços de anúncios do Mercado Livre colando apenas o link do produto.'
+// Textos da tabela "Textos" da spec 0099 (valores esperados escritos à mão, não importados).
+const landingDescription = 'Encontre ofertas do Mercado Livre Brasil no BestPrice, veja condições, origem e data de cada preço e decida com mais clareza antes de comprar.'
+const loginDescription = 'Entre na sua conta BestPrice para ver ofertas do Mercado Livre e rever as que você salvou.'
+const signupDescription = 'Crie sua conta no BestPrice para encontrar ofertas do Mercado Livre e salvar as que quiser rever.'
 
 afterEach(() => {
   cleanup()

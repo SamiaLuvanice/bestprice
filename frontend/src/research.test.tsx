@@ -49,10 +49,10 @@ it('abre dashboard A e transporta o rascunho sem incluir a mensagem na URL', asy
 it('mantém landing pública para uma pessoa autenticada', async () => {
   researchApi()
   visit('/')
-  expect(await screen.findByRole('heading', { name: 'Pare de dar F5 no preço.', level: 1 })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Veja a oferta. Entenda o preço.', level: 1 })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'BestPrice — Início' })).toHaveTextContent('BestPrice')
-  // 0050: com a sessão confirmada, a ação principal da landing leva direto ao monitoramento.
-  await waitFor(() => expect(screen.getAllByRole('link', { name: /^Começar a monitorar/ })[0]).toHaveAttribute('href', '/app/monitoring'))
+  // 0050: com a sessão confirmada, a ação principal da landing leva direto às ofertas (0099).
+  await waitFor(() => expect(screen.getAllByRole('link', { name: /^Ver ofertas/ })[0]).toHaveAttribute('href', '/app/ofertas'))
 })
 
 it('mostra indisponibilidade do histórico sem declarar que não há pesquisas', async () => {

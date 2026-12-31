@@ -255,7 +255,7 @@ it('não mostra Criar conta sem destino de cadastro', () => {
 // 0061/AC02: o aviso de servidor acordando fica entre o subtítulo e o erro, sem roubar o foco.
 it('renderiza o aviso recebido abaixo do subtítulo e acima do erro, sem mover o foco', () => {
   renderForm({ notice: <p>Servidor iniciando.</p>, error: 'Falhou.' })
-  const subtitle = screen.getByText('Acesse seus anúncios monitorados e alertas.')
+  const subtitle = screen.getByText('Entre para ver as ofertas do Mercado Livre.')
   const status = screen.getByRole('status')
   expect(status).toHaveTextContent('Servidor iniciando.')
   expect(subtitle.compareDocumentPosition(status)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)

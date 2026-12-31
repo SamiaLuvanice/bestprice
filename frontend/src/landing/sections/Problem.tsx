@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from 'react'
-import { AppWindow, ArrowDown, ArrowUp, CircleHelp, TrendingUp } from 'lucide-react'
+import { AppWindow, ArrowDown, ArrowUp, CircleHelp, Ticket } from 'lucide-react'
 import { BestPriceRobot } from '../BestPriceRobot'
 import { Responsive } from '../Responsive'
 import { sample } from '../content'
@@ -8,13 +8,13 @@ import { useInView } from '../motion'
 const tabs = ['Smartphone Exemplo 128…', 'Smartphone Exemplo 128…', 'Fone Bluetooth X…', 'Smartphone Exemplo 128…']
 
 const scenes = [
-  { title: 'As abas se acumulam', text: 'Você abre o mesmo anúncio todo dia só para ver se algo mudou.' },
-  { title: 'A memória não ajuda', text: 'Sem histórico, fica difícil saber se o preço caiu ou só voltou ao normal.' },
-  { title: 'O momento passa', text: 'Quando você finalmente confere, a queda já pode ter acabado.' },
+  { title: 'Muitas abas abertas', text: 'Você compara anúncios e continua sem saber se o preço é bom.' },
+  { title: 'Desconto sobre qual preço?', text: 'O percentual anunciado nem sempre diz quanto o produto custava antes.' },
+  { title: 'Condições escondidas', text: 'Cupom e forma de pagamento mudam o valor final.' },
 ] as const
 
 /**
- * Mobile (239:229): as três cenas viram um carrossel horizontal com scroll-snap. A faixa é uma
+ * Mobile (412:1753): as três cenas viram um carrossel horizontal com scroll-snap. A faixa é uma
  * região rotulada e focável (setas rolam pelo teclado); os indicadores acompanham a posição e são
  * decorativos, porque a lista já diz quantas cenas há. A página nunca rola para o lado.
  */
@@ -23,10 +23,10 @@ function SceneCarousel() {
   const chips = [
     { icon: <AppWindow />, label: '12 abas abertas' },
     { icon: <CircleHelp />, label: 'Ontem estava mais barato?' },
-    { icon: <TrendingUp />, label: sample.momentCompact },
+    { icon: <Ticket />, label: sample.withCouponCompact },
   ]
   return <div className="lp-carousel lp-mobile">
-    <div className="lp-carousel__track" role="region" aria-label="Cenas do jeito antigo" tabIndex={0}
+    <div className="lp-carousel__track" role="region" aria-label="Dúvidas antes de comprar" tabIndex={0}
       onScroll={(event) => {
         const track = event.currentTarget
         const card = track.firstElementChild?.firstElementChild as HTMLElement | null
@@ -45,15 +45,15 @@ function SceneCarousel() {
   </div>
 }
 
-/** 02 · Problema → virada (238:353; mobile 239:229). */
+/** 02 · Problema → virada (412:812; mobile 412:1753). */
 export function Problem() {
   const scenesRef = useRef<HTMLOListElement>(null)
   const shown = useInView(scenesRef)
-  return <section id="problema" className="lp-problem" aria-labelledby="lp-problem-title" data-figma-desktop="238:353" data-figma-mobile="239:229" data-companion="problema">
+  return <section id="problema" className="lp-problem" aria-labelledby="lp-problem-title" data-figma-desktop="412:812" data-figma-mobile="412:1753" data-companion="problema">
     <div className="lp-container lp-problem__inner">
       <header className="lp-section-head">
-        <p className="lp-eyebrow">O jeito antigo</p>
-        <h2 id="lp-problem-title" className="lp-title">Acompanhar preço na mão é um trabalho que nunca termina.</h2>
+        <p className="lp-eyebrow"><Responsive desktop="Antes de comprar · Exemplos ilustrativos" mobile="Exemplos ilustrativos" /></p>
+        <h2 id="lp-problem-title" className="lp-title">Um desconto sozinho não conta a história toda.</h2>
       </header>
       <ol ref={scenesRef} className="lp-scenes lp-desktop" data-shown={shown || undefined}>
         <li className="lp-scene" style={{ '--i': 0 } as CSSProperties}>
@@ -75,8 +75,8 @@ export function Problem() {
         </li>
         <li className="lp-scene" style={{ '--i': 2 } as CSSProperties}>
           <div className="lp-scene__art lp-moment" aria-hidden="true">
-            <span className="lp-moment__card"><span className="lp-mono">Terça, 10:42</span><strong>{sample.price}</strong></span>
-            <span className="lp-moment__card lp-moment__card--late"><span className="lp-mono">Quinta, quando você viu</span><strong>{sample.seenLater}</strong>
+            <span className="lp-moment__card"><span className="lp-mono">Com cupom</span><strong>{sample.price}</strong></span>
+            <span className="lp-moment__card lp-moment__card--late"><span className="lp-mono">Sem cupom</span><strong>{sample.withoutCoupon}</strong>
               <span className="lp-pill lp-pill--up"><ArrowUp />10,8%</span></span>
           </div>
           <h3>{scenes[2].title}</h3>
@@ -87,8 +87,8 @@ export function Problem() {
       <div className="lp-turn">
         <BestPriceRobot size={109} className="lp-turn__robot" />
         <div className="lp-turn__text">
-          <p className="lp-turn__title">Deixa comigo.</p>
-          <p className="lp-turn__lead"><Responsive desktop="Eu confiro o preço por você. Você só aparece na hora de decidir." mobile="Eu confiro o preço. Você só decide." /></p>
+          <p className="lp-turn__title">Eu organizo.</p>
+          <p className="lp-turn__lead"><Responsive desktop="O preço, as condições e o que já observei ficam no mesmo lugar." mobile="Preço, condições e observações no mesmo lugar." /></p>
         </div>
         <a className="lp-turn__next lp-desktop" href="#como-funciona" aria-label="Ir para Como funciona"><ArrowDown aria-hidden="true" /></a>
       </div>
