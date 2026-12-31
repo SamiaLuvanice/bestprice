@@ -90,7 +90,7 @@ function AppRoutes({ clock }: { clock: () => Date }) {
   const returnToQuery = requestedReturnTo === '/' ? '' : `?returnTo=${encodeURIComponent(requestedReturnTo)}`
 
   const endSession = useCallback((text: string | null) => {
-    // 0050: o link do hero não sobrevive ao fim da sessão (outra conta pode entrar nesta aba).
+    // 0050: o link pendente não sobrevive ao fim da sessão (outra conta pode entrar nesta aba).
     discardPendingTrackLink()
     settleSession(null)
     setGuestMessage(text)
@@ -130,7 +130,7 @@ function AppRoutes({ clock }: { clock: () => Date }) {
   }
 
   const footer = isLogin || isSignup
-    ? null : <footer>BestPrice · Acompanhe com clareza</footer>
+    ? null : <footer>BestPrice · Compre com clareza</footer>
   if (import.meta.env.DEV && DesignSystemCatalog && location.pathname === catalogPath) {
     return <Suspense fallback={<p role="status">Carregando catálogo…</p>}><DesignSystemCatalog /></Suspense>
   }

@@ -99,7 +99,7 @@ export function LoginForm({ busy, error, onSubmit, onValidationFail, signupHref,
       <div className="login-form-side">
         <Brand className="login-brand" />
         <h1 id="login-title" tabIndex={-1}>Entrar na sua conta</h1>
-        <p className="login-subtitle">Acesse seus anúncios monitorados e alertas.</p>
+        <p className="login-subtitle">Entre para ver as ofertas do Mercado Livre.</p>
         <div role="status" className="login-notice">{statusReady ? notice : null}</div>
         {error && <p role="alert" className="error-box login-error">{error}</p>}
         <form onSubmit={submit} className="login-fields" noValidate>
@@ -128,7 +128,7 @@ export function LoginForm({ busy, error, onSubmit, onValidationFail, signupHref,
           <Button type="submit" className="primary-button btn-pill" aria-disabled={busy || undefined} aria-busy={busy || undefined}>{busy ? 'Entrando…' : 'Entrar'}</Button>
         </form>
         {signupHref && <p className="login-note login-switch">Ainda não tem conta? <Link to={signupHref}>Criar conta</Link></p>}
-        <p className="login-note">O monitoramento começa com um link do Mercado Livre.</p>
+        <p className="login-note">Só você vê suas ofertas salvas.</p>
         <Button asChild variant="link" className="login-back"><a href="/">Voltar para o início</a></Button>
       </div>
     </div>

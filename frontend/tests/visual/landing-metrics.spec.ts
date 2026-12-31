@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-// 0050/AC02: tipografia da landing medida contra o Figma. Para cada nó de texto visível dos quadros
-// 238:294 (1440 px) e 239:180 (390 px), registrado em designsystem/landing/figma-landing-metrics-2026-11.json,
+// 0050/AC02 e 0099/AC02: tipografia da landing medida contra o Figma. Para cada nó de texto visível dos quadros
+// 412:754 (1440 px) e 412:1705 (390 px), registrado em designsystem/landing/figma-landing-metrics-2026-12.json,
 // existe na seção correspondente um elemento visível com o mesmo texto, o mesmo font-size, line-height
 // a ±1 px e o peso do design system para o estilo do Figma. Títulos com a SF Pro Expanded indisponível
 // (fonte substituta, aceita na 0049) têm a mesma exigência de tamanho; só a família muda.
@@ -15,11 +15,7 @@ type Entry = {
 type Metrics = { texts: { desktop: Entry[]; mobile: Entry[] } }
 
 const read = (name: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../designsystem/landing/${name}`, import.meta.url)), 'utf-8'))
-const metrics = read('figma-landing-metrics-2026-11.json') as Metrics
-// O selo ajustado pela spec 0050 ("Ajuste de texto aprovado") troca só o texto; as medidas são as do quadro.
-const approved = new Map((read('figma-landing-texts-2026-11.json') as { approvedChanges: { figma: string; product: string }[] })
-  .approvedChanges.map((change) => [change.figma, change.product]))
-const removedHeroLead = 'Cole o link de um anúncio do Mercado Livre uma única vez.'
+const metrics = read('figma-landing-metrics-2026-12.json') as Metrics
 
 const frames = [
   { frame: 'desktop', width: 1440, height: 900, attribute: 'data-figma-desktop' },
@@ -38,8 +34,7 @@ for (const { frame, width, height, attribute } of frames) {
     await page.getByRole('heading', { level: 1 }).waitFor()
     await page.evaluate(() => document.fonts.ready)
     const entries = metrics.texts[frame]
-      .filter((entry) => entry.check !== false && !entry.characters.startsWith(removedHeroLead))
-      .map((entry) => ({ ...entry, characters: approved.get(entry.characters) ?? entry.characters }))
+      .filter((entry) => entry.check !== false)
     const failures = await page.evaluate(({ entries, attribute }) => {
       const normalize = (text: string) => text.replace(/\s+/g, ' ').trim()
       const visible = (element: Element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden'
@@ -47,7 +42,7 @@ for (const { frame, width, height, attribute } of frames) {
         const expected = normalize(entry.characters)
         const roots = Array.from(document.querySelectorAll(`[${attribute}="${entry.section}"]`))
         const all = roots.flatMap((root) => [root, ...Array.from(root.querySelectorAll('*'))])
-        const textOf = (element: Element) => element instanceof HTMLInputElement ? normalize(element.placeholder) : normalize(element.textContent ?? '')
+        const textOf = (element: Element) => normalize(element.textContent ?? '')
         const matches = (element: Element) => {
           const text = textOf(element)
           return entry.truncated ? text.startsWith(expected) : text === expected

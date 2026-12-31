@@ -20,7 +20,7 @@ export function NotFoundPage({ authenticated }: { authenticated: boolean }) {
     </Link></header>
     <main className="not-found-main content">
       <div className="not-found-copy"><h1 ref={heading} tabIndex={-1}>Este endereço saiu do radar.</h1>
-        <p>Não encontramos uma página do BestPrice neste endereço. Confira o link ou volte para o seu acompanhamento.</p>
+        <p>Não encontramos uma página do BestPrice neste endereço. Confira o link ou volte para o início.</p>
         <div className="not-found-actions">
           <Button asChild size="lg"><Link to={authenticated ? '/' : '/login'}>{authenticated ? 'Ir para Início' : 'Entrar'}</Link></Button>
           <Button variant="ghost" onClick={() => navigate(-1)}>Voltar uma página <ArrowUpRight aria-hidden="true" /></Button>

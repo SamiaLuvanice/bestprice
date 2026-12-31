@@ -69,39 +69,41 @@ system", versão de histórico "Design system 2026 · shadcn/ui" (07/11/2026).
   - `npm run build:check` confere que o catálogo não vai para `dist/` e que as fontes só incluem
     latin e latin-ext, sem base64.
 
-## Landing pública — spec 0050
+## Landing pública — specs 0050 e 0099
 
-Referência: Figma BestPrice IA, quadros "01 · Landing · Desktop" (238:294), "Mobile"
-(239:180) e "Menu aberto" (239:856), com as notas de movimento 238:745 a 238:776, lidos em
-08/11/2026.
+Referência atual: Figma BestPrice IA, quadros desktop (412:754), mobile (412:1705) e menu aberto
+(412:2208), aprovados em 31/12/2026 ([versão e nós](../specs/0099-landing-de-ofertas/figma.md)).
+As notas de movimento continuam sendo as da 0050 (238:745 a 238:776).
 
 - **Snapshots versionados:**
-  - `landing/figma-landing-texts-2026-11.json`: textos por seção, desktop, mobile e menu,
+  - `landing/figma-landing-texts-2026-12.json`: textos por seção, desktop, mobile e menu,
     com as respostas da FAQ.
-  - `landing/figma-landing-metrics-2026-11.json`: tamanho, entrelinha, peso e
+  - `landing/figma-landing-metrics-2026-12.json`: tamanho, entrelinha, peso e
     espaçamento de cada texto e contêiner.
   - Os dois foram conferidos por hash contra o Figma. Os testes da landing comparam a
     página com eles, então uma mudança de texto ou medida no Figma exige atualizar o
     snapshot.
 - **Robô BestPrice (componente 237:35):** tem quatro estados:
   - Neutro (ler);
-  - Escaneando (vigiar);
-  - Alerta (avisar);
-  - Encontrou (selo "menor preço").
+  - Escaneando (procurar);
+  - Oferta salva (coração);
+  - Encontrou (selo "menor preço" ou, no Assistente, "ofertas").
 
   Os quatro usam a mesma arte original do assistente; só as decorações mudam (brilho, anéis,
   feixe, pulso e selos, em CSS). Na landing, a arte é um WebP de 480 × 480 px
   (`assistant-robot-480.webp`, 22 KB), recodificado sem redesenho. O assistente continua
   com o PNG original.
-- **Cores:** assistente em rosa (leitura) e monitoramento em verde (ação). As faixas escuras
+- **Cores:** assistente em rosa (leitura) e ofertas em verde (ação). As faixas escuras
   usam os valores Noite, e o tema continua claro fixo (0016).
+- **Ícones diferentes do quadro da 0099:** coração no passo 3, em "Oferta salva" e em "Ofertas
+  salvas" (o quadro herdou sino e alvo); lupa em "Buscar: smartphone" e calendário em "Data da
+  observação" (o quadro herdou o elo de link). Os ícones herdados representam funções retiradas.
 - **Divergências aprovadas pela responsável em 08/11/2026:**
 
   | Figma | Produto | Motivo |
   |---|---|---|
-  | Selo "Só o link, nenhum cadastro" | "Só o link, nada para preencher" | Não sugerir que monitorar dispensa conta |
   | Logo de 32 px | 34 px | Mínimo da marca (0029) |
-  | Título do hero com fade | Só sobe 12 px em 400 ms, sempre visível | Título, campo e ações nunca esperam animação (AC15) |
+  | Título do hero com fade | Só sobe 12 px em 400 ms, sempre visível | Título e ações nunca esperam animação (AC15) |
   | Cabeçalho (não especificado) | Rola com a página | O quadro só mostra a navegação no topo do hero |
   | Textos `#424245` e amarelo das abas | `--muted-foreground` e o token de atenção | Sem cor solta: só tokens |
   | SF Pro Expanded nos títulos | Fonte do sistema quando ela não existe | Fonte substituta, já aceita na 0049 |

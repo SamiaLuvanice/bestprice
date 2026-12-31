@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CircleAlert, CircleHelp, History, Search, SendHorizontal, ShieldCheck, Sparkles, WandSparkles, type LucideIcon } from 'lucide-react'
+import { ArrowRight, CircleAlert, CircleHelp, History, Search, SendHorizontal, ShieldCheck, Sparkles, type LucideIcon } from 'lucide-react'
 import { Button } from '../../components/ui/button'
 import { BestPriceRobot } from '../BestPriceRobot'
 import { Responsive } from '../Responsive'
@@ -17,7 +17,7 @@ const featureIcons: Record<(typeof assistantFeatures)[number]['icon'], LucideIco
  * não deslocar o resto da página (AC15).
  *
  * Conversa ilustrativa: ao chegar à área visível, a mensagem da pessoa aparece, o robô mostra
- * "Preparando uma resposta…" e, 1,2 s depois, a resposta entra com as fontes (nota 238:776).
+ * "Preparando uma resposta…" e, 1,2 s depois, a resposta entra (nota 238:776).
  * Com movimento reduzido, a conversa já aparece completa.
  */
 function useConversationPhase(target: RefObject<HTMLElement | null>): Phase {
@@ -42,19 +42,17 @@ function Avatar() {
   return <span className="lp-chat__avatar"><BestPriceRobot size={42} /></span>
 }
 
-/** 06 · BestPrice IA — Assistente de compras (238:618; mobile 239:419). */
+/** 06 · BestPrice IA — Assistente de compras (412:1077; mobile 412:1943). */
 export function AssistantShowcase() {
-  const { monitor } = useDestinations()
+  const { offers } = useDestinations()
   const windowRef = useRef<HTMLDivElement>(null)
   const phase = useConversationPhase(windowRef)
-  return <section id="assistente" className="lp-assistant" aria-labelledby="lp-assistant-title" data-figma-desktop="238:618" data-figma-mobile="239:419" data-companion="assistente">
+  return <section id="assistente" className="lp-assistant" aria-labelledby="lp-assistant-title" data-figma-desktop="412:1077" data-figma-mobile="412:1943" data-companion="assistente">
     <div className="lp-container">
       <div className="lp-assistant__head">
-        <p className="lp-eyebrow lp-eyebrow--chip"><Sparkles aria-hidden="true" /><Responsive desktop="BestPrice IA · Assistente de compras" mobile="BestPrice IA" /></p>
+        <p className="lp-eyebrow lp-eyebrow--chip"><Sparkles aria-hidden="true" /><Responsive desktop="BestPrice IA · Conversa ilustrativa" mobile="Conversa ilustrativa" /></p>
         <h2 id="lp-assistant-title" className="lp-title">Não sabe o que comprar? Comece por uma conversa.</h2>
-        <p className="lp-lead"><Responsive
-          desktop="Conte como vai usar, o que é importante e quanto quer gastar. O robô ajuda a organizar as opções e, quando a pesquisa na web está disponível, traz referências de preço com as fontes."
-          mobile="Conte como vai usar, o que é importante e quanto quer gastar. O robô ajuda a organizar as opções, com fontes quando pesquisa na web." /></p>
+        <p className="lp-lead">Conte como vai usar, o que é importante e quanto quer gastar. O Assistente ajuda a organizar suas prioridades.</p>
       </div>
 
       <div ref={windowRef} className="lp-chat" data-phase={phase} role="group" aria-label="Conversa ilustrativa com o assistente">
@@ -76,15 +74,7 @@ export function AssistantShowcase() {
               <div className="lp-msg-slot">{phase === 'typing' && <Typing />}
               <div className="lp-msg lp-msg--ai">
                 <p>Para estudar e trabalhar, priorize nesta ordem: 16 GB de RAM, SSD de 512 GB e boa autonomia de bateria. Tela Full HD e um teclado confortável fazem diferença no dia a dia.</p>
-                <p>{assistantCopy.webRange}</p>
-                <p className="lp-label">Fontes da pesquisa na web</p>
-                <ol className="lp-sources">
-                  <li><span className="lp-sources__n">1</span><span>loja-a.com.br</span></li>
-                  <li><span className="lp-sources__n">2</span><span>loja-b.com.br</span></li>
-                  <li><span className="lp-sources__n">3</span><span>revista-tech.com</span></li>
-                </ol>
-                <p className="lp-suggest"><WandSparkles aria-hidden="true" /><span>Sugestões de pesquisa do Google:</span> <span className="lp-suggest__query">notebook 16gb ssd 512gb</span></p>
-                <p className="lp-msg__meta"><span className="lp-unverified"><CircleAlert aria-hidden="true" />Não verificado</span><span className="lp-mono">Pesquisado em hoje, 14:32</span></p>
+                <p className="lp-msg__meta"><span className="lp-unverified"><CircleAlert aria-hidden="true" />Não verificado</span></p>
               </div>
               </div>
             </div>
@@ -101,8 +91,7 @@ export function AssistantShowcase() {
               <div className="lp-msg-slot">{phase === 'typing' && <Typing />}
               <div className="lp-msg lp-msg--ai">
                 <p>{assistantCopy.answerMobile}</p>
-                <ul className="lp-sources lp-sources--compact"><li>loja-a.com.br</li><li>loja-b.com.br</li><li>+1</li></ul>
-                <p className="lp-msg__meta"><span className="lp-unverified"><CircleAlert aria-hidden="true" />Não verificado</span><span className="lp-mono">hoje, 14:32</span></p>
+                <p className="lp-msg__meta"><span className="lp-unverified"><CircleAlert aria-hidden="true" />Não verificado</span></p>
               </div>
               </div>
             </div>
@@ -119,15 +108,15 @@ export function AssistantShowcase() {
       })}</ul>
 
       <div className="lp-bridge" data-companion-avoid>
-        <BestPriceRobot state="found" size={74} className="lp-bridge__robot" />
+        <BestPriceRobot state="found" size={74} badge="ofertas" className="lp-bridge__robot" />
         <div className="lp-bridge__text">
-          <p className="lp-bridge__title"><span>Decidiu qual anúncio?</span> <span>Agora é comigo.</span></p>
-          <p className="lp-desktop">Cole o link do Mercado Livre e eu acompanho o preço até chegar no seu alvo.</p>
+          <p className="lp-bridge__title"><span>Já sabe o que procura?</span> <span className="lp-mobile">Veja as ofertas.</span></p>
+          <p className="lp-desktop">Veja as ofertas disponíveis.</p>
         </div>
-        <Button asChild size="lg"><Link to={monitor}>Monitorar um anúncio<ArrowRight aria-hidden="true" /></Link></Button>
+        <Button asChild size="lg"><Link to={offers}>Ver ofertas<ArrowRight aria-hidden="true" /></Link></Button>
       </div>
       <p className="lp-footnote"><Responsive
-        desktop="Respostas da IA não são verificadas e dependem de disponibilidade e limites de uso. Preços da web são referência: não criam monitoramento nem alerta. A decisão é sempre sua."
+        desktop="Respostas da IA não são verificadas e dependem de disponibilidade e limites de uso. A decisão é sempre sua."
         mobile="Respostas da IA não são verificadas e dependem de disponibilidade e limites de uso." /></p>
     </div>
   </section>

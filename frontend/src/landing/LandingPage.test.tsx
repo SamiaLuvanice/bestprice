@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LandingPage } from './LandingPage'
-import { takePendingTrackLink } from '../navigation/pendingTrackLink'
 import { stubLandingEnvironment } from './landingTestEnv'
 
 function Where() {
@@ -37,28 +36,23 @@ afterEach(() => {
   window.sessionStorage.clear()
 })
 
-// 0050/AC03: matriz "Para onde cada ação leva". Sessão e cadastro indeterminados (carregando ou
-// com falha) chegam à landing como false (decisão da spec), por isso viram a linha "desligado".
-const signupMonitoring = '/cadastro?returnTo=%2Fapp%2Fmonitoring'
-const loginMonitoring = '/login?returnTo=%2Fapp%2Fmonitoring'
+// 0099/AC04: tabela "Ações". Sessão e cadastro indeterminados (carregando ou com falha) chegam à
+// landing como false (0050), por isso viram a linha "desligado". Ofertas é o destino padrão (0098).
 const matrix: [string, Props, string, string][] = [
-  ['sem sessão, cadastro ligado', { authenticated: false, signupAvailable: true }, signupMonitoring, '/login'],
-  ['sem sessão, cadastro desligado', { authenticated: false, signupAvailable: false }, loginMonitoring, '/login'],
-  ['sem sessão, cadastro carregando ou com falha (props omitidas)', {}, loginMonitoring, '/login'],
-  ['com sessão, cadastro ligado', { authenticated: true, signupAvailable: true }, '/app/monitoring', '/app/ofertas'],
-  ['com sessão, cadastro desligado', { authenticated: true, signupAvailable: false }, '/app/monitoring', '/app/ofertas'],
+  ['sem sessão, cadastro ligado', { authenticated: false, signupAvailable: true }, '/cadastro', '/login'],
+  ['sem sessão, cadastro desligado', { authenticated: false, signupAvailable: false }, '/login', '/login'],
+  ['sem sessão, cadastro carregando ou com falha (props omitidas)', {}, '/login', '/login'],
+  ['com sessão, cadastro ligado', { authenticated: true, signupAvailable: true }, '/app/ofertas', '/app/ofertas'],
+  ['com sessão, cadastro desligado', { authenticated: true, signupAvailable: false }, '/app/ofertas', '/app/ofertas'],
 ]
 
-describe.each(matrix)('destinos — %s', (_case, props, monitorTarget, loginTarget) => {
-  it('as ações de monitorar levam ao destino da tabela', () => {
+describe.each(matrix)('destinos — %s', (_case, props, offersTarget, loginTarget) => {
+  it('as ações "Ver ofertas" levam ao destino da tabela', () => {
     renderLanding(props)
-    const monitorLinks = [
-      ...screen.getAllByRole('link', { name: /^Começar a monitorar/ }),
-      ...screen.getAllByRole('link', { name: /^Começar$/ }),
-      ...screen.getAllByRole('link', { name: /^Monitorar um anúncio/ }),
-    ]
-    expect(monitorLinks.length).toBeGreaterThanOrEqual(4)
-    for (const link of monitorLinks) expect(link).toHaveAttribute('href', monitorTarget)
+    // Cabeçalho, hero, assistente, CTA final e barra móvel.
+    const links = screen.getAllByRole('link', { name: /^Ver ofertas/ })
+    expect(links).toHaveLength(5)
+    for (const link of links) expect(link).toHaveAttribute('href', offersTarget)
   })
 
   it('Entrar e Já tenho conta levam ao destino da tabela, sem returnTo', () => {
@@ -68,13 +62,11 @@ describe.each(matrix)('destinos — %s', (_case, props, monitorTarget, loginTarg
     for (const link of loginLinks) expect(link).toHaveAttribute('href', loginTarget)
   })
 
-  it('Monitorar preço com link guarda o link aparado e navega para o destino da tabela', async () => {
+  it('usar a landing não guarda link para o monitoramento nem consulta a API', async () => {
     renderLanding(props)
-    const user = userEvent.setup()
-    await user.type(screen.getByRole('textbox', { name: /link do anúncio/i }), '  https://produto.mercadolivre.com.br/MLB-123  ')
-    await user.click(screen.getByRole('button', { name: /Monitorar preço/ }))
-    expect(screen.getByTestId('where')).toHaveTextContent(monitorTarget)
-    expect(takePendingTrackLink()).toBe('https://produto.mercadolivre.com.br/MLB-123')
+    await userEvent.setup().click(screen.getAllByRole('link', { name: /^Ver ofertas/ })[0])
+    expect(screen.getByTestId('where')).toHaveTextContent(offersTarget)
+    expect(window.sessionStorage).toHaveLength(0)
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 })
@@ -93,31 +85,8 @@ it('âncoras do cabeçalho e do rodapé rolam até a seção, sem sair da págin
   }
 })
 
-// 0050/AC06: vazio ou só espaços mostra a mensagem associada ao campo e não sai da página.
-it.each([['vazio', ''], ['só com espaços', '    ']])('campo %s mostra a mensagem junto ao campo e não navega', async (_case, typed) => {
-  renderLanding({ authenticated: true })
-  const user = userEvent.setup()
-  const field = screen.getByRole('textbox', { name: /link do anúncio/i })
-  if (typed) await user.type(field, typed)
-  await user.click(screen.getByRole('button', { name: /Monitorar preço/ }))
-  expect(field).toHaveAttribute('aria-invalid', 'true')
-  expect(field).toHaveAccessibleDescription(/Informe o link completo de um anúncio do Mercado Livre Brasil\./)
-  expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/)
-  expect(takePendingTrackLink()).toBeNull()
-  // Corrigir o campo e enviar de novo segue normalmente.
-  await user.type(field, 'https://produto.mercadolivre.com.br/MLB-9')
-  await user.click(screen.getByRole('button', { name: /Monitorar preço/ }))
-  expect(screen.getByTestId('where')).toHaveTextContent('/app/monitoring')
-})
-
-it('um novo envio no hero substitui o link anterior', async () => {
-  const user = userEvent.setup()
-  const first = renderLanding({ authenticated: true })
-  await user.type(screen.getByRole('textbox', { name: /link do anúncio/i }), 'https://a.mercadolivre.com.br/MLB-1')
-  await user.click(screen.getByRole('button', { name: /Monitorar preço/ }))
-  first.unmount()
-  renderLanding({ authenticated: true })
-  await user.type(screen.getByRole('textbox', { name: /link do anúncio/i }), 'https://b.mercadolivre.com.br/MLB-2')
-  await user.click(screen.getByRole('button', { name: /Monitorar preço/ }))
-  expect(takePendingTrackLink()).toBe('https://b.mercadolivre.com.br/MLB-2')
+it('"Como funciona" no hero rola até a seção', () => {
+  renderLanding()
+  const hero = document.querySelector<HTMLElement>('#inicio')!
+  expect(within(hero).getByRole('link', { name: 'Como funciona' })).toHaveAttribute('href', '#como-funciona')
 })

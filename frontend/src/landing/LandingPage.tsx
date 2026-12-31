@@ -24,10 +24,9 @@ type Props = {
 }
 
 /**
- * Landing pública (spec 0050), fiel aos quadros 238:294 (desktop), 239:180 (mobile) e 239:856
+ * Landing pública (specs 0050 e 0099), fiel aos quadros 412:754 (desktop), 412:1705 (mobile) e 412:2208
  * (menu aberto) do Figma BestPrice IA. Todo dado mostrado é ilustrativo e fixo: a landing não faz
- * nenhuma requisição. O link do hero vai para `pendingTrackLink` (sessionStorage) e o monitoramento
- * o recebe depois de Entrar ou Criar conta.
+ * nenhuma requisição. As ações levam às ofertas, passando por Entrar ou Criar conta.
  */
 export function LandingPage({ authenticated = false, signupAvailable = false }: Props) {
   const destinations = useMemo(() => landingDestinations(authenticated, signupAvailable), [authenticated, signupAvailable])

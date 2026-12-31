@@ -38,8 +38,8 @@ for (const colorScheme of themes) {
       await replyGuestSession(page)
       await page.route('**/api/auth/signup', (route) => route.fulfill({ json: { enabled: false } }))
       await page.goto('/')
-      // 0050: landing nova.
-      const title = page.getByRole('heading', { name: 'Pare de dar F5 no preço.', level: 1 })
+      // 0099: landing de ofertas.
+      const title = page.getByRole('heading', { name: 'Veja a oferta. Entenda o preço.', level: 1 })
       await expect(title).toBeVisible()
       await waitForStableImages(page)
       // O Chromium diverge em até 12 pixels isolados de antisserrilhamento em mobile.

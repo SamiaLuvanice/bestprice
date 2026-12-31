@@ -29,7 +29,7 @@ async function sessionError(page: Page) {
   await expect(page.getByRole('alert')).toHaveText(failure.error.message)
 }
 
-// 0050: a landing nova também tem a marca no rodapé (quadro 238:736) e no menu aberto (239:856);
+// 0050: a landing nova também tem a marca no rodapé (quadro 412:1195) e no menu aberto (412:2208);
 // a identidade observada é a do cabeçalho ou, com o menu aberto, a do menu que cobre a página.
 async function observe(page: Page, selector = '.brand, .masthead:not(:has(.brand))') {
   return page.locator(selector).evaluateAll((elements) => elements
@@ -100,7 +100,7 @@ for (const [name, path, state] of scenarios) {
         observations.push(await observe(page, '[role="dialog"] .brand'))
         steps.push('menu-aberto')
         // 0050: a ação principal do menu leva ao login (cadastro indisponível nesta simulação).
-        await page.getByRole('dialog').getByRole('link', { name: /^Começar a monitorar/ }).click()
+        await page.getByRole('dialog').getByRole('link', { name: /^Ver ofertas/ }).click()
         await expect(page.getByRole('heading', { name: 'Entrar na sua conta' })).toBeVisible()
         observations.push(await observe(page))
         steps.push('login')

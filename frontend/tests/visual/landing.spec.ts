@@ -18,12 +18,6 @@ const emptyDashboard = {
   summary: { tracked_count: 0, price_drop_count: 0, active_alert_count: 0, target_reached_count: 0 },
   tracked_products: { items: [], next_cursor: null }, opportunities: [], recent_updates: [],
 }
-const LINK = 'https://produto.mercadolivre.com.br/MLB-4012345678-smartphone-exemplo-_JM'
-const LINK_MARK = 'MLB-4012345678'
-const signupMonitoring = '/cadastro?returnTo=%2Fapp%2Fmonitoring'
-const loginMonitoring = '/login?returnTo=%2Fapp%2Fmonitoring'
-const STORAGE_KEY = 'bestprice.pendingTrackLink'
-
 /** Simula /api para a página (ou o contexto) e registra cada requisição feita. */
 async function api(target: Page | BrowserContext, { session = 'guest', signup = 'disabled' }: { session?: Session; signup?: Signup } = {}) {
   const requests: Recorded[] = []
@@ -55,14 +49,6 @@ async function api(target: Page | BrowserContext, { session = 'guest', signup = 
   return requests
 }
 
-const heroField = (page: Page) => page.getByRole('textbox', { name: 'Link do anúncio do Mercado Livre' })
-const monitoringField = (page: Page) => page.getByLabel('Link do anúncio do Mercado Livre')
-
-async function sendFromHero(page: Page, value: string) {
-  await heroField(page).fill(value)
-  await page.getByRole('button', { name: 'Monitorar preço' }).click()
-}
-
 async function login(page: Page) {
   await page.getByLabel('E-mail').fill(user.email)
   await page.getByLabel('Senha', { exact: true }).fill('senha-segura-123')
@@ -76,23 +62,18 @@ function onlyOn1280(projectName: string) {
   test.skip(projectName !== 'viewport-1280', 'comportamento independente da largura: roda num só projeto')
 }
 
-function expectNoLink(page: Page, requests: Recorded[]) {
-  expect(page.url()).not.toContain(LINK_MARK)
-  expect(requests.filter((request) => request.url.includes(LINK_MARK) || request.body.includes(LINK_MARK))).toEqual([])
-}
-
 // ---------- AC03: matriz de destinos ----------
 test.describe('AC03 — destinos das ações', () => {
   const cases: [string, Session, Signup, string, string][] = [
-    ['sem sessão, cadastro ligado', 'guest', 'enabled', signupMonitoring, '/login'],
-    ['sem sessão, cadastro desligado', 'guest', 'disabled', loginMonitoring, '/login'],
-    ['sem sessão, cadastro carregando', 'guest', 'loading', loginMonitoring, '/login'],
-    ['sem sessão, cadastro com falha', 'guest', 'error', loginMonitoring, '/login'],
-    ['sessão em verificação, cadastro ligado', 'loading', 'enabled', signupMonitoring, '/login'],
-    ['sessão com falha na verificação, cadastro ligado', 'error', 'enabled', signupMonitoring, '/login'],
-    ['com sessão', 'user', 'enabled', '/app/monitoring', '/app/ofertas'],
+    ['sem sessão, cadastro ligado', 'guest', 'enabled', '/cadastro', '/login'],
+    ['sem sessão, cadastro desligado', 'guest', 'disabled', '/login', '/login'],
+    ['sem sessão, cadastro carregando', 'guest', 'loading', '/login', '/login'],
+    ['sem sessão, cadastro com falha', 'guest', 'error', '/login', '/login'],
+    ['sessão em verificação, cadastro ligado', 'loading', 'enabled', '/cadastro', '/login'],
+    ['sessão com falha na verificação, cadastro ligado', 'error', 'enabled', '/cadastro', '/login'],
+    ['com sessão', 'user', 'enabled', '/app/ofertas', '/app/ofertas'],
   ]
-  for (const [name, session, signup, monitor, entry] of cases) {
+  for (const [name, session, signup, offers, entry] of cases) {
     test(name, async ({ page }, info) => {
       onlyOn1280(info.project.name)
       await api(page, { session, signup })
@@ -102,13 +83,13 @@ test.describe('AC03 — destinos das ações', () => {
         ...(signup === 'loading' ? [] : [page.waitForResponse((response) => response.url().endsWith('/api/auth/signup'))]),
       ]
       await page.goto('/')
-      await expect(page.getByRole('heading', { level: 1, name: 'Pare de dar F5 no preço.' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: 'Veja a oferta. Entenda o preço.' })).toBeVisible()
       await Promise.all(answered)
       await frames(page)
-      const monitorLinks = page.getByRole('link', { name: /^(Começar a monitorar|Começar|Monitorar um anúncio)$/ })
-      // "Começar" (barra fixa) só existe abaixo de 768 px; o Vitest confere os quatro.
-      expect(await monitorLinks.count()).toBeGreaterThanOrEqual(3)
-      for (const link of await monitorLinks.all()) await expect(link).toHaveAttribute('href', monitor)
+      const offerLinks = page.getByRole('link', { name: 'Ver ofertas', exact: true })
+      // A barra fixa só existe abaixo de 768 px; o Vitest confere os cinco.
+      expect(await offerLinks.count()).toBeGreaterThanOrEqual(4)
+      for (const link of await offerLinks.all()) await expect(link).toHaveAttribute('href', offers)
       const entryLinks = page.getByRole('link', { name: /^(Entrar|Já tenho conta)$/ })
       expect(await entryLinks.count()).toBeGreaterThanOrEqual(3)
       for (const link of await entryLinks.all()) await expect(link).toHaveAttribute('href', entry)
@@ -121,7 +102,7 @@ test.describe('AC03 — destinos das ações', () => {
     await page.goto('/')
     await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Perguntas' }).click()
     await expect(page).toHaveURL(/\/#perguntas$/)
-    await expect(page.getByRole('heading', { name: /antes de colar o primeiro link/ })).toBeInViewport()
+    await expect(page.getByRole('heading', { name: /antes de começar/ })).toBeInViewport()
   })
 
   test('depois de concluir Entrar, "Entrar" leva ao destino padrão', async ({ page }, info) => {
@@ -135,99 +116,41 @@ test.describe('AC03 — destinos das ações', () => {
   })
 })
 
-// ---------- AC04, AC05 e AC07: o link do hero ----------
-test.describe('AC04/AC05/AC07 — link do hero até o monitoramento', () => {
-  test('sem sessão: recarregar, alternar Entrar ↔ Criar conta e voltar não perdem o link; Entrar leva ao monitoramento', async ({ page }, info) => {
+// ---------- 0099/AC04 e AC08: da ação principal às ofertas ----------
+test.describe('0099 — "Ver ofertas" até a vitrine', () => {
+  const offers = (page: Page) => page.locator('#inicio').getByRole('link', { name: 'Ver ofertas' })
+
+  test('sem sessão e cadastro desligado: concluir Entrar termina nas ofertas, sem guardar link', async ({ page }, info) => {
     onlyOn1280(info.project.name)
-    const requests = await api(page, { signup: 'enabled' })
+    await api(page)
     await page.goto('/')
-    await sendFromHero(page, `   ${LINK}   `)
-    await expect(page).toHaveURL(new RegExp(`${signupMonitoring.replace(/[?]/g, '\\?')}$`))
-    await expect(page.getByRole('heading', { name: 'Criar sua conta' })).toBeVisible()
-    expectNoLink(page, requests)
-    await page.reload()
-    await expect(page.getByRole('heading', { name: 'Criar sua conta' })).toBeVisible()
-    expectNoLink(page, requests)
-    await page.getByRole('link', { name: 'Entrar', exact: true }).last().click()
-    await expect(page.getByRole('heading', { name: 'Entrar na sua conta' })).toBeVisible()
-    expectNoLink(page, requests)
-    await page.goBack()
-    await expect(page.getByRole('heading', { name: 'Criar sua conta' })).toBeVisible()
-    await page.goForward()
-    await expect(page.getByRole('heading', { name: 'Entrar na sua conta' })).toBeVisible()
-    await page.reload()
-    await expect(page.getByRole('heading', { name: 'Entrar na sua conta' })).toBeVisible()
-    expectNoLink(page, requests)
+    await offers(page).click()
+    await expect(page).toHaveURL(/\/login$/)
+    expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
     await login(page)
-    await expect(page).toHaveURL(/\/app\/monitoring$/)
-    await expect(monitoringField(page)).toHaveValue(LINK)
-    await expect(monitoringField(page)).toBeFocused()
-    expectNoLink(page, requests)
-    expect(requests.filter((request) => request.method === 'POST' && request.url.includes('/api/tracked-products'))).toEqual([])
-    expect(await page.evaluate((key) => sessionStorage.getItem(key), STORAGE_KEY)).toBeNull()
+    await expect(page).toHaveURL(/\/app\/ofertas$/)
   })
 
-  test('sem sessão e cadastro ligado: concluir Criar conta leva ao monitoramento com o link', async ({ page }, info) => {
+  test('sem sessão e cadastro ligado: concluir Criar conta termina nas ofertas', async ({ page }, info) => {
     onlyOn1280(info.project.name)
-    const requests = await api(page, { signup: 'enabled' })
+    await api(page, { signup: 'enabled' })
     await page.goto('/')
-    await sendFromHero(page, LINK)
+    await expect(offers(page)).toHaveAttribute('href', '/cadastro')
+    await offers(page).click()
     await page.getByLabel('E-mail').fill(user.email)
     await page.getByLabel('Senha', { exact: true }).fill('senha-segura-123')
     await page.getByLabel('Confirmar senha').fill('senha-segura-123')
     await page.getByRole('button', { name: 'Criar conta' }).click()
-    await expect(page).toHaveURL(/\/app\/monitoring$/)
-    await expect(monitoringField(page)).toHaveValue(LINK)
-    await expect(monitoringField(page)).toBeFocused()
-    expectNoLink(page, requests)
+    await expect(page).toHaveURL(/\/app\/ofertas$/)
   })
 
-  test('com sessão: o hero leva direto ao monitoramento com o link, sem criar acompanhamento', async ({ page }, info) => {
+  test('com sessão: leva direto às ofertas', async ({ page }, info) => {
     onlyOn1280(info.project.name)
-    const requests = await api(page, { session: 'user' })
+    await api(page, { session: 'user' })
     await page.goto('/')
-    await expect(page.getByRole('banner').getByRole('link', { name: 'Começar a monitorar' })).toHaveAttribute('href', '/app/monitoring')
-    await sendFromHero(page, LINK)
-    await expect(page).toHaveURL(/\/app\/monitoring$/)
-    await expect(monitoringField(page)).toHaveValue(LINK)
-    await expect(monitoringField(page)).toBeFocused()
-    expectNoLink(page, requests)
-    // Uso único: um novo acesso ao monitoramento abre com o campo vazio.
-    await page.reload()
-    await expect(page).toHaveURL(/\/app\/monitoring$/)
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    if (await monitoringField(page).count()) await expect(monitoringField(page)).toHaveValue('')
-    expect(await page.evaluate((key) => sessionStorage.getItem(key), STORAGE_KEY)).toBeNull()
-  })
-
-  test('outra aba não recebe o link e um novo envio substitui o anterior', async ({ page, context }, info) => {
-    onlyOn1280(info.project.name)
-    const requests = await api(context)
-    await page.goto('/')
-    await sendFromHero(page, 'https://produto.mercadolivre.com.br/MLB-1111111111-primeiro-_JM')
-    await expect(page.getByRole('heading', { name: 'Entrar na sua conta' })).toBeVisible()
-    const other = await context.newPage()
-    await other.goto('/login')
-    expect(await other.evaluate((key) => sessionStorage.getItem(key), STORAGE_KEY)).toBeNull()
-    await other.close()
-    await page.goBack()
-    await expect(page.getByRole('heading', { level: 1, name: 'Pare de dar F5 no preço.' })).toBeVisible()
-    await sendFromHero(page, LINK)
-    await login(page)
-    await expect(page).toHaveURL(/\/app\/monitoring$/)
-    await expect(monitoringField(page)).toHaveValue(LINK)
-    expect(page.url()).not.toContain('MLB-1111111111')
-    expectNoLink(page, requests)
-  })
-
-  test('campo vazio mostra a mensagem associada e não sai da página', async ({ page }, info) => {
-    onlyOn1280(info.project.name)
-    await api(page)
-    await page.goto('/')
-    await sendFromHero(page, '    ')
-    await expect(page).toHaveURL(/\/$/)
-    await expect(heroField(page)).toHaveAttribute('aria-invalid', 'true')
-    await expect(heroField(page)).toHaveAccessibleDescription(/Informe o link completo de um anúncio do Mercado Livre Brasil\./)
+    await expect(offers(page)).toHaveAttribute('href', '/app/ofertas')
+    await offers(page).click()
+    await expect(page).toHaveURL(/\/app\/ofertas$/)
   })
 })
 
@@ -283,7 +206,7 @@ test.describe('AC08/AC09 — movimento', () => {
     expect(timing.orbit).toMatchObject({ name: 'lp-orbit', duration: ms(landingMotion.orbitTurnMs), easing: 'linear' })
     expect(timing.running).toEqual(expect.arrayContaining(['lp-float', 'lp-beam', 'lp-orbit']))
     // FAQ: abre e fecha com 250 ms (nota 238:767).
-    await page.getByRole('button', { name: 'Preciso preencher os dados do produto?' }).click()
+    await page.getByRole('button', { name: 'Mostram todas as ofertas?' }).click()
     expect(await page.locator('#perguntas [data-slot="accordion-content"][data-state="open"]').last()
       .evaluate((element) => getComputedStyle(element).animationDuration)).toBe(ms(landingMotion.faqToggleMs))
   })
@@ -326,8 +249,8 @@ test.describe('AC08/AC09 — movimento', () => {
 // ---------- AC10: companheiro de rolagem ----------
 test.describe('AC10 — companheiro de rolagem', () => {
   const phrases: [string, string | null][] = [
-    ['inicio', null], ['problema', 'Tô de olho'], ['como-funciona', 'Tô de olho'], ['demonstracao', 'Achei uma queda'],
-    ['por-que', 'Achei uma queda'], ['assistente', 'Pode deixar'], ['perguntas', 'Pode deixar'], ['comecar', null],
+    ['inicio', null], ['problema', 'Vamos comparar?'], ['como-funciona', 'Vamos comparar?'], ['demonstracao', 'Olha esta aqui'],
+    ['por-que', 'Olha esta aqui'], ['assistente', 'Pode perguntar'], ['perguntas', 'Pode perguntar'], ['comecar', null],
   ]
   for (const width of [768, 1280, 1440]) {
     test(`em ${width} px mostra a frase da seção, some no hero e no CTA e não cobre ações`, async ({ page }, info) => {
@@ -408,9 +331,9 @@ test('AC12 — menu mobile: itens do quadro, foco preso, Esc, fechar e âncora d
     // O menu desliza do topo: interage depois que a entrada termina (sob carga ela demora mais).
     await menu.evaluate((dialog) => Promise.all(dialog.getAnimations({ subtree: true }).map((animation) => animation.finished)))
     await expect(menu.getByRole('navigation', { name: 'Menu' }).getByRole('link')).toHaveText(['Como funciona', 'Demonstração', 'Assistente', 'Perguntas'])
-    await expect(menu.getByRole('link', { name: /^Começar a monitorar/ })).toBeVisible()
+    await expect(menu.getByRole('link', { name: /^Ver ofertas/ })).toBeVisible()
     await expect(menu.getByRole('link', { name: 'Entrar' })).toBeVisible()
-    await expect(menu.getByText('Cole um link e eu confiro por você.')).toBeVisible()
+    await expect(menu.getByText('As ofertas estão logo ali.')).toBeVisible()
     for (let step = 0; step < 9; step += 1) {
       await page.keyboard.press('Tab')
       expect(await menu.evaluate((element) => element.contains(document.activeElement))).toBe(true)
@@ -419,8 +342,12 @@ test('AC12 — menu mobile: itens do quadro, foco preso, Esc, fechar e âncora d
     else if (close === 'button') await menu.getByRole('button', { name: 'Fechar menu' }).click()
     else await menu.getByRole('link', { name: 'Demonstração' }).click()
     await expect(menu).toBeHidden()
-    if (close === 'anchor') await expect(page).toHaveURL(/#demonstracao$/)
-    else await expect(toggle).toBeFocused()
+    if (close === 'anchor') {
+      await expect(page).toHaveURL(/#demonstracao$/)
+      // 0099: devolver o foco ao botão, no topo, não pode cancelar a ida até a seção (128 px = scroll-padding + margem).
+      await expect.poll(() => page.locator('#demonstracao').evaluate((element) => Math.abs(element.getBoundingClientRect().top)), { timeout: 10_000 }).toBeLessThan(140)
+      await expect(toggle).toBeFocused()
+    } else await expect(toggle).toBeFocused()
   }
 })
 
@@ -441,7 +368,7 @@ test('AC13 — axe WCAG 2.2 AA, alvos de 44 px e sem rolagem lateral', async ({ 
   expect(accessibility.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([])
   // Só o robô do hero é anunciado como imagem.
   const images = await page.getByRole('img').evaluateAll((elements) => elements.map((element) => element.getAttribute('alt') ?? element.getAttribute('aria-label')))
-  expect(images.filter((name) => name?.startsWith('Robô'))).toEqual(['Robô do BestPrice vigiando o preço de um anúncio'])
+  expect(images.filter((name) => name?.startsWith('Robô'))).toEqual(['Robô do BestPrice mostrando uma oferta'])
   const toggle = page.locator('.lp-header__menu')
   if (await toggle.isVisible()) {
     await toggle.click()
@@ -474,8 +401,7 @@ test.describe('AC13 — percurso só com teclado', () => {
         const focused = page.locator(':focus')
         if (!(await focused.count())) break
         const state = await focused.evaluate((element) => {
-          // O anel pode estar no próprio elemento ou no contorno que o envolve (campo do hero, em
-          // que a pílula inteira acende com :focus-within, como no quadro).
+          // O anel pode estar no próprio elemento ou no contorno que o envolve.
           const drawsRing = (node: Element) => {
             const style = getComputedStyle(node)
             return (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== 'none'
@@ -501,23 +427,18 @@ test.describe('AC13 — percurso só com teclado', () => {
       expect(visitedFooter, seen.join(' · ')).toBe(true)
     })
 
-    test(`em ${width} px o campo do hero leva a "Monitorar preço" só com teclado`, async ({ page }, info) => {
+    test(`em ${width} px "Ver ofertas" do hero funciona só com teclado`, async ({ page }, info) => {
       onlyOn1280(info.project.name)
       await page.setViewportSize({ width, height: 800 })
-      const requests = await api(page)
+      await api(page)
       await page.goto('/')
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      for (let step = 0; step < 30 && !(await heroField(page).evaluate((element) => element === document.activeElement)); step += 1) await page.keyboard.press('Tab')
-      await expect(heroField(page)).toBeFocused()
-      await page.keyboard.type(LINK)
-      await page.keyboard.press('Tab')
-      const submit = page.getByRole('button', { name: 'Monitorar preço' })
-      await expect(submit).toBeFocused()
-      expect(await submit.evaluate((element) => element.matches(':focus-visible'))).toBe(true)
+      const action = page.locator('#inicio').getByRole('link', { name: 'Ver ofertas' })
+      await expect(action).toBeVisible()
+      for (let step = 0; step < 30 && !(await action.evaluate((element) => element === document.activeElement)); step += 1) await page.keyboard.press('Tab')
+      await expect(action).toBeFocused()
+      expect(await action.evaluate((element) => element.matches(':focus-visible'))).toBe(true)
       await page.keyboard.press('Enter')
-      await expect(page).toHaveURL(new RegExp(`${loginMonitoring.replace(/[?]/g, '\\?')}$`))
-      expectNoLink(page, requests)
-      expect(await page.evaluate((key) => sessionStorage.getItem(key), STORAGE_KEY)).toBe(LINK)
+      await expect(page).toHaveURL(/\/login$/)
     })
   }
 })
@@ -574,16 +495,14 @@ test.describe('AC15 — carregamento estável', () => {
       })
       const requests = await api(page)
       await page.goto('/', { waitUntil: 'commit' })
-      const title = page.getByRole('heading', { level: 1, name: 'Pare de dar F5 no preço.' })
+      const title = page.getByRole('heading', { level: 1, name: 'Veja a oferta. Entenda o preço.' })
       await title.waitFor()
-      // Antes de qualquer animação terminar (a entrada dura 400 ms), título, campo e ação já valem.
-      const ready = await page.evaluate(() => ['.lp-hero__title', '.lp-link-form__input', '.lp-link-form__submit'].map((selector) => {
+      // Antes de qualquer animação terminar (a entrada dura 400 ms), título e ações já valem.
+      const ready = await page.evaluate(() => ['.lp-hero__title', '.lp-hero__actions', '.lp-hero__actions a'].map((selector) => {
         const style = getComputedStyle(document.querySelector(selector)!)
         return { selector, opacity: style.opacity, visibility: style.visibility }
       }))
       for (const item of ready) expect(item).toMatchObject({ opacity: '1', visibility: 'visible' })
-      await heroField(page).fill(LINK)
-      await expect(heroField(page)).toHaveValue(LINK)
       const height = await page.evaluate(() => document.documentElement.scrollHeight)
       for (let y = 0; y <= height; y += 400) {
         await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y)
@@ -626,9 +545,9 @@ test('mobile: cenas do Problema em carrossel rolável pelo teclado, com indicado
   await page.setViewportSize({ width: 390, height: 844 })
   await api(page)
   await page.goto('/')
-  const track = page.getByRole('region', { name: 'Cenas do jeito antigo' })
+  const track = page.getByRole('region', { name: 'Dúvidas antes de comprar' })
   await expect(track.getByRole('listitem')).toHaveCount(3)
-  await expect(track.getByRole('heading', { level: 3 })).toHaveText(['As abas se acumulam', 'A memória não ajuda', 'O momento passa'])
+  await expect(track.getByRole('heading', { level: 3 })).toHaveText(['Muitas abas abertas', 'Desconto sobre qual preço?', 'Condições escondidas'])
   const dots = page.locator('.lp-carousel__dots span')
   await expect(dots.nth(0)).toHaveAttribute('data-active', 'true')
   await track.focus()

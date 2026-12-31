@@ -8,9 +8,9 @@ import { matchPath } from 'react-router-dom'
 export const PUBLIC_ORIGIN = 'https://bestprice-stage.pages.dev'
 
 /** Descrição da landing; também é a do `index.html` e a usada fora das páginas públicas. */
-export const LANDING_DESCRIPTION = 'Monitore preços de produtos do Mercado Livre com a BestPrice. Acompanhe históricos, receba alertas de queda de preço e encontre o melhor momento para comprar.'
-const LOGIN_DESCRIPTION = 'Entre na sua conta BestPrice para ver seus anúncios do Mercado Livre monitorados, o histórico de preços e os alertas de queda.'
-const SIGNUP_DESCRIPTION = 'Crie sua conta no BestPrice e comece a monitorar preços de anúncios do Mercado Livre colando apenas o link do produto.'
+export const LANDING_DESCRIPTION = 'Encontre ofertas do Mercado Livre Brasil no BestPrice, veja condições, origem e data de cada preço e decida com mais clareza antes de comprar.'
+const LOGIN_DESCRIPTION = 'Entre na sua conta BestPrice para ver ofertas do Mercado Livre e rever as que você salvou.'
+const SIGNUP_DESCRIPTION = 'Crie sua conta no BestPrice para encontrar ofertas do Mercado Livre e salvar as que quiser rever.'
 
 export type PageMeta = { canonical: string | null; description: string }
 

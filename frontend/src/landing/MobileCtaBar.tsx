@@ -3,12 +3,12 @@ import { Button } from '../components/ui/button'
 import { BestPriceRobot } from './BestPriceRobot'
 import { useDestinations } from './destinations'
 
-/** Barra fixa do quadro mobile (239:523): só abaixo de 768 px, no lugar do companheiro de rolagem. */
+/** Barra fixa do quadro mobile (412:2047): só abaixo de 768 px, no lugar do companheiro de rolagem. */
 export function MobileCtaBar() {
-  const { monitor } = useDestinations()
-  return <aside className="lp-mobile-bar lp-mobile" aria-label="Começar a monitorar" data-figma-mobile="239:523">
+  const { offers } = useDestinations()
+  return <aside className="lp-mobile-bar lp-mobile" aria-label="Ver ofertas" data-figma-mobile="412:2047">
     <BestPriceRobot size={35} className="lp-mobile-bar__robot" />
-    <p>Pronto para parar de conferir?</p>
-    <Button asChild><Link to={monitor}>Começar</Link></Button>
+    <p>Quer ver as ofertas?</p>
+    <Button asChild><Link to={offers}>Ver ofertas</Link></Button>
   </aside>
 }
