@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { useMonitoringPaths } from './monitoringPaths'
 import { formatMoney } from '../lib/format'
 import { useDisclosure } from '../lib/focus'
-import { BellIcon } from './Icons'
+import { BellIcon } from '../components/Icons'
 import { RelativeTime } from './RelativeTime'
 import type { UnreadView } from './useNotifications'
 

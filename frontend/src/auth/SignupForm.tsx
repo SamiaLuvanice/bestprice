@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { Link } from 'react-router-dom'
 import { api, ApiFailure, type User } from '../api'
 import { Brand } from '../components/Brand'
-import { EyeIcon, EyeOffIcon } from '../dashboard/Icons'
+import { EyeIcon, EyeOffIcon } from '../components/Icons'
 import { accountRuleMessage, validateSignup, type SignupErrors } from './accountRules'
 import { waitText } from '../lib/format'
 

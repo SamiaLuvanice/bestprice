@@ -1,5 +1,5 @@
 import { safeHttpsUrl } from '../lib/url'
-import { ImagePlaceholderIcon } from './Icons'
+import { ImagePlaceholderIcon } from '../components/Icons'
 
 /** Imagem do anúncio (decorativa: o título está ao lado) ou marcador neutro quando a API não envia imagem. */
 export function ProductImage({ src, className = '' }: { src: string | null; className?: string }) {

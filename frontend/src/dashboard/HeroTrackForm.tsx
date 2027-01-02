@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type Ref } from 'react'
 import { Link } from 'react-router-dom'
 import { useMonitoringPaths } from './monitoringPaths'
-import { ArrowRightIcon, InfoIcon, LinkIcon } from './Icons'
+import { ArrowRightIcon, InfoIcon, LinkIcon } from '../components/Icons'
 
 export type TrackFeedback = { message: string; trackedProductId: string | null }
 

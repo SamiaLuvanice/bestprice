@@ -4,7 +4,7 @@ import { useMonitoringPaths } from './monitoringPaths'
 import type { RecentUpdate } from '../api'
 import { compareDecimal } from '../lib/decimal'
 import { formatMoney } from '../lib/format'
-import { ArrowDownIcon, ArrowUpIcon, BoxIcon } from './Icons'
+import { ArrowDownIcon, ArrowUpIcon, BoxIcon } from '../components/Icons'
 import { ProductImage } from './ProductImage'
 import { RelativeTime } from './RelativeTime'
 

@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { EyeIcon, EyeOffIcon } from './dashboard/Icons'
+import { EyeIcon, EyeOffIcon } from './components/Icons'
 import { Brand } from './components/Brand'
 import { EMAIL_PATTERN } from './auth/accountRules'
 
