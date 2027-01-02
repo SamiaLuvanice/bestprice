@@ -3,7 +3,7 @@ numero: 0101
 titulo: Código compartilhado e prontidão sem monitoramento
 tipo: melhoria
 prioridade: P2
-status: pronta
+status: implementada
 toca: [backend, frontend, infraestrutura]
 depende_de: [0067, 0097, 0100]
 ---

@@ -39,7 +39,7 @@ O GitHub foi simulado; nenhuma Issue real foi aberta.
 
 - Os modelos e a paginação mudaram de arquivo sem alteração de conteúdo. Contrato HTTP, dinheiro, datas e segredos não mudam.
 - `User` não é reexportado por `products.models`. Os três módulos com chave para `users` importam contas, pois sem isso um processo isolado falharia.
-- A revisão independente está pendente.
+- Não há revisão independente registrada. A responsável pelo produto integrou o PR.
 
 ## Limites
 
@@ -50,3 +50,8 @@ O GitHub foi simulado; nenhuma Issue real foi aberta.
 ## Documentação
 
 `docs-impact` apontou `backend.md`, `frontend.md`, `infraestrutura.md` e `architecture.md`, atualizados, e `github-workflow.md`, conferido sem necessidade de mudança. `database.md` também mudou. `AGENTS.md` e `CLAUDE.md` não precisaram de edição.
+
+## Integração
+
+O [PR #548](https://github.com/SamiaLuvanice/bestprice/pull/548) entrou em `develop` em 02/01/2027 (`8fb3e9e`), e o
+[CI pós-merge](https://github.com/SamiaLuvanice/bestprice/actions/runs/53301353397) passou.
