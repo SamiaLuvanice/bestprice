@@ -26,9 +26,10 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from alembic import command
+from app.auth.models import User
 from app.marketplace.client import ListingData
 from app.products.locking import listing_lock_key
-from app.products.models import PriceHistory, Product, User
+from app.products.models import PriceHistory, Product
 from app.products.service import add_tracking
 
 BACKEND = Path(__file__).resolve().parents[1]

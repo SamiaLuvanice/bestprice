@@ -14,10 +14,11 @@ from sqlalchemy.orm import Session
 
 from alembic import command
 from app import db
+from app.auth.models import User
 from app.errors import ApiError
 from app.marketplace.client import ListingData
 from app.products import locking, routes
-from app.products.models import Notification, PriceAlert, Product, TrackedProduct, User
+from app.products.models import Notification, PriceAlert, Product, TrackedProduct
 from app.products.schemas import AlertUpdateRequest, NotificationReadRequest
 from app.products.service import add_tracking
 

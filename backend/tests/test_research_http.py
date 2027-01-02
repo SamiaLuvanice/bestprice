@@ -7,9 +7,9 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.auth.models import User
 from app.db import Base, get_session
 from app.main import app
-from app.products.models import User
 from app.research import models  # noqa: F401
 from app.research.models import AIRequest, AIUsage, Comparison, Conversation, Message
 from app.research.provider import Generation, get_provider

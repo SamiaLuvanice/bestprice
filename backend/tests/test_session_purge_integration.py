@@ -20,10 +20,10 @@ from sqlalchemy.orm import Session
 
 from alembic import command
 from app.auth.accounts import add_account
+from app.auth.models import User, UserSession
 from app.auth.routes import get_clock
 from app.db import get_session
 from app.main import app
-from app.products.models import User, UserSession
 from app.research.models import Conversation
 
 NOW = datetime(2031, 3, 10, 8, 0, tzinfo=UTC)

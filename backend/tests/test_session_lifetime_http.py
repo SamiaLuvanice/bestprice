@@ -15,11 +15,11 @@ from sqlalchemy import create_engine, delete, select, update
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.auth.models import User, UserSession
 from app.auth.routes import get_clock
 from app.auth.security import hash_password
 from app.db import Base, get_session
 from app.main import app
-from app.products.models import User, UserSession
 
 LOGIN_AT = datetime(2031, 3, 10, 8, 0, tzinfo=UTC)
 EMAIL = "sessao@example.com"

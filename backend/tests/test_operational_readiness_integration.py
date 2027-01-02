@@ -1,7 +1,6 @@
-"""Spec 0067: prontidão e heartbeat contra PostgreSQL real migrado (AC02–AC06)."""
+"""Spec 0067: prontidão e heartbeat contra PostgreSQL real migrado (AC02–AC06), revista pela 0101."""
 
 import os
-from datetime import UTC, datetime
 
 import pytest
 from alembic.config import Config
@@ -9,14 +8,9 @@ from sqlalchemy import create_engine, inspect, text
 
 from alembic import command
 from app.monitoring import worker
-from app.operations.readiness import (
-    ReadinessSettings,
-    code_migration_head,
-    evaluate_readiness,
-)
+from app.operations.readiness import code_migration_head, evaluate_readiness
 
 PREVIOUS_REVISION = "20261202pricextremes"
-SETTINGS = ReadinessSettings(worker_max_age_seconds=900, max_check_delay_seconds=7200, max_consecutive_failures=3)
 
 
 @pytest.fixture
@@ -44,36 +38,34 @@ def test_migration_creates_heartbeat_table_with_rls_and_downgrade_drops_it(engin
     assert "worker_heartbeats" not in inspect(engine).get_table_names()
 
 
-def test_worker_heartbeat_makes_readiness_healthy_on_real_postgres(engine, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_worker_still_records_its_cycle_and_readiness_does_not_need_it(engine, monkeypatch: pytest.MonkeyPatch) -> None:
     def not_configured():
         raise worker.ApiError(503, "integration_not_configured", "Integração indisponível no momento.")
 
+    head = code_migration_head()
+    healthy = {"database": {"status": "ok"}, "migrations": {"status": "ok", "applied": head, "expected": head}}
+    before = evaluate_readiness(engine)
+    assert (before["status"], before["signals"]) == ("ok", healthy)
+
     monkeypatch.setattr(worker, "build_marketplace_client", not_configured)
-    before = evaluate_readiness(engine, SETTINGS)
-    assert before["signals"]["worker"]["status"] == "failed"
-
     assert worker.run_once(engine) == "waiting_integration"
-    report = evaluate_readiness(engine, SETTINGS)
+    with engine.connect() as connection:
+        assert connection.scalar(text("SELECT status FROM worker_heartbeats")) == "waiting_integration"
+    assert evaluate_readiness(engine)["signals"] == healthy
 
-    assert report["signals"]["database"] == {"status": "ok"}
-    assert report["signals"]["migrations"]["status"] == "ok"
-    assert report["signals"]["migrations"]["applied"] == code_migration_head()
-    assert report["signals"]["worker"]["status"] == "ok"
-    assert report["signals"]["worker"]["last_status"] == "waiting_integration"
-    finished = datetime.fromisoformat(report["signals"]["worker"]["last_cycle_finished_at"])
-    assert finished.tzinfo is not None and finished <= datetime.now(UTC)
+
+def test_models_match_the_migrated_schema(engine) -> None:
+    """Spec 0101, AC01: mover modelos entre módulos não gera migração."""
+    command.check(Config("alembic.ini"))
 
 
 def test_migration_behind_head_is_reported_on_real_postgres(engine) -> None:
     command.downgrade(Config("alembic.ini"), PREVIOUS_REVISION)
 
-    report = evaluate_readiness(engine, SETTINGS)
+    report = evaluate_readiness(engine)
 
     assert report["status"] == "alert"
     assert report["signals"]["database"] == {"status": "ok"}
     assert report["signals"]["migrations"] == {
         "status": "failed", "applied": PREVIOUS_REVISION, "expected": code_migration_head(),
     }
-    # A tabela do heartbeat ainda não existe: só o sinal do worker falha, os demais continuam lidos.
-    assert report["signals"]["worker"] == {"status": "failed", "error": "ProgrammingError"}
-    assert report["signals"]["integration"]["status"] == "ok"

@@ -16,10 +16,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, delete, select
 from sqlalchemy.orm import Session
 
+from app.auth.models import User
 from app.db import Base, get_session
 from app.errors import ApiError
 from app.main import app
-from app.products.models import User
 from app.research import models  # noqa: F401
 from app.research.models import AIRequest, AIUsage, Conversation, Message
 from app.research.provider import Delta, Generation, Reset, get_provider
@@ -1012,8 +1012,8 @@ def test_unexpected_opening_failure_is_logged_by_class_only(stream_env, provider
 def test_open_stream_holds_no_database_connection_and_still_renews_the_cookie(live_server, provider, monkeypatch) -> None:
     import hashlib
 
+    from app.auth.models import UserSession
     from app.auth.sessions import SESSION_COOKIE
-    from app.products.models import UserSession
 
     monkeypatch.setattr("app.research.routes.PING_SECONDS", 0.05)
     base_url, (_, owner_id, engine) = live_server

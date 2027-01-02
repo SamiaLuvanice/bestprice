@@ -15,6 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from alembic import command
+from app.auth.models import User
 from app.db import Base
 from app.products import routes
 from app.products.models import (
@@ -23,7 +24,6 @@ from app.products.models import (
     Product,
     ProductEvent,
     TrackedProduct,
-    User,
 )
 from app.products.service import tracked_response
 

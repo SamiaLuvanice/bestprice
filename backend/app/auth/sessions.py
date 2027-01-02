@@ -9,7 +9,7 @@ from fastapi import Request, Response
 from sqlalchemy import delete, or_, update
 from sqlalchemy.orm import Session
 
-from app.products.models import UserSession
+from app.auth.models import UserSession
 
 SESSION_COOKIE = "bestprice_session"
 SESSION_IDLE = timedelta(hours=24)

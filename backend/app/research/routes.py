@@ -14,11 +14,11 @@ from fastapi.routing import APIRoute
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.auth.models import User
 from app.auth.routes import ClockDep as SessionClockDep
 from app.auth.routes import SessionDep, current_user
 from app.db import create_database_engine, get_session
 from app.errors import ApiError, api_error_handler, validation_error_handler
-from app.products.models import User
 from app.research import repository as repo
 from app.research import service
 from app.research.models import Comparison, Conversation

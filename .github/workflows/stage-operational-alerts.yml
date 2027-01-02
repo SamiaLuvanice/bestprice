@@ -84,7 +84,8 @@ jobs:
         env:
           APP_ENV: stage
           DATABASE_URL: ${{ secrets.STAGE_DATABASE_URL }}
-          # Cron do worker a cada 30 min, com folga para os atrasos do agendador do GitHub.
+          # Só a checagem anterior à spec 0101 lê estes limites. Ficam enquanto stage a executar: sem
+          # eles, o limite do worker cairia para 900 s e abriria alerta falso. Saem na #535.
           OPS_WORKER_MAX_AGE_SECONDS: ${{ vars.STAGE_OPS_WORKER_MAX_AGE_SECONDS || '5400' }}
           OPS_MAX_CHECK_DELAY_SECONDS: ${{ vars.STAGE_OPS_MAX_CHECK_DELAY_SECONDS || '7200' }}
           OPS_MAX_CONSECUTIVE_FAILURES: ${{ vars.STAGE_OPS_MAX_CONSECUTIVE_FAILURES || '3' }}

@@ -12,12 +12,12 @@ from sqlalchemy.pool import StaticPool
 
 from app.auth import routes
 from app.auth.login_limiter import login_account_key
+from app.auth.models import User
 from app.auth.routes import get_clock
 from app.auth.security import DUMMY_PASSWORD_HASH, hash_password
 from app.auth.settings import LoginSettings, login_settings
 from app.db import Base, get_session
 from app.main import app
-from app.products.models import User
 from tests.conftest import FakeLoginLimiter
 
 PASSWORD = "senha-do-login-123"

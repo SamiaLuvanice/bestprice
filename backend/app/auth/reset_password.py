@@ -16,9 +16,9 @@ from app.auth.accounts import (
     normalize_email,
     utf8_encodable,
 )
+from app.auth.models import User, UserSession
 from app.auth.security import hash_password
 from app.db import create_database_engine
-from app.products.models import User, UserSession
 
 
 class AccountNotFound(LookupError):

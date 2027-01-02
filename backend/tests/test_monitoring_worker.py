@@ -6,11 +6,12 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.auth.models import User
 from app.auth.security import hash_password
 from app.db import Base
 from app.marketplace.client import IntegrationError, ListingData
 from app.monitoring.worker import run_cycle
-from app.products.models import PriceHistory, Product, TrackedProduct, User
+from app.products.models import PriceHistory, Product, TrackedProduct
 from app.products.service import add_tracking
 
 

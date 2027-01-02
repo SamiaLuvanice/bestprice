@@ -16,8 +16,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.auth.models import User
 from app.auth.security import hash_password
-from app.products.models import User
 
 EMAIL_MAX_CHARS = 320
 PASSWORD_MIN_CHARS = 12

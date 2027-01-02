@@ -12,6 +12,7 @@ from app.db import create_database_engine
 from app.errors import ApiError
 from app.marketplace.client import IntegrationError, ListingData, MercadoLivreClient
 from app.marketplace.oauth import OperatorTokenManager
+from app.pagination import decode_cursor, encode_cursor
 from app.products.alerts import alert_response, evaluate_alerts, parse_target_price
 from app.products.dashboard import build_dashboard
 from app.products.models import (
@@ -21,7 +22,6 @@ from app.products.models import (
     Product,
     TrackedProduct,
 )
-from app.products.pagination import decode_cursor, encode_cursor
 from app.products.schemas import (
     AlertCreateRequest,
     AlertUpdateRequest,

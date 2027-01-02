@@ -9,17 +9,12 @@ from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.auth.models import User
 from app.auth.security import hash_password
 from app.db import Base, get_session
 from app.main import app
 from app.marketplace.client import IntegrationError, ListingData
-from app.products.models import (
-    PriceHistory,
-    Product,
-    ProductEvent,
-    TrackedProduct,
-    User,
-)
+from app.products.models import PriceHistory, Product, ProductEvent, TrackedProduct
 from app.products.routes import get_marketplace_client
 
 URL = "https://produto.mercadolivre.com.br/MLB-1234567890-fone-_JM"

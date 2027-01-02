@@ -4,8 +4,8 @@ import getpass
 from sqlalchemy.orm import Session
 
 from app.auth.accounts import add_account, utf8_encodable
+from app.auth.models import User
 from app.db import create_database_engine
-from app.products.models import User
 
 
 def provision_user(session: Session, email: str, password: str) -> User:

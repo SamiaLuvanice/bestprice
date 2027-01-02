@@ -1,4 +1,4 @@
-"""Spec 0067 — sinais de prontidão operacional (AC01–AC05, AC07–AC09)."""
+"""Spec 0067 — sinais de prontidão operacional (AC01–AC04), revistos pela 0101 (AC05)."""
 
 import json
 from datetime import UTC, datetime, timedelta
@@ -8,20 +8,16 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.auth.models import User
 from app.auth.security import hash_password
 from app.db import Base
 from app.monitoring.models import WorkerHeartbeat
 from app.operations import readiness
-from app.operations.readiness import (
-    ReadinessSettings,
-    evaluate_readiness,
-    load_readiness_settings,
-)
-from app.products.models import Product, TrackedProduct, User
+from app.operations.readiness import evaluate_readiness
+from app.products.models import Product, TrackedProduct
 
 NOW = datetime(2026, 12, 3, 12, 0, tzinfo=UTC)
 HEAD = "20261225offerfavorites"
-SETTINGS = ReadinessSettings(worker_max_age_seconds=900, max_check_delay_seconds=7200, max_consecutive_failures=3)
 
 
 @pytest.fixture
@@ -58,51 +54,42 @@ def _product(engine, *, due_ago: timedelta | None = None, failures: int = 0, act
         session.commit()
 
 
-def _evaluate(engine, settings: ReadinessSettings = SETTINGS) -> dict:
-    return evaluate_readiness(engine, settings, now=NOW, expected_head=HEAD)
+def _evaluate(engine) -> dict:
+    return evaluate_readiness(engine, now=NOW, expected_head=HEAD)
 
 
-def test_all_signals_healthy(engine) -> None:
-    _beat(engine)
-    _product(engine, due_ago=timedelta(minutes=10))
-
-    report = _evaluate(engine)
-
-    assert report["status"] == "ok"
-    assert {name: signal["status"] for name, signal in report["signals"].items()} == {
-        "database": "ok", "migrations": "ok", "worker": "ok", "check_delay": "ok", "integration": "ok",
+def test_database_and_migrations_are_the_only_signals(engine) -> None:
+    assert _evaluate(engine) == {
+        "status": "ok",
+        "checked_at": "2026-12-03T12:00:00Z",
+        "signals": {
+            "database": {"status": "ok"},
+            "migrations": {"status": "ok", "applied": HEAD, "expected": HEAD},
+        },
     }
-    assert report["signals"]["worker"]["age_seconds"] == 60
-    assert report["signals"]["worker"]["last_status"] == "ok"
-    assert report["thresholds"] == {
-        "worker_max_age_seconds": 900, "max_check_delay_seconds": 7200, "max_consecutive_failures": 3,
-    }
-    assert report["checked_at"] == "2026-12-03T12:00:00Z"
 
 
-def test_waiting_integration_counts_as_alive_worker(engine) -> None:
-    _beat(engine, status="waiting_integration")
-
-    report = _evaluate(engine)
-
-    assert report["signals"]["worker"]["status"] == "ok"
-    assert report["signals"]["worker"]["last_status"] == "waiting_integration"
-    assert report["status"] == "ok"
-
-
-@pytest.mark.parametrize("setup", ["missing", "stale", "failed"])
-def test_worker_signal_fails_and_recovers(engine, setup: str) -> None:
-    if setup == "stale":
-        _beat(engine, age=timedelta(seconds=901))
-    elif setup == "failed":
+@pytest.mark.parametrize("state", ["sem ciclo", "ciclo antigo", "ciclo com erro", "atraso", "falhas"])
+def test_monitoring_state_does_not_raise_an_alert(engine, state: str) -> None:
+    if state == "ciclo antigo":
+        _beat(engine, age=timedelta(days=30))
+    elif state == "ciclo com erro":
         _beat(engine, status="failed")
+    elif state == "atraso":
+        _product(engine, due_ago=timedelta(days=30))
+    elif state == "falhas":
+        _product(engine, failures=99)
 
-    report = _evaluate(engine)
-    assert report["status"] == "alert"
-    assert report["signals"]["worker"]["status"] == "failed"
+    assert _evaluate(engine)["status"] == "ok"
 
-    _beat(engine)
-    assert _evaluate(engine)["signals"]["worker"]["status"] == "ok"
+
+def test_old_thresholds_in_the_environment_are_ignored(engine, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+    """O workflow mantém as variáveis OPS_* enquanto Stage executa a checagem anterior (AC07)."""
+    monkeypatch.setenv("OPS_WORKER_MAX_AGE_SECONDS", "inválido")
+    monkeypatch.setattr(readiness, "create_database_engine", lambda: engine)
+
+    assert readiness.main([]) == 0
+    assert set(json.loads(capsys.readouterr().out)["signals"]) == {"database", "migrations"}
 
 
 def test_migration_behind_head_fails_and_shows_both_versions(engine) -> None:
@@ -123,38 +110,10 @@ def test_missing_alembic_version_fails(engine) -> None:
     assert _evaluate(engine)["signals"]["migrations"] == {"status": "failed", "applied": None, "expected": HEAD}
 
 
-def test_overdue_active_product_fails_check_delay_and_recovers(engine) -> None:
-    _beat(engine)
-    _product(engine, due_ago=timedelta(hours=3), suffix="1")
-    _product(engine, due_ago=timedelta(hours=5), active=False, suffix="2")
-    _product(engine, due_ago=timedelta(minutes=30), suffix="3")
-
-    signal = _evaluate(engine)["signals"]["check_delay"]
-    assert signal == {"status": "failed", "overdue_products": 1, "max_delay_seconds": 10800}
-
-    with engine.begin() as connection:
-        connection.execute(text("UPDATE products SET next_check_at = :due"), {"due": NOW + timedelta(hours=1)})
-    assert _evaluate(engine)["signals"]["check_delay"] == {"status": "ok", "overdue_products": 0, "max_delay_seconds": 0}
-
-
-def test_consecutive_failures_at_threshold_fail_integration_and_success_recovers(engine) -> None:
-    _beat(engine)
-    _product(engine, failures=2, suffix="1")
-    assert _evaluate(engine)["signals"]["integration"] == {"status": "ok", "failing_products": 0}
-
-    _product(engine, failures=3, suffix="2")
-    _product(engine, failures=9, active=False, suffix="3")
-    assert _evaluate(engine)["signals"]["integration"] == {"status": "failed", "failing_products": 1}
-
-    with engine.begin() as connection:
-        connection.execute(text("UPDATE products SET failure_count = 0"))
-    assert _evaluate(engine)["signals"]["integration"]["status"] == "ok"
-
-
 def test_unavailable_database_reports_only_database_failure(caplog: pytest.LogCaptureFixture) -> None:
     broken = create_engine("postgresql+psycopg://user:s3cret@127.0.0.1:1/missing", connect_args={"connect_timeout": 1})
 
-    report = evaluate_readiness(broken, SETTINGS, now=NOW, expected_head=HEAD)
+    report = evaluate_readiness(broken, now=NOW, expected_head=HEAD)
 
     assert report["status"] == "alert"
     assert report["signals"] == {"database": {"status": "failed"}}
@@ -173,28 +132,6 @@ def test_report_never_contains_secrets_or_personal_data(engine) -> None:
         assert forbidden not in dumped
 
 
-def test_settings_defaults_and_overrides(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("OPS_WORKER_MAX_AGE_SECONDS", "OPS_MAX_CHECK_DELAY_SECONDS", "OPS_MAX_CONSECUTIVE_FAILURES"):
-        monkeypatch.delenv(name, raising=False)
-    assert load_readiness_settings() == SETTINGS
-
-    monkeypatch.setenv("OPS_WORKER_MAX_AGE_SECONDS", "5400")
-    assert load_readiness_settings().worker_max_age_seconds == 5400
-
-
-@pytest.mark.parametrize("name,value", [
-    ("OPS_WORKER_MAX_AGE_SECONDS", "abc"),
-    ("OPS_WORKER_MAX_AGE_SECONDS", "10"),
-    ("OPS_MAX_CHECK_DELAY_SECONDS", "999999"),
-    ("OPS_MAX_CONSECUTIVE_FAILURES", "0"),
-])
-def test_invalid_threshold_is_rejected_with_clear_message(monkeypatch: pytest.MonkeyPatch, name: str, value: str) -> None:
-    monkeypatch.setenv(name, value)
-
-    with pytest.raises(ValueError, match=name):
-        load_readiness_settings()
-
-
 @pytest.mark.parametrize("status,code", [("ok", 0), ("alert", 1)])
 def test_cli_prints_json_and_maps_exit_code(monkeypatch: pytest.MonkeyPatch, capsys, status: str, code: int) -> None:
     monkeypatch.setattr(readiness, "create_database_engine", lambda: "engine")
@@ -202,13 +139,6 @@ def test_cli_prints_json_and_maps_exit_code(monkeypatch: pytest.MonkeyPatch, cap
 
     assert readiness.main([]) == code
     assert json.loads(capsys.readouterr().out)["status"] == status
-
-
-def test_cli_rejects_invalid_configuration_with_exit_code_2(monkeypatch: pytest.MonkeyPatch, capsys) -> None:
-    monkeypatch.setenv("OPS_MAX_CONSECUTIVE_FAILURES", "x")
-
-    assert readiness.main([]) == 2
-    assert "OPS_MAX_CONSECUTIVE_FAILURES" in capsys.readouterr().err
 
 
 def test_cli_without_database_configuration_reports_alert(monkeypatch: pytest.MonkeyPatch, capsys) -> None:
@@ -222,16 +152,3 @@ def test_cli_without_database_configuration_reports_alert(monkeypatch: pytest.Mo
 
 def test_expected_head_comes_from_the_code_migrations() -> None:
     assert readiness.code_migration_head() == HEAD
-
-
-def test_check_delay_is_paused_while_integration_awaits_authorization(engine) -> None:
-    _beat(engine, status="waiting_integration")
-    _product(engine, due_ago=timedelta(hours=5))
-
-    report = _evaluate(engine)
-
-    assert report["signals"]["check_delay"] == {"status": "paused", "overdue_products": 1, "max_delay_seconds": 18000}
-    assert report["status"] == "ok"
-
-    _beat(engine, status="ok")
-    assert _evaluate(engine)["signals"]["check_delay"]["status"] == "failed"

@@ -18,6 +18,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+# Registra a tabela users, alvo das chaves estrangeiras.
+from app.auth import models as auth_models  # noqa: F401
 from app.db import Base
 
 

@@ -13,8 +13,8 @@ from sqlalchemy import ColumnElement, Numeric, Select, and_, func, literal, sele
 from sqlalchemy.orm import Session, aliased
 
 from app.monitoring.settings import load_monitoring_settings
+from app.pagination import encode_cursor
 from app.products.models import PriceAlert, Product, ProductEvent, TrackedProduct
-from app.products.pagination import encode_cursor
 from app.products.schemas import (
     DashboardResponse,
     DashboardSummary,

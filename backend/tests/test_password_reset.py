@@ -10,10 +10,10 @@ from sqlalchemy.pool import StaticPool
 
 from app.auth import reset_password as reset_module
 from app.auth.accounts import AccountRuleError, add_account
+from app.auth.models import User, UserSession
 from app.auth.reset_password import AccountNotFound, reset_password
 from app.auth.security import verify_password
 from app.db import Base
-from app.products.models import User, UserSession
 
 OLD = "senha-antiga-123"
 NEW = "senha-nova-validada-456"

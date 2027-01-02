@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 import pytest
 
 from app.errors import ApiError
-from app.products.pagination import decode_cursor, encode_cursor
+from app.pagination import decode_cursor, encode_cursor
 
 ROW = uuid.UUID(int=7)
 
@@ -15,6 +15,14 @@ ROW = uuid.UUID(int=7)
 def test_cursor_keeps_the_microseconds():
     moment = datetime(2027, 1, 15, 10, 30, 0, 123457, tzinfo=UTC)
     assert decode_cursor(encode_cursor(moment, ROW)) == (moment, ROW)
+
+
+def test_cursor_issued_before_the_move_is_still_valid():
+    """Valor gerado pelo código anterior à spec 0101 (AC02)."""
+    issued = "MjAyNy0wMS0xNVQxMDozMDowMC4xMjM0NTcrMDA6MDB8MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDA3"
+    moment = datetime(2027, 1, 15, 10, 30, 0, 123457, tzinfo=UTC)
+    assert decode_cursor(issued) == (moment, ROW)
+    assert encode_cursor(moment, ROW) == issued
 
 
 @pytest.mark.parametrize("moment", [

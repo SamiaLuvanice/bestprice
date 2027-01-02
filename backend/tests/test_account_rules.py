@@ -13,9 +13,9 @@ from app.auth.accounts import (
     add_account,
     normalize_email,
 )
+from app.auth.models import User
 from app.auth.security import hash_password, verify_password
 from app.db import Base
-from app.products.models import User
 
 VALID_PASSWORD = "senha-valida-1"
 

@@ -54,7 +54,10 @@ def test_alerts_probe_public_health_and_readiness_of_stage_code_then_sync_the_is
     assert "path: stage-code" in ALERTS and "working-directory: stage-code/backend" in ALERTS
     assert "/api/health" in ALERTS
     assert "python -m app.operations.readiness" in ALERTS
+    # 0101/AC07: a checagem anterior, ainda executada por stage, depende destes limites.
     assert "OPS_WORKER_MAX_AGE_SECONDS: ${{ vars.STAGE_OPS_WORKER_MAX_AGE_SECONDS || '5400' }}" in ALERTS
+    assert "OPS_MAX_CHECK_DELAY_SECONDS: ${{ vars.STAGE_OPS_MAX_CHECK_DELAY_SECONDS || '7200' }}" in ALERTS
+    assert "OPS_MAX_CONSECUTIVE_FAILURES: ${{ vars.STAGE_OPS_MAX_CONSECUTIVE_FAILURES || '3' }}" in ALERTS
     assert "require('./.github/scripts/ops-alert.cjs').syncOpsAlert" in ALERTS
 
 

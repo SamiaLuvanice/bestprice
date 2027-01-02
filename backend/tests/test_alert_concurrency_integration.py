@@ -11,10 +11,11 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from alembic import command
+from app.auth.models import User
 from app.errors import ApiError
 from app.products import routes
 from app.products.alerts import evaluate_alerts
-from app.products.models import Notification, PriceAlert, Product, TrackedProduct, User
+from app.products.models import Notification, PriceAlert, Product, TrackedProduct
 from app.products.schemas import AlertCreateRequest, AlertUpdateRequest
 
 
