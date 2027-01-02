@@ -15,7 +15,7 @@ function failingSignals({ health, readiness, exitCode }) {
     failing.readiness_check = { status: 'failed', exit_code: Number(exitCode) };
   } else {
     for (const [name, signal] of Object.entries(readiness.signals)) {
-      // 'paused' é informativo (atraso enquanto a integração aguarda autorização).
+      // 'paused' só vem da checagem anterior à spec 0101, que Stage executa até a próxima promoção.
       if (!HEALTHY.has(signal.status)) failing[name] = signal;
     }
   }

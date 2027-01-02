@@ -987,7 +987,8 @@ Em Alertas, `ConfiguredAlerts` percorre páginas de monitoramentos para alcança
 | `frontend/src/components/ui/`, `frontend/src/lib/utils.ts`, `frontend/components.json` | Componentes oficiais shadcn/ui, combinação de classes e configuração de geração |
 | `frontend/src/navigation/returnTo.ts` | Página principal da área logada (`homePath`, 0098) e allowlist de destinos internos após login ou expiração de sessão |
 | `frontend/src/dashboard/AccountArea.tsx` | Orquestra as telas autenticadas, dados, ações e foco; componentes de apresentação não chamam `fetch` |
-| `frontend/src/dashboard/AppHeader.tsx`, `AccountMenu.tsx` | Cabeçalho das rotas anteriores (`/produtos`, `/alertas`), links de rota, seção ativa e menu da conta; não aparece na área com barra lateral (0063) |
+| `frontend/src/components/AccountMenu.tsx`, `Icons.tsx` | Menu da conta e ícones comuns às telas mantidas e ao monitoramento (0101). Só `App.tsx` e o catálogo de desenvolvimento importam `dashboard/`; `retainedImports.test.ts` confere |
+| `frontend/src/dashboard/AppHeader.tsx` | Cabeçalho das rotas anteriores (`/produtos`, `/alertas`), links de rota e seção ativa; não aparece na área com barra lateral (0063) |
 | `frontend/src/dashboard/NotificationBell.tsx`, `useNotifications.ts` | Sino com contador e painel das não lidas; notificações da rota Alertas; marcar como lida |
 | `frontend/src/dashboard/HeroTrackForm.tsx` | Campo de link na lista ou no cartão vazio (sem validação nativa de URL), sucesso, erro e link “Ver produto” no sucesso ou 409 `already_tracked` |
 | `frontend/src/dashboard/SummaryIndicators.tsx` | Indicadores do resumo: cartões com ícone na página única (`variant="cards"`) ou faixa em linha |
@@ -1000,7 +1001,7 @@ Em Alertas, `ConfiguredAlerts` percorre páginas de monitoramentos para alcança
 | `frontend/src/dashboard/RecentUpdatesTimeline.tsx`, `AlertsSection.tsx` | Linha do tempo de `recent_updates` e grupo de notificações com estado de leitura |
 | `frontend/src/dashboard/trackedList.ts`, `useDashboard.ts` | Reducer da lista de produtos monitorados e carga do painel com descarte de respostas antigas |
 | `frontend/src/dashboard/RelativeTime.tsx`, `Skeletons.tsx` | Tempo relativo e esqueletos do carregamento inicial |
-| `frontend/src/dashboard/ExternalListingLink.tsx`, `ProductImage.tsx`, `labels.ts`, `Icons.tsx` | Link do anúncio, imagem ou marcador neutro, rótulos de estados da API, situação do produto na lista (0063) e ícones |
+| `frontend/src/dashboard/ExternalListingLink.tsx`, `ProductImage.tsx`, `labels.ts` | Link do anúncio, imagem ou marcador neutro, rótulos de estados da API e situação do produto na lista (0063) |
 | `frontend/src/lib/decimal.ts` | Validação e comparação de decimais como texto, sem converter para `number` |
 | `frontend/src/lib/format.ts` | Dinheiro (BRL), percentual com direção, tempo relativo, instante absoluto, dia e hora separados, nome do fuso e rótulo do eixo do gráfico (`formatAxisPrice`) via `Intl` |
 | `frontend/src/lib/targetPrice.ts` | Normalização do preço-alvo digitado em pt-BR para o decimal do contrato e mensagem de erro local |

@@ -97,6 +97,30 @@ test('falha inalterada não comenta; falha nova comenta; recuperação comenta e
   assert.equal(recovered.calls.find(([name]) => name === 'update')[1].state, 'closed');
 });
 
+// 0101: o relatório passa a ter só banco e migrações.
+const reduced = (database, migrations) => ({ status: 'x', signals: { database: { status: database }, ...(migrations && { migrations: { status: migrations } }) } });
+
+test('0101: o novo relatório abre a Issue por migração ou banco e fecha na recuperação', async () => {
+  for (const [readiness, signature] of [[reduced('ok', 'failed'), 'migrations'], [reduced('failed'), 'database']]) {
+    const github = fakeGithub();
+    await syncOpsAlert({ github, context, core, health: '200', readiness, exitCode: 1 });
+    assert.deepEqual(names(github), ['create']);
+    const { body } = github.calls.find(([name]) => name === 'create')[1];
+    assert.match(body, new RegExp(`ops-alert-signature: ${signature} -->`));
+
+    const recovered = fakeGithub({ openIssues: [{ number: 7, body }] });
+    await syncOpsAlert({ github: recovered, context, core, health: '200', readiness: reduced('ok', 'ok'), exitCode: 0 });
+    assert.deepEqual(names(recovered), ['createComment', 'update']);
+  }
+});
+
+test('0101: Issue aberta só por sinais retirados é fechada pelo novo relatório', async () => {
+  const github = fakeGithub({ openIssues: [{ number: 7, body: '<!-- ops-alert-signature: check_delay,integration,worker -->' }] });
+  await syncOpsAlert({ github, context, core, health: '200', readiness: reduced('ok', 'ok'), exitCode: 0 });
+  assert.deepEqual(names(github), ['createComment', 'update']);
+  assert.equal(github.calls.find(([name]) => name === 'update')[1].state, 'closed');
+});
+
 test('tudo saudável sem Issue aberta não faz nada', async () => {
   const github = fakeGithub();
   const decision = await syncOpsAlert({ github, context, core, health: '200', readiness: healthy, exitCode: 0 });

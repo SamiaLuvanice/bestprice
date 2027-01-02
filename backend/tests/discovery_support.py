@@ -17,6 +17,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from alembic import command
+from app.auth.models import User, UserSession
 from app.auth.routes import get_clock
 from app.db import get_session
 from app.discovery import routes, service
@@ -30,8 +31,6 @@ from app.products.models import (
     Product,
     ProductEvent,
     TrackedProduct,
-    User,
-    UserSession,
 )
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "specs/0084-contrato-ofertas-lotes-sinteticos/examples/v1"

@@ -6,6 +6,8 @@ from datetime import datetime
 from sqlalchemy import DateTime, ForeignKey, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
+# Registra a tabela users, alvo das chaves estrangeiras.
+from app.auth import models as auth_models  # noqa: F401
 from app.db import Base
 
 

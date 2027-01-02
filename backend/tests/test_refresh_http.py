@@ -8,13 +8,14 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.auth.models import User
 from app.auth.security import hash_password
 from app.db import Base, get_session
 from app.errors import ApiError
 from app.main import app
 from app.marketplace.client import IntegrationError, ListingData
 from app.products import routes, service
-from app.products.models import PriceHistory, Product, User
+from app.products.models import PriceHistory, Product
 from app.products.routes import get_marketplace_client
 
 

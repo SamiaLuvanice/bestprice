@@ -27,6 +27,7 @@ from app.auth.login_limiter import (
     login_account_key,
     login_source_key,
 )
+from app.auth.models import User, UserSession
 from app.auth.security import DUMMY_PASSWORD, DUMMY_PASSWORD_HASH, verify_password
 from app.auth.sessions import (
     SESSION_ABSOLUTE,
@@ -46,7 +47,6 @@ from app.auth.settings import (
 )
 from app.db import get_session
 from app.errors import GENERIC_FIELD_MESSAGE, ApiError, validation_fields
-from app.products.models import User, UserSession
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 SessionDep = Annotated[Session, Depends(get_session)]

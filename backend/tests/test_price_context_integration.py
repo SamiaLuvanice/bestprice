@@ -13,15 +13,10 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from alembic import command
+from app.auth.models import User
 from app.errors import ApiError
 from app.marketplace.client import MercadoLivreClient
-from app.products.models import (
-    PriceHistory,
-    Product,
-    ProductEvent,
-    TrackedProduct,
-    User,
-)
+from app.products.models import PriceHistory, Product, ProductEvent, TrackedProduct
 from app.products.service import add_tracking, refresh_tracking
 
 AMBIGUOUS_VARIATION = {

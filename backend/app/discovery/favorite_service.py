@@ -17,7 +17,7 @@ from app.discovery.offer_schemas import (
 from app.discovery.offer_service import offer_facts
 from app.discovery.service import assess_offers
 from app.errors import ApiError
-from app.products.pagination import decode_cursor, encode_cursor
+from app.pagination import decode_cursor, encode_cursor
 
 
 def save_favorite(session: Session, user_id: uuid.UUID, offer_id: uuid.UUID, source: str, now: datetime) -> None:

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
-import { AccountMenu } from './AccountMenu'
-import { BoxIcon, BellIcon, HomeIcon } from './Icons'
+import { AccountMenu } from '../components/AccountMenu'
+import { BoxIcon, BellIcon, HomeIcon } from '../components/Icons'
 import { Brand } from '../components/Brand'
 
 export type SectionKey = 'home' | 'products' | 'alerts'

@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button'
 import { useId } from 'react'
 import { useDisclosure } from '../lib/focus'
 import { ExternalListingLink } from './ExternalListingLink'
-import { MoreIcon } from './Icons'
+import { MoreIcon } from '../components/Icons'
 
 type Props = {
   id: string

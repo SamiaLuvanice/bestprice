@@ -13,15 +13,10 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import NullPool
 
 from alembic import command
+from app.auth.models import User
 from app.marketplace.client import ListingData
 from app.products.locking import listing_lock_key
-from app.products.models import (
-    PriceHistory,
-    Product,
-    ProductEvent,
-    TrackedProduct,
-    User,
-)
+from app.products.models import PriceHistory, Product, ProductEvent, TrackedProduct
 from app.products.service import add_tracking
 
 

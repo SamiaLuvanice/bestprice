@@ -5,10 +5,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.auth.models import User
 from app.auth.security import hash_password
 from app.db import Base, get_session
 from app.main import app
-from app.products.models import User
 
 
 def test_login_uses_private_cookie_and_rejects_wrong_password(monkeypatch) -> None:

@@ -1,5 +1,5 @@
 import { safeHttpsUrl } from '../lib/url'
-import { ExternalIcon } from './Icons'
+import { ExternalIcon } from '../components/Icons'
 
 /** Link único para o anúncio: mesmo rótulo no menu da linha e no detalhe, em nova aba e identificado como externo. */
 export function ExternalListingLink({ href, className, onClick }: { href: string; className?: string; onClick?: () => void }) {

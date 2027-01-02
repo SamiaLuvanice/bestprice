@@ -5,8 +5,7 @@ import { ArrowRight, Columns2, Clock3, Laptop, Menu, MessageSquare, Smartphone, 
 import { api, ApiFailure, type User } from '../../api'
 import { Brand } from '../../components/Brand'
 import { Button } from '../../components/ui/button'
-import { AccountMenu } from '../../dashboard/AccountMenu'
-import { AccountArea } from '../../dashboard/AccountArea'
+import { AccountMenu } from '../../components/AccountMenu'
 import { OffersArea } from '../discovery/OffersArea'
 import { useFavorites } from '../discovery/useFavorites'
 import { homePath } from '../../navigation/returnTo'
@@ -126,7 +125,11 @@ function DashboardPage({ onUnauthenticated, createDraft }: ResearchProps & { cre
   </main>
 }
 
-export function ResearchArea({ user, clock, onUnauthenticated, onLoggedOut }: ResearchProps & { user: User; clock: () => Date; onLoggedOut: () => void }) {
+export function ResearchArea({ user, clock, onUnauthenticated, onLoggedOut, monitoringPage }: ResearchProps & {
+  user: User; clock: () => Date; onLoggedOut: () => void
+  /** 0101: montada pelo App, para as telas mantidas não importarem o monitoramento. Sai na #535. */
+  monitoringPage: ReactNode
+}) {
   const location = useLocation()
   // Conteúdo efêmero pertence a esta montagem autenticada; o histórico recebe só um token.
   const [drafts] = useState(() => new Map<string, string>())
@@ -183,7 +186,7 @@ export function ResearchArea({ user, clock, onUnauthenticated, onLoggedOut }: Re
   let page: ReactNode
   // 0063: a visão geral virou a página única; o endereço antigo é substituído, sem entrada extra no histórico.
   if (location.pathname === '/app/monitoring/overview') page = <Navigate to="/app/monitoring" replace />
-  else if (monitoring) page = <AccountArea embedded user={user} clock={clock} onUnauthenticated={onUnauthenticated} onLoggedOut={onLoggedOut} />
+  else if (monitoring) page = monitoringPage
   else if (location.pathname === '/app/dashboard') page = <DashboardPage onUnauthenticated={onUnauthenticated} createDraft={createDraft} />
   else if (assistant) page = <AssistantPage key={location.key} onUnauthenticated={onUnauthenticated} initialDraft={draft} announce={announce} />
   else if (/^\/app\/compare(?:\/[^/]+)?$/.test(location.pathname)) page = <ComparisonPage key={location.key} onUnauthenticated={onUnauthenticated} />

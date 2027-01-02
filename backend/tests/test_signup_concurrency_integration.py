@@ -14,10 +14,10 @@ from sqlalchemy.orm import Session
 
 from alembic import command
 from app.auth.accounts import EmailAlreadyRegistered, add_account
+from app.auth.models import User, UserSession
 from app.auth.settings import SignupSettings, signup_settings
 from app.db import get_session
 from app.main import app
-from app.products.models import User, UserSession
 
 
 @pytest.fixture

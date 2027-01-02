@@ -5,11 +5,12 @@ import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
+from app.auth.models import User
 from app.db import Base
 from app.errors import ApiError
 from app.marketplace.client import IntegrationError, ListingData
 from app.products import service
-from app.products.models import PriceHistory, Product, User
+from app.products.models import PriceHistory, Product
 
 
 class Source:

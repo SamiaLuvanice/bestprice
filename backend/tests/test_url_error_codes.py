@@ -6,12 +6,12 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.auth.models import User
 from app.auth.security import hash_password
 from app.db import Base, get_session
 from app.main import app
 from app.marketplace.client import IntegrationError
 from app.marketplace.url import InvalidProductUrl, parse_product_url
-from app.products.models import User
 from app.products.routes import get_marketplace_client
 
 SHORT_LINK_HINT = "copie o endereço completo"

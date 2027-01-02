@@ -18,13 +18,14 @@ from sqlalchemy.orm import Session
 from alembic import command
 from app.auth import reset_password as reset_module
 from app.auth.accounts import add_account
+from app.auth.models import User, UserSession
 from app.auth.reset_password import reset_password
 from app.auth.routes import LoginRequest, _authenticate, issue_session
 from app.auth.security import verify_password
 from app.auth.settings import LoginSettings, login_settings
 from app.db import get_session
 from app.main import app
-from app.products.models import Product, TrackedProduct, User, UserSession
+from app.products.models import Product, TrackedProduct
 
 PROXY_SECRET = "p" * 32
 OLD = "senha-antiga-correta-1"

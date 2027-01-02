@@ -5,10 +5,10 @@ from sqlalchemy.pool import StaticPool
 
 from app.auth import provision
 from app.auth.accounts import AccountRuleError, EmailAlreadyRegistered, add_account
+from app.auth.models import User
 from app.auth.provision import provision_user
 from app.auth.security import verify_password
 from app.db import Base
-from app.products.models import User
 
 
 @pytest.fixture

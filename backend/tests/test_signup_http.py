@@ -10,19 +10,13 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from app.auth.limiter import SignupRateLimited
+from app.auth.models import User, UserSession
 from app.auth.routes import get_clock, get_signup_limiter
 from app.auth.security import hash_password, verify_password
 from app.auth.settings import SignupSettings, signup_settings
 from app.db import Base, get_session
 from app.main import app
-from app.products.models import (
-    Notification,
-    PriceAlert,
-    Product,
-    TrackedProduct,
-    User,
-    UserSession,
-)
+from app.products.models import Notification, PriceAlert, Product, TrackedProduct
 from app.research.models import Conversation, Message
 
 PASSWORD = "senha-do-cadastro-1"

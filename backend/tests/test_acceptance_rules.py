@@ -9,6 +9,7 @@ from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.auth.models import User
 from app.auth.security import hash_password
 from app.db import Base, get_session
 from app.main import app
@@ -20,7 +21,6 @@ from app.products.models import (
     PriceHistory,
     Product,
     TrackedProduct,
-    User,
 )
 from app.products.routes import get_marketplace_client
 from app.products.service import tracked_response

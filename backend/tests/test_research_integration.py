@@ -12,11 +12,11 @@ from sqlalchemy import Numeric, create_engine, delete, inspect, select, text
 from sqlalchemy.orm import Session
 
 from alembic import command
+from app.auth.models import User
 from app.auth.security import hash_password
 from app.db import get_session
 from app.errors import ApiError
 from app.main import app
-from app.products.models import User
 from app.research import repository as repo
 from app.research.models import (
     AIRequest,
@@ -64,7 +64,7 @@ def postgres_research(monkeypatch):
             session.execute(delete(Comparison).where(Comparison.user_id == owner_id))
             session.execute(delete(AIRequest).where(AIRequest.user_id == owner_id))
             # Authentication integration may have created a session for this disposable user.
-            from app.products.models import UserSession
+            from app.auth.models import UserSession
 
             session.execute(delete(UserSession).where(UserSession.user_id == owner_id))
             session.execute(delete(User).where(User.id == owner_id))

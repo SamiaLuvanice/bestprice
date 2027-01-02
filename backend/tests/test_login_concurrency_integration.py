@@ -22,12 +22,11 @@ from app.auth.login_limiter import (
     login_account_key,
     login_source_key,
 )
-from app.auth.models import LoginFailure
+from app.auth.models import LoginFailure, User, UserSession
 from app.auth.routes import get_clock, get_login_limiter
 from app.auth.settings import LoginSettings, login_settings
 from app.db import get_session
 from app.main import app
-from app.products.models import User, UserSession
 
 NOW = datetime(2026, 11, 13, 12, 0, tzinfo=UTC)
 PROXY_SECRET = "p" * 32

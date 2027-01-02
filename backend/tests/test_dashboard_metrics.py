@@ -4,9 +4,10 @@ from decimal import Decimal
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from app.auth.models import User
 from app.db import Base
 from app.products import routes
-from app.products.models import PriceHistory, Product, TrackedProduct, User
+from app.products.models import PriceHistory, Product, TrackedProduct
 from app.products.service import tracked_response
 
 
