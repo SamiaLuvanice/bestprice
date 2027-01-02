@@ -1,5 +1,12 @@
 # Progresso das specs
 
+## 0101 — Código compartilhado e prontidão sem monitoramento
+
+**02/01/2027 — pronta; aguarda revisão.** A [spec da #534](../specs/0101-codigo-compartilhado-e-prontidao/spec.md) separa
+contas, paginação, menu da conta e ícones do monitoramento e reduz a prontidão a banco e migrações. Stage
+segue com a checagem anterior até a promoção, que espera a #469.
+Ver [verificação e limites](../specs/0101-codigo-compartilhado-e-prontidao/verification.md).
+
 ## 0100 — Assistente sem orientações de monitoramento
 
 **31/12/2026 — implementada.** A [spec da #533](../specs/0100-assistente-sem-monitoramento/spec.md)

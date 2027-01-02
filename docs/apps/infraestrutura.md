@@ -411,8 +411,13 @@ anúncio. Ela não indica, por si só, qual permissão ou política precisa muda
 `GET /api/health` continua sendo só o health check do Render (API + `SELECT 1`) e não depende do
 worker, para que um worker parado não faça o Render reiniciar a API. Os demais sinais vêm de
 `python -m app.operations.readiness` (em `backend/`), que lê o banco e imprime JSON sem URL,
-usuário, senha, token, e-mail nem payload da integração. Saída 0 = saudável, 1 = alerta,
-2 = limiar inválido.
+usuário, senha, token, e-mail nem payload da integração. Saída 0 = saudável, 1 = alerta.
+
+A [spec 0101](../../specs/0101-codigo-compartilhado-e-prontidao/spec.md) reduziu o relatório a `database` e
+`migrations`. **Stage ainda executa a checagem anterior**, com os sinais `worker`, `check_delay` e `integration`
+e a saída 2 para limiar inválido, até a promoção que espera a #469. As linhas marcadas "até a promoção"
+abaixo valem só para ela. Depois da promoção, um worker parado só aparece no aviso do Healthchecks.io
+e nas falhas do próprio workflow. Confirme a nova prontidão em Stage antes de iniciar a #535.
 
 Em Stage, o Render gratuito não tem processo de fundo. Dois workflows partem de `develop` e
 executam o código implantado da branch `stage`.
@@ -435,13 +440,12 @@ Secrets and variables → Actions → Variables.
 | `STAGE_OPS_SCHEDULER` | Vazia | Durante a transição, `cloudflare` seleciona o disparo externo e faz os jobs do cron nativo pularem. Sem esse valor, os jobs do cron nativo executam e os externos pulam |
 | `STAGE_MERCADOLIVRE_THIRD_PARTY_VALIDATED` | `false` | Só `true` faz o worker consultar anúncios; desligado, o ciclo registra `waiting_integration` |
 | `STAGE_API_HEALTH_URL` | `https://bestprice-stage-api.onrender.com/api/health` | URL sondada |
-| `STAGE_OPS_WORKER_MAX_AGE_SECONDS` | `5400` | Idade máxima do último ciclo (cron de 30 min com folga) |
-| `STAGE_OPS_MAX_CHECK_DELAY_SECONDS` | `7200` | Atraso máximo de uma consulta vencida |
-| `STAGE_OPS_MAX_CONSECUTIVE_FAILURES` | `3` | Falhas consecutivas que tornam a integração suspeita |
+| `STAGE_OPS_WORKER_MAX_AGE_SECONDS` | `5400` | Até a promoção: idade máxima do último ciclo (cron de 30 min com folga) |
+| `STAGE_OPS_MAX_CHECK_DELAY_SECONDS` | `7200` | Até a promoção: atraso máximo de uma consulta vencida |
+| `STAGE_OPS_MAX_CONSECUTIVE_FAILURES` | `3` | Até a promoção: falhas consecutivas que tornam a integração suspeita |
 
-Fora de stage, a checagem lê `OPS_WORKER_MAX_AGE_SECONDS` (padrão 900, faixa 60–86400),
-`OPS_MAX_CHECK_DELAY_SECONDS` (padrão 7200, faixa 60–604800) e `OPS_MAX_CONSECUTIVE_FAILURES`
-(padrão 3, faixa 1–100).
+O workflow repassa os três limites como `OPS_*`. A checagem nova os ignora; eles saem na #535. Não os
+retire antes da promoção: a checagem anterior usaria 900 s para o worker e abriria alertas falsos.
 
 ### Sonda HTTP da API de Stage — spec 0094
 
@@ -468,10 +472,10 @@ quebrado, segredo ausente) não abre Issue: o GitHub notifica a falha do workflo
 | `api` | A sonda de `/api/health` terminou sem HTTP 200 | Confira as tentativas nos logs do GitHub Actions. Em um 429, `x-render-routing=hibernate-rate-limited` indica limitação enquanto a instância hiberna. Se persistir, compare o horário com Events/Logs do Render. Se o sinal `database` falhou, siga a linha abaixo. Se o deploy falhou, refaça o deploy do último commit bom de `stage` (rollback descrito em "Stage preparado pela spec 0018") |
 | `database` | A checagem não conectou no banco Stage | Ver o status do projeto Supabase (pausa por inatividade, limite do plano). Restaurar o projeto e reexecutar o workflow de alerta pelo `workflow_dispatch` |
 | `migrations` | `applied` ≠ `expected` | O Render aplica `alembic upgrade head` ao iniciar. Ver nos logs do deploy se a migration falhou; corrigir por PR e promover. Não aplicar migration manual sem registrar |
-| `worker` | Sem ciclo recente, ou último ciclo `failed` (inclui flag ligado sem conta operadora autorizada) | Abra a última execução de `stage-monitoring-worker.yml` e confira se o passo do ciclo rodou. Se faltam runs, confira o agendador selecionado e `STAGE_OPS_SCHEDULES_ENABLED`. Se o workflow estiver desativado, use `gh workflow enable stage-monitoring-worker.yml`. Para falha OAuth, siga a [sonda oficial](#sonda-oficial-do-mercado-livre-no-github-actions) |
-| `check_delay` | Produto com vínculo ativo vencido além do atraso máximo | Worker vivo mas sem dar conta: ver `listings_checked`, o tamanho do lote e a cadência. Com a integração aguardando autorização (último ciclo `waiting_integration`), o sinal vem como `paused`, é informado e não alerta |
-| `integration` | Produto(s) com falhas consecutivas no limite | Ver `last_attempt_status` dos produtos (429, token, `invalid_response`). Não forçar consultas; respeitar `Retry-After`. Persistindo, voltar `STAGE_MERCADOLIVRE_THIRD_PARTY_VALIDATED` para `false` |
-| `readiness_check` | A checagem não produziu relatório válido | Limiar inválido em uma variável `STAGE_OPS_*` ou erro de execução: ver o log do passo |
+| `worker` (até a promoção) | Sem ciclo recente, ou último ciclo `failed` (inclui flag ligado sem conta operadora autorizada) | Abra a última execução de `stage-monitoring-worker.yml` e confira se o passo do ciclo rodou. Se faltam runs, confira o agendador selecionado e `STAGE_OPS_SCHEDULES_ENABLED`. Se o workflow estiver desativado, use `gh workflow enable stage-monitoring-worker.yml`. Para falha OAuth, siga a [sonda oficial](#sonda-oficial-do-mercado-livre-no-github-actions) |
+| `check_delay` (até a promoção) | Produto com vínculo ativo vencido além do atraso máximo | Worker vivo mas sem dar conta: ver `listings_checked`, o tamanho do lote e a cadência. Com a integração aguardando autorização (último ciclo `waiting_integration`), o sinal vem como `paused`, é informado e não alerta |
+| `integration` (até a promoção) | Produto(s) com falhas consecutivas no limite | Ver `last_attempt_status` dos produtos (429, token, `invalid_response`). Não forçar consultas; respeitar `Retry-After`. Persistindo, voltar `STAGE_MERCADOLIVRE_THIRD_PARTY_VALIDATED` para `false` |
+| `readiness_check` | A checagem não produziu relatório válido | Erro de execução ou, até a promoção, limiar inválido em uma variável `STAGE_OPS_*`: ver o log do passo |
 
 O repositório e os logs dessas execuções são públicos. Além do diagnóstico da sonda, os logs
 podem incluir IDs internos de produto, IDs MLB consultados, tipos de exceção e códigos de erro.

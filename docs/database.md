@@ -4,7 +4,7 @@
 
 `20261014_enable_public_rls.py` (revisão `20261014rls`) habilita Row Level Security em `alembic_version`, `products`, `users`, `price_history`, `product_events`, `tracked_products`, `user_sessions`, `notifications`, `price_alerts` e `operator_credentials`, sem criar políticas de acesso direto para `anon` ou `authenticated`. A API FastAPI usa a conexão PostgreSQL do proprietário das tabelas. O downgrade exige procedimento manual de segurança, pois desabilitar RLS reabriria tabelas que já têm permissões concedidas no Supabase. A proteção foi aplicada diretamente no Supabase `bestprice-stage` em 14/10/2026 com aprovação do responsável e depois reproduzida no deploy #69: log Alembic `20261009safe -> 20261014rls`, head confirmado, 10/10 tabelas com RLS ativo, nenhuma política em `public` e health público 200.
 
-As migrations em `backend/alembic/versions/` criam o esquema SQLAlchemy definido em `backend/app/products/models.py` e `backend/app/research/models.py`; `20261009_operator_credentials.py` e `20261009_oauth_refresh_safety.py` acrescentam as credenciais da conta operadora e o controle de renovação. A migration `20261026_research.py` acrescenta as pesquisas da spec 0034 após `20261014rls`; o head do código passa a `20261026research`. O head Stage citado na evidência anterior é `20261014rls`; a nova revisão não foi implantada nesta tarefa. Aplique em `backend/` com `uv run alembic upgrade head` após configurar `DATABASE_URL` ou `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` e, opcionalmente, `DB_PORT`. O Compose aplica as migrations antes de iniciar Uvicorn. O volume `db-data` persiste entre subidas; não remova volumes para aplicar migrations.
+As migrations em `backend/alembic/versions/` criam o esquema SQLAlchemy definido em `backend/app/auth/models.py` (contas, sessões e limites de acesso), `backend/app/products/models.py` e `backend/app/research/models.py`; `20261009_operator_credentials.py` e `20261009_oauth_refresh_safety.py` acrescentam as credenciais da conta operadora e o controle de renovação. A migration `20261026_research.py` acrescenta as pesquisas da spec 0034 após `20261014rls`; o head do código passa a `20261026research`. O head Stage citado na evidência anterior é `20261014rls`; a nova revisão não foi implantada nesta tarefa. Aplique em `backend/` com `uv run alembic upgrade head` após configurar `DATABASE_URL` ou `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` e, opcionalmente, `DB_PORT`. O Compose aplica as migrations antes de iniciar Uvicorn. O volume `db-data` persiste entre subidas; não remova volumes para aplicar migrations.
 
 | Tabela | Conteúdo e relação principal |
 |---|---|
@@ -115,8 +115,8 @@ A migration `20261203_worker_heartbeat.py` (revisão `20261203workerheartbeat`, 
 `20261202pricextremes`) cria `worker_heartbeats`, mapeada em `backend/app/monitoring/models.py`
 e registrada em `backend/alembic/env.py`, e habilita RLS nela, sem políticas, como nas demais
 tabelas `public`; o head do código passa a `20261203workerheartbeat`. A tabela guarda só estado
-operacional do worker: a checagem `python -m app.operations.readiness` lê dela a idade e o
-resultado do último ciclo e compara a revisão de `alembic_version` com a head do código. O
+operacional do worker. A checagem `python -m app.operations.readiness` deixou de lê-la na spec 0101 e
+compara só a revisão de `alembic_version` com a head do código. O
 downgrade remove a tabela sem perda de dado de negócio. Os testes de integração em PostgreSQL 17
 descartável cobrem upgrade com RLS ativo, downgrade e o inventário RLS de
 `test_rls_migration_integration.py`; a revisão não foi aplicada em Stage (o Render a aplica ao iniciar, depois da

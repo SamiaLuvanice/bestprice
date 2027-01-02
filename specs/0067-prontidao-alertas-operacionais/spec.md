@@ -11,6 +11,9 @@ issue: https://github.com/SamiaLuvanice/bestprice/issues/130
 
 # 0067 — Prontidão e alertas operacionais da API e do worker
 
+> **Revista pela [0101](../0101-codigo-compartilhado-e-prontidao/spec.md):** a prontidão deixa de verificar worker,
+> atraso das consultas e integração, e seus limites saem. Banco, migrações, API e alerta por Issue permanecem.
+
 Issue: https://github.com/SamiaLuvanice/bestprice/issues/130
 
 ## Problema e público
