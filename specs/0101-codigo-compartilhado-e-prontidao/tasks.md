@@ -7,4 +7,4 @@
 - [x] AC03 e AC04 — itens compartilhados e guarda no frontend, com Red e Green.
 - [x] AC08 — portões, PostgreSQL real e comparação visual.
 - [x] Revisão do diff, `verification.md` e documentação.
-- [ ] Revisão independente e integração do PR.
+- [x] Integração do PR pela responsável pelo produto, sem revisão independente registrada.
